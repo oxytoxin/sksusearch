@@ -15,7 +15,7 @@
                 $table->foreignId('activity_design_signatory_group_id');
                 $table->foreign('activity_design_signatory_group_id', 'activity_design_signatory_foreign')->references('id')->on('activity_design_signatory_groups')->onDelete('cascade');
                 $table->foreignId('signatory_id')->constrained('users');
-                $table->foreignId('designation_id')->constrained();
+                $table->foreignId('designation_id');
                 $table->boolean('is_approved')->default(false);
                 $table->timestamps();
             });

@@ -21,6 +21,10 @@ return new class extends Migration
             $table->foreignId('employee_information_id')->constrained('employee_information');
             $table->timestamps();
         });
+
+        Schema::table('activity_design_signatories', function (Blueprint $table) {
+            $table->foreign('designation_id')->references('id')->on('designations');
+        });
     }
 
     /**
@@ -30,6 +34,10 @@ return new class extends Migration
      */
     public function down()
     {
+        Schema::table('activity_design_signatories', function (Blueprint $table) {
+            $table->dropForeign(['designation_id']);
+        });
+
         Schema::dropIfExists('designations');
     }
 };

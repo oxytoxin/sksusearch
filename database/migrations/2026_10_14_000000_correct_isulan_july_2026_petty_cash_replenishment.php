@@ -7,6 +7,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (app()->environment('local', 'testing') && DB::table('petty_cash_fund_records')->doesntExist()) {
+            return;
+        }
+
         DB::transaction(function (): void {
             $fundId = 4;
             $recordId = 974;
