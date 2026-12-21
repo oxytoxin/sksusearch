@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[[ -n ${SKSU_SNAPSHOT_S3:-} && ! -f .env.snapshot ]] || exit 0
+umask 077
+work=$(mktemp -d)
+created=false
+cleanup() {
+    rm -rf "$work"
+    if [[ $created == true && ! -f .env.snapshot ]]; then
+        sudo mariadb --protocol=socket -e 'DROP DATABASE orb_snapshot'
+    fi
+}
+trap cleanup EXIT
+
+echo 'Downloading private database snapshot'
+jq -er '
+    if [.url, .region, .accessKeyId, .secretAccessKey] | all(type == "string" and length > 0) then
+        "url = \(.url | @json)",
+        "aws-sigv4 = \("aws:amz:\(.region):s3" | @json)",
+        "user = \("\(.accessKeyId):\(.secretAccessKey)" | @json)"
+    else error("Missing snapshot storage settings") end
+' <<< "$SKSU_SNAPSHOT_S3" | curl -q --config - --proto '=https' --compressed --fail --silent --show-error \
+    --connect-timeout 5 --max-time 60 --output "$work/copy.zst"
+unset SKSU_SNAPSHOT_S3
+echo "de529ab78228d020c2ed610889e488764a7f0f92e3f2de2009573d57445b64fa  $work/copy.zst" | sha256sum --check --status || {
+    echo 'Unexpected database snapshot checksum' >&2
+    exit 1
+}
+
+echo 'Restoring private database'
+sudo mariadb --protocol=socket -e 'CREATE DATABASE orb_snapshot CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+created=true
+sudo mariadb --protocol=socket <<'SQL'
+CREATE USER IF NOT EXISTS 'snapshot'@'localhost' IDENTIFIED VIA unix_socket AS 'user';
+GRANT ALL ON `orb\_snapshot`.* TO 'snapshot'@'localhost';
+SQL
+if ! zstd -dc "$work/copy.zst" | mariadb --no-defaults --protocol=socket --user=snapshot \
+    --binary-mode --local-infile=0 orb_snapshot 2>/dev/null; then
+    echo 'Snapshot import failed' >&2
+    exit 1
+fi
+
+cat > "$work/env" <<EOF
+APP_ENV=snapshot
+APP_KEY=base64:$(openssl rand -base64 32)
+APP_DEBUG=false
+DEBUGBAR_ENABLED=false
+LOG_LEVEL=emergency
+DB_CONNECTION=mysql
+DB_SOCKET=/run/mysqld/mysqld.sock
+DB_DATABASE=orb_snapshot
+DB_USERNAME=snapshot
+MAIL_MAILER=array
+CACHE_DRIVER=array
+QUEUE_CONNECTION=database
+SESSION_DRIVER=database
+FILESYSTEM_DISK=local
+EOF
+mv "$work/env" .env.snapshot
+echo "Private database ready in ${SECONDS}s. Use php artisan --env=snapshot."

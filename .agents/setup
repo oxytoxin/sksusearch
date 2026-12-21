@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-packages=(php8.4-{cli,bcmath,curl,gd,intl,mbstring,mysql,xml,zip} composer mariadb-server)
+unset SKSU_SNAPSHOT_S3 SKSU_SNAPSHOT_PUT_URL
+packages=(php8.4-{cli,bcmath,curl,gd,intl,mbstring,mysql,xml,zip} composer mariadb-server zstd)
 if ! dpkg-query -W -f='${db:Status-Status}\n' "${packages[@]}" 2>/dev/null | awk '$1 != "installed" {exit 1}'; then
     sudo apt-get update -qq
     time sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}"
@@ -21,6 +22,12 @@ if [[ ! -f .env ]]; then
         -e 's/^MAIL_MAILER=.*/MAIL_MAILER=log/' .env.example > .env
 fi
 
+node_key=$(sha256sum package.json package-lock.json; node -v; npm -v)
+if [[ ! -x node_modules/.bin/vite || $(cat node_modules/.orb-deps 2>/dev/null) != "$node_key" ]]; then
+    time npm ci --no-audit --no-fund --prefer-offline
+    printf '%s\n' "$node_key" > node_modules/.orb-deps
+fi
+
 time composer install --no-interaction --no-progress
 if grep -qx 'APP_KEY=' .env; then
     php artisan key:generate
@@ -32,8 +39,11 @@ export DB_CONNECTION=mysql DB_SOCKET=/run/mysqld/mysqld.sock DB_USERNAME=user DA
 export DB_DATABASE=sksusearch
 time php artisan migrate --no-interaction
 time DB_DATABASE=sksusearch_test php artisan migrate --env=testing --no-interaction
-time npm ci --no-audit --no-fund --prefer-offline
-time npm run build
+assets_key=$(git ls-files -z app resources composer.lock '*.config.js' | xargs -0 sha256sum | sha256sum)
+if [[ ! -f public/build/manifest.json || $(cat public/build/.orb-assets 2>/dev/null) != "$node_key$assets_key" ]]; then
+    time npm run build
+    printf '%s\n' "$node_key$assets_key" > public/build/.orb-assets
+fi
 mkdir -p storage/app/{remarks,scanned_documents}
 if [[ ! -L public/storage ]]; then
     php artisan storage:link

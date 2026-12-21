@@ -76,6 +76,10 @@ class SmsService
      */
     public function sendSms(string $number, string $message): array
     {
+        if (!$this->isConfigured()) {
+            return $this->convertToLegacyFormat(SmsResponse::error('SMS provider is not configured.'));
+        }
+
         // Check rate limiting (only if enabled) - return unified format
         $rateLimitEnabled = config('services.sms.rate_limit_enabled', false);
         if ($rateLimitEnabled && $this->isRateLimited($number)) {
