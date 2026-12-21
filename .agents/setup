@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-unset SKSU_SNAPSHOT_S3 SKSU_SNAPSHOT_PUT_URL
+unset SKSU_R2_{READ,UPLOAD}_{ACCESS_KEY_ID,SECRET_ACCESS_KEY}
 packages=(php8.4-{cli,bcmath,curl,gd,intl,mbstring,mysql,xml,zip} composer mariadb-server zstd)
 if ! dpkg-query -W -f='${db:Status-Status}\n' "${packages[@]}" 2>/dev/null | awk '$1 != "installed" {exit 1}'; then
     sudo apt-get update -qq

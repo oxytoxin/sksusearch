@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-[[ -n ${SKSU_SNAPSHOT_S3:-} && ! -f .env.snapshot ]] || exit 0
+[[ ! -f .env.snapshot && -n ${SKSU_R2_READ_ACCESS_KEY_ID:-} ]] || exit 0
+unset SKSU_R2_UPLOAD_ACCESS_KEY_ID SKSU_R2_UPLOAD_SECRET_ACCESS_KEY
+: "${SKSU_R2_ACCOUNT_ID:?}" "${SKSU_R2_READ_SECRET_ACCESS_KEY:?}"
 umask 077
 work=$(mktemp -d)
 created=false
@@ -14,15 +16,11 @@ cleanup() {
 trap cleanup EXIT
 
 echo 'Downloading private database snapshot'
-jq -er '
-    if [.url, .region, .accessKeyId, .secretAccessKey] | all(type == "string" and length > 0) then
-        "url = \(.url | @json)",
-        "aws-sigv4 = \("aws:amz:\(.region):s3" | @json)",
-        "user = \("\(.accessKeyId):\(.secretAccessKey)" | @json)"
-    else error("Missing snapshot storage settings") end
-' <<< "$SKSU_SNAPSHOT_S3" | curl -q --config - --proto '=https' --compressed --fail --silent --show-error \
-    --connect-timeout 5 --max-time 60 --output "$work/copy.zst"
-unset SKSU_SNAPSHOT_S3
+printf 'user = "%s:%s"\n' "$SKSU_R2_READ_ACCESS_KEY_ID" "$SKSU_R2_READ_SECRET_ACCESS_KEY" |
+    curl -q --config - --aws-sigv4 aws:amz:auto:s3 --compressed --fail --silent --show-error \
+        --connect-timeout 5 --max-time 60 --output "$work/copy.zst" \
+        "https://${SKSU_R2_ACCOUNT_ID}.r2.cloudflarestorage.com/sksusearch-orbs/orb-copy.sql.zst"
+unset SKSU_R2_READ_ACCESS_KEY_ID SKSU_R2_READ_SECRET_ACCESS_KEY
 echo "de529ab78228d020c2ed610889e488764a7f0f92e3f2de2009573d57445b64fa  $work/copy.zst" | sha256sum --check --status || {
     echo 'Unexpected database snapshot checksum' >&2
     exit 1
