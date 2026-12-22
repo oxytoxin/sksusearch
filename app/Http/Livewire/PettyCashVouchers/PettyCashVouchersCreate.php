@@ -39,12 +39,8 @@ class PettyCashVouchersCreate extends Component implements HasForms, HasActions
 
     protected function getFormSchema(): array
     {
-        $balance = PettyCashFundRecord::wherePettyCashFundId($this->petty_cash_fund->id)->latest()->first()?->running_balance;
-        if ($balance > $this->petty_cash_fund->voucher_limit) {
-            $limit = $this->petty_cash_fund->voucher_limit;
-        } else {
-            $limit = $balance;
-        }
+        $balance = $this->petty_cash_fund->latest_petty_cash_fund_record?->running_balance ?? 0;
+        $limit = min($balance, $this->petty_cash_fund->voucher_limit);
 
         return [
             Select::make('requisitioner_id')
@@ -62,7 +58,7 @@ class PettyCashVouchersCreate extends Component implements HasForms, HasActions
                 TextInput::make('address')->maxLength(191),
                 TextInput::make('responsibility_center'),
             ]),
-            TextInput::make('grand_total')->maxValue($balance)->disabled()->default(0)->extraInputAttributes(['class' => 'text-right'])->numeric(),
+            TextInput::make('grand_total')->maxValue($limit)->disabled()->default(0)->extraInputAttributes(['class' => 'text-right'])->numeric(),
             Repeater::make('particulars')
                 ->table([
                     TableColumn::make('Name'),
@@ -86,7 +82,7 @@ class PettyCashVouchersCreate extends Component implements HasForms, HasActions
         $balance = $this->petty_cash_fund->latest_petty_cash_fund_record?->running_balance ?? 0;
         $amount = collect($this->data['particulars'])->sum('amount');
 
-        if ($balance < $this->data['grand_total']) {
+        if ($balance < $amount) {
             Notification::make()->title('Insufficient petty cash fund balance.')->danger()->send();
             return;
         }
