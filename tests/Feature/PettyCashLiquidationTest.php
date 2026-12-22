@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Http\Livewire\PettyCashVouchers\PettyCashVouchersCreate;
 use App\Http\Livewire\PettyCashVouchers\PettyCashVouchersIndex;
 use App\Models\Campus;
+use App\Models\FundCluster;
 use App\Models\PettyCashFundRecord;
 use App\Models\PettyCashVoucher;
 use App\Models\User;
@@ -16,7 +18,7 @@ class PettyCashLiquidationTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function liquidate(string $paid): PettyCashVoucher
+    private function voucherWithTiedEntries(): PettyCashVoucher
     {
         $this->withoutVite();
         $this->freezeTime();
@@ -37,7 +39,42 @@ class PettyCashLiquidationTest extends TestCase
             ]);
         }
 
-        Livewire::actingAs($user)->test(PettyCashVouchersIndex::class)
+        $this->actingAs($user);
+
+        return $voucher;
+    }
+
+    public function test_new_voucher_maximum_uses_the_final_balance_and_voucher_limit(): void
+    {
+        $voucher = $this->voucherWithTiedEntries();
+        Livewire::test(PettyCashVouchersCreate::class)->assertSee('max="25.00"', false);
+
+        $voucher->petty_cash_fund->update(['voucher_limit' => '10.00']);
+        auth()->user()->refresh();
+        Livewire::test(PettyCashVouchersCreate::class)->assertSee('max="10.00"', false);
+    }
+
+    public function test_save_checks_the_particulars_even_when_the_rendered_total_is_stale(): void
+    {
+        $voucher = $this->voucherWithTiedEntries();
+        FundCluster::create(['id' => 1, 'name' => '101']);
+        $form = Livewire::test(PettyCashVouchersCreate::class)->instance();
+        $form->data = [
+            'requisitioner_id' => auth()->id(), 'signatory_id' => auth()->id(), 'fund_cluster_id' => 1,
+            'entity_name' => 'SKSU', 'payee' => 'Custodian', 'address' => null, 'responsibility_center' => null,
+            'grand_total' => '20.00',
+            'particulars' => [['name' => 'Supplies', 'amount' => '20.00'], ['name' => 'Delivery', 'amount' => '5.01']],
+        ];
+        $form->save();
+
+        $this->assertSame(1, PettyCashVoucher::count());
+        $this->assertSame('25.00', $voucher->petty_cash_fund->latest_petty_cash_fund_record->running_balance);
+    }
+
+    private function liquidate(string $paid): PettyCashVoucher
+    {
+        $voucher = $this->voucherWithTiedEntries();
+        Livewire::test(PettyCashVouchersIndex::class)
             ->callTableAction('liquidate', $voucher, ['amount_paid' => $paid]);
 
         return $voucher->refresh();
