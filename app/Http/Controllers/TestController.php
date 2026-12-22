@@ -51,8 +51,7 @@
 
         public function getCostCenterWithFundAllocations(Request $request)
         {
-            $temp_fund_allocations = FundAllocation::selectRaw('wpf_type_id,is_supplemental, mfo_fees.id as mfo_fee_id, mfo_fees.name as name,GROUP_CONCAT(cost_centers.id) as cost_center_ids,
-        GROUP_CONCAT(CONCAT(cost_centers.id, ":", initial_amount)) as cost_center_amounts, offices.name as office_name')
+            $fund_allocations = FundAllocation::query()
                 ->join('cost_centers', 'fund_allocations.cost_center_id', '=', 'cost_centers.id')
                 ->join('mfo_fees', 'cost_centers.mfo_fee_id', '=', 'mfo_fees.id')
                 ->join('offices', 'cost_centers.office_id', '=', 'offices.id') // Join offices table
@@ -71,38 +70,17 @@
                 ->when(is_null($request->input('supplementalQuarterId')), function ($query) {
                     $query->where('fund_allocations.is_supplemental', 0);
                 })
-                ->groupBy('wpf_type_id', 'mfo_fees.id', 'mfo_fees.name', 'is_supplemental', 'offices.name')
-                ->get()->map(function ($item) {
-                    return [
-                        'wpf_type_id' => $item->wpf_type_id,
-                        'is_supplemental' => $item->is_supplemental,
-                        'mfo_fee_id' => $item->mfo_fee_id,
-                        'name' => $item->name,
-                        'cost_center_amounts' => $item->cost_center_amounts,
-                        'cost_center_ids' => $item->cost_center_ids,
-                        'office_name' => $item->office_name
-                    ];
-                });
-
-
-            $fund_allocations = [];
-
-            foreach ($temp_fund_allocations as $fund_allocation) {
-                $cost_center_amounts = explode(',', $fund_allocation['cost_center_amounts']);
-                foreach ($cost_center_amounts as $cost_center_amount) {
-                    $cost_center_amount = explode(':', $cost_center_amount);
-
-                    $fund_allocations[] = [
-                        'wpf_type_id' => $fund_allocation['wpf_type_id'],
-                        'is_supplemental' => $fund_allocation['is_supplemental'],
-                        'mfo_fee_id' => $fund_allocation['mfo_fee_id'],
-                        'name' => $fund_allocation['name'],
-                        'cost_center_id' => $cost_center_amount[0],
-                        'initial_amount' => $cost_center_amount[1],
-                        'office_name' => $fund_allocation['office_name']
-                    ];
-                }
-            }
+                ->orderBy('fund_allocations.id')
+                ->get([
+                    'fund_allocations.wpf_type_id',
+                    'fund_allocations.is_supplemental',
+                    'fund_allocations.cost_center_id',
+                    'fund_allocations.initial_amount',
+                    'mfo_fees.id as mfo_fee_id',
+                    'mfo_fees.name as name',
+                    'offices.name as office_name',
+                ])
+                ->toArray();
 
             $cost_center_ids = collect($fund_allocations)->pluck('cost_center_id')->unique()->toArray();
 
