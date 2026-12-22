@@ -3,10 +3,10 @@
 namespace App\Services;
 
 use App\Helpers\SmsResponse;
+use App\Models\SmsLog;
 use App\Services\Sms\Contracts\SmsProviderInterface;
-use App\Services\Sms\Providers\SemaphoreProvider;
 use App\Services\Sms\Providers\PhilSmsProvider;
-
+use App\Services\Sms\Providers\SemaphoreProvider;
 use Illuminate\Support\Facades\Log;
 
 class SmsService
@@ -30,19 +30,19 @@ class SmsService
             'philsms' => PhilSmsProvider::class,
         ];
 
-        if (!isset($providers[$providerName])) {
+        if (! isset($providers[$providerName])) {
             Log::error("Unknown SMS provider: {$providerName}. Falling back to Semaphore.");
             $providerName = 'semaphore';
         }
 
         $providerClass = $providers[$providerName];
-        $provider = new $providerClass();
+        $provider = new $providerClass;
 
-        if (!$provider->isConfigured()) {
+        if (! $provider->isConfigured()) {
             Log::warning("SMS provider '{$providerName}' is not properly configured.");
         }
 
-        Log::info("Using SMS provider: " . $provider->getName());
+        Log::info('Using SMS provider: '.$provider->getName());
 
         return $provider;
     }
@@ -76,14 +76,15 @@ class SmsService
      */
     public function sendSms(string $number, string $message): array
     {
-        if (!$this->isConfigured()) {
+        if (! $this->isConfigured()) {
             return $this->convertToLegacyFormat(SmsResponse::error('SMS provider is not configured.'));
         }
 
         // Check rate limiting (only if enabled) - return unified format
         $rateLimitEnabled = config('services.sms.rate_limit_enabled', false);
         if ($rateLimitEnabled && $this->isRateLimited($number)) {
-            Log::warning('SMS rate limit exceeded', ['number' => substr($number, 0, 3) . 'XXX']);
+            Log::warning('SMS rate limit exceeded', ['number' => substr($number, 0, 3).'XXX']);
+
             return SmsResponse::error(
                 'Too many SMS attempts. Please try again later.',
                 $this->formatPhoneNumber($number)
@@ -93,7 +94,8 @@ class SmsService
         // Check if number is blacklisted (only if enabled) - return unified format
         $blacklistEnabled = config('services.sms.blacklist_enabled', false);
         if ($blacklistEnabled && $this->isBlacklisted($number)) {
-            Log::warning('SMS blocked: Blacklisted number', ['number' => substr($number, 0, 3) . 'XXX']);
+            Log::warning('SMS blocked: Blacklisted number', ['number' => substr($number, 0, 3).'XXX']);
+
             return SmsResponse::error(
                 'This phone number is blocked from receiving SMS.',
                 $this->formatPhoneNumber($number)
@@ -102,7 +104,7 @@ class SmsService
 
         Log::info('Sending SMS', [
             'provider' => $this->provider->getName(),
-            'number' => substr($number, 0, 3) . 'XXX',  // Partially masked for privacy
+            'number' => substr($number, 0, 3).'XXX',  // Partially masked for privacy
         ]);
 
         $result = $this->provider->send($number, $message);
@@ -119,7 +121,7 @@ class SmsService
     {
         $maxAttemptsPerHour = config('services.sms.rate_limit_per_hour', 5);
 
-        $recentAttempts = \App\Models\SmsLog::where('phone_number', $number)
+        $recentAttempts = SmsLog::where('phone_number', $number)
             ->where('created_at', '>=', now()->subHour())
             ->count();
 
@@ -135,7 +137,7 @@ class SmsService
         $failureThreshold = config('services.sms.blacklist_threshold', 10);
         $failurePeriodDays = config('services.sms.blacklist_period_days', 30);
 
-        $recentFailures = \App\Models\SmsLog::where('phone_number', $number)
+        $recentFailures = SmsLog::where('phone_number', $number)
             ->where('status', 'failed')
             ->where('created_at', '>=', now()->subDays($failurePeriodDays))
             ->count();
@@ -159,14 +161,12 @@ class SmsService
                 ]);
             }
 
-
             return [
                 'error' => true,
                 'message' => $result['error'],
                 'formatted_number' => $result['formatted_number'],
             ];
         }
-
 
         return $result;
     }
