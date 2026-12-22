@@ -17,6 +17,24 @@ npm ci
 npm run build
 ```
 
+## Run the app locally in an orb container
+
+`scripts/local-orb.sh` serves the app at http://localhost:8000 from Amp's orb
+image in Docker Desktop, so the Mac needs no PHP or database. It clones
+`upgrade-l13` into the container and runs the same `.agents/setup` and
+`.amp/services.yaml` web command as our orbs. The database starts empty and
+keeps its data across updates.
+
+```bash
+gh auth login                # once; the private clone uses `gh auth token` or GH_TOKEN
+scripts/local-orb.sh         # first run sets everything up; later runs pull, migrate, rebuild, and restart
+scripts/local-orb.sh stop    # stop the container, keeping its data
+scripts/local-orb.sh reset   # delete the container and its data
+scripts/local-orb.sh logs    # follow the server log; `shell` opens a shell in the checkout
+```
+
+Set `LOCAL_ORB_PORT` or `LOCAL_ORB_BRANCH` to serve another port or branch.
+
 ## Realtime broadcasting
 
 Realtime notifications use Laravel Reverb over private, authorized channels.
