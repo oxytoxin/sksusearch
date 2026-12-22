@@ -25,8 +25,10 @@
         </div>
         <div x-ref="report" class="bg-white p-6 text-gray-900 print:p-0">
             <style>
-                @page { size: landscape; margin: 10mm; }
+                @page { size: {{ $this->pageSize() }}; margin: 10mm; }
+                .report-sheet + .report-sheet { margin-top: 3rem; }
                 @media print {
+                    .report-sheet + .report-sheet { break-before: page; margin-top: 0; }
                     tfoot { display: table-row-group; }
                     tr, [x-ref=report] > :not(:has(table)) { break-inside: avoid; }
                     div:has(+ table) { break-after: avoid; }

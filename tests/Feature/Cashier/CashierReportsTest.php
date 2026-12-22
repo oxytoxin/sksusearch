@@ -180,14 +180,15 @@ class CashierReportsTest extends TestCase
         $april = ['2027-04-01', '2027-04-30', $this->account];
 
         $this->report(ReportOfChecksIssued::class, ...$march)
-            ->assertSeeHtmlInOrder(['Issued: 390.75', 'still active: 100.10', 'Cancelled in the period: 250.25', 'Net: 140.50', '1001', '1002', '1003'])
+            ->assertSeeHtmlInOrder(['Issued: 390.75', 'still active: 100.10', 'Cancelled in the period: 250.25', 'Net: 140.50', 'MARCH 2027', '2027-03', '1001', '100.10', '1002', 'CANCELLED', '1003', '40.40', 'Grand Total', '140.50'])
+            ->assertDontSee('Payee 1002')
             ->assertDontSee('ADA-1')->assertDontSee('9001');
         $this->report(ReportOfAdviceToDebitAccountIssued::class, ...$march)
-            ->assertSeeHtmlInOrder(['Issued: 560.65', 'still active: 500.05', 'JEV No.', 'DV-ADA-1', 'UACS-PS, UACS-MOOE', '500.05', 'ADA-2'])
+            ->assertSeeHtmlInOrder(['Issued: 560.65', 'still active: 500.05', 'DV/Payroll No.', 'DV-ADA-1', 'UACS-PS/ UACS-MOOE', '500.05', 'ADA-2', 'Payee ADA-2', '60.60', 'Grand Total', '560.65'])
             ->assertDontSee('1001');
         $this->report(LddapAdaSummaryReport::class, ...$march)
-            ->assertSeeHtmlInOrder(['I. Current Year', 'Sub-total', 'Prior Year', 'Payee ADA-1', '500.05', 'TOTAL', '500.05', 'five hundred point zero five pesos only'])
-            ->assertDontSee('ADA-2');
+            ->assertSeeHtmlInOrder(['1. Current Year', '2. Prior Years', 'Payee ADA-1', '200.00', 'TWO HUNDRED PESOS &amp; 00/100 ONLY', '2. Prior Years', 'Payee ADA-1', '300.05', 'THREE HUNDRED PESOS &amp; 05/100 ONLY'])
+            ->assertDontSee('Payee ADA-2');
 
         $this->report(AdviceOfChecksIssuedAndCancelled::class, ...$march)
             ->assertSeeHtmlInOrder(['NCA-'.$this->account->id, 'Total ACIC Amount', '390.75', 'CANCELLED CHECK', '1002', 'Wrong payee', 'REPORT SUMMARY', '390.75'])
@@ -195,10 +196,10 @@ class CashierReportsTest extends TestCase
         $this->report(AdviceOfChecksIssuedAndCancelled::class, ...$april)
             ->assertSeeHtmlInOrder(['Net: -40.40', 'Total ACIC Amount', '0.00', 'CANCELLED CHECK', '1003', '03/31/2027', 'Stale check']);
         $this->report(SliieReport::class, ...$march)
-            ->assertSeeHtmlInOrder(['Net: 560.65', 'ADA-1', '500.05', '200.00', '300.05', 'Total Amount: 560.65', 'INVALIDATED', 'No more records to show.'])
+            ->assertSeeHtmlInOrder(['Net: 560.65', 'ADA-1', '200.00', 'INVALIDATED', 'ADA-1', '300.05', 'INVALIDATED', 'ADA-2', '60.60', 'INVALIDATED'])
             ->assertDontSee('Rejected by bank');
         $this->report(SliieReport::class, ...$april)
-            ->assertSeeHtmlInOrder(['Net: -60.60', 'INVALIDATED', 'ADA-2', '60.60', '03/05/2027', 'Rejected by bank']);
+            ->assertSeeHtmlInOrder(['Net: -60.60', 'NOTHING FOLLOWS', '0.00', 'INVALIDATED', 'ADA-2', '60.60', 'Rejected by bank']);
 
         foreach ([['2027-03-01', '2027-03-31', '-701.15'], ['2027-04-01', '2027-04-30', '101.00']] as [$from, $to, $movement]) {
             $this->assertEquals($movement, BankAccountTransaction::sinceOpening()->whereBelongsTo($this->account)
@@ -209,6 +210,52 @@ class CashierReportsTest extends TestCase
         }
 
         $this->report(ReportOfChecksIssued::class, '2027-03-01', '2027-03-31')->assertSee('9001')->assertSee('397.82');
+    }
+
+    public function test_vouchers_under_one_ada_number_print_on_one_form_per_class(): void
+    {
+        config(['cashier.opening_date' => '2027-03-01']);
+        $this->travelTo('2027-03-05 09:00:00');
+        $pay = function (string $tracking, string $number, array $classes, array $details = []) {
+            $voucher = $this->voucher($tracking, $classes);
+            $voucher->disbursement_voucher_particulars()->create(['purpose' => "Purpose $tracking", 'amount' => array_sum($classes)]);
+
+            return app(DisbursementVoucherWorkflowService::class)->makeChequeAda($voucher, ModeOfPayments::ADA->value, $number, [
+                'bank_account_id' => $this->account->id,
+                'notice_of_cash_allocation_id' => $this->account->notice_of_cash_allocations()->sole()->id,
+                ...$details,
+            ]);
+        };
+        $pay('A', '101-03-001-2027', ['MOOE' => 5042.40], ['payee_bank_account' => 'BPI - 0161', 'withholding_tax' => '237.60']);
+        $pay('B', '101-03-001-2027', ['MOOE' => 94]);
+        $cancelled = $pay('C', '101-03-001-2027', ['MOOE' => 7]);
+        $pay('D', '101-03-002-2027', ['PS' => 11]);
+        $this->cancel('2027-04-02', $cancelled, 'Wrong payee');
+        $march = ['2027-03-01', '2027-03-31'];
+
+        $this->report(ReportOfAdviceToDebitAccountIssued::class, ...$march)
+            ->assertSeeHtmlInOrder(['101-03-001-2027', 'Purpose A', '5,042.40', '- do -', 'Payee B', '- do -', 'Payee C', '101-03-002-2027', 'Payee D', '5,154.40']);
+        $this->report(LddapAdaSummaryReport::class, '2027-03-01', '2027-04-30')->fillForm(['ada_number' => '101-03-001-2027'])
+            ->assertSeeHtmlInOrder(['NCA-'.$this->account->id, 'BPI - 0161', 'UACS-MOOE', '5,280.00', '237.60', '5,042.40', 'Payee B', 'TOTAL', '5,374.00', '237.60', '5,136.40', 'FIVE THOUSAND ONE HUNDRED THIRTY-SIX PESOS &amp; 40/100 ONLY'])
+            ->assertDontSee('Payee C')->assertDontSee('Payee D');
+        $this->report(SliieReport::class, ...$march)
+            ->assertSeeHtmlInOrder(['2027-03-001', '5,143.40', 'pcs of LDDAP-ADA: <strong>3', '2027-03-002', '11.00', 'pcs of LDDAP-ADA: <strong>1']);
+        $this->report(SliieReport::class, '2027-04-01', '2027-04-30')
+            ->assertSeeHtmlInOrder(['2027-03-001', 'pcs of LDDAP-ADA: <strong>0', 'INVALIDATED', '101-03-001-2027', '7.00', 'Wrong payee']);
+    }
+
+    public function test_long_registers_carry_their_balance_to_the_next_sheet(): void
+    {
+        config(['cashier.opening_date' => '2027-03-01']);
+        RegisterCheckStub::handle($this->account->id, '1001', '1031');
+        foreach (range(1001, 1031) as $number) {
+            $this->pay('2027-03-02', (string) $number, ModeOfPayments::MDS_CHECK, ['MOOE' => 1.01]);
+        }
+
+        $this->report(ReportOfChecksIssued::class, '2027-03-01', '2027-03-31')->assertSeeHtmlInOrder([
+            '1001', '1020', 'Subtotal', '20.20', 'Balance Brought Forward', '20.20', '1021', '1031', 'Subtotal', '31.31',
+            'Balance Brought Forward', '31.31', 'Grand Total', '31.31', '>3</strong> sheet(s)',
+        ]);
     }
 
     public function test_a_payment_that_differs_from_its_uacs_allocations_is_flagged(): void

@@ -15,11 +15,17 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Number;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use UnitEnum;
 
 abstract class CashierReport extends Page
 {
+    private const ROWS_PER_SHEET = 20;
+
+    private const MAX_ROWS_BESIDE_CERTIFICATION = 10;
+
     protected string $view = 'filament.cashier.reports.report';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
@@ -90,10 +96,93 @@ abstract class CashierReport extends Page
             ->get();
     }
 
+    /** @return Collection<int, Collection<int, IssuedPayment>> */
+    #[Computed]
+    public function sheets(): Collection
+    {
+        $sheets = $this->payments->chunk(self::ROWS_PER_SHEET)->map->values();
+        $needsCertificationSheet = $sheets->isEmpty() || $sheets->last()->count() > self::MAX_ROWS_BESIDE_CERTIFICATION;
+
+        if ($needsCertificationSheet) {
+            $sheets->push(collect());
+        }
+
+        return $sheets->values();
+    }
+
+    public function isCancelled(IssuedPayment $payment): bool
+    {
+        return $payment->cancelled_at !== null && $payment->cancelled_at->toDateString() <= $this->to;
+    }
+
+    /** @param Collection<int, IssuedPayment> $payments */
+    public function total(Collection $payments): float
+    {
+        return round($payments->reject($this->isCancelled(...))->sum('amount'), 2);
+    }
+
+    public function pageSize(): string
+    {
+        return '13in 8.5in';
+    }
+
+    public function periodName(): string
+    {
+        $from = CarbonImmutable::parse($this->from);
+
+        return $this->isWithinOneMonth() && $from->day === 1 && $this->to === $from->endOfMonth()->toDateString()
+            ? Str::upper($from->format('F Y'))
+            : $this->period();
+    }
+
+    public function reportNumber(): string
+    {
+        return $this->isWithinOneMonth() ? CarbonImmutable::parse($this->from)->format('Y-m') : '';
+    }
+
+    public function issueDate(IssuedPayment $payment): string
+    {
+        return $payment->issued_at->format($this->isWithinOneMonth() ? 'j' : 'n/j');
+    }
+
+    public function natureOfPayment(IssuedPayment $payment): string
+    {
+        return Str::limit(Str::squish((string) $payment->disbursement_voucher?->disbursement_voucher_particulars->first()?->purpose), 60);
+    }
+
+    /** @return Collection<int, string> */
+    public function uacsObjectCodes(IssuedPayment $payment, ?string $class = null): Collection
+    {
+        return $this->allocations($payment)
+            ->when($class, fn (Collection $allocations) => $allocations->where('category_item_budget.budgetCategory.type.name', $class))
+            ->pluck('category_item_budget.uacs_code')->unique()->values()
+            ->map(fn (?string $code) => preg_replace('/^(\d{8})(\d{2})$/', "\$1\u{00A0}\$2", trim((string) $code)));
+    }
+
+    public function amountInWords(float $amount): string
+    {
+        $cents = (int) round($amount * 100);
+
+        return Str::upper(Number::spell(intdiv($cents, 100))).' PESOS & '.sprintf('%02d', $cents % 100).'/100 ONLY';
+    }
+
+    private function isWithinOneMonth(): bool
+    {
+        return $this->from && $this->to && substr($this->from, 0, 7) === substr($this->to, 0, 7);
+    }
+
     #[Computed]
     public function fundClusterName(): ?string
     {
         return FundCluster::find($this->fund_cluster_id)?->name;
+    }
+
+    #[Computed]
+    public function fundName(): string
+    {
+        $fund = FundCluster::find($this->fund_cluster_id);
+
+        return Str::upper(trim((string) $fund?->fund_source) ?: (string) $fund?->name);
     }
 
     #[Computed]
@@ -146,6 +235,7 @@ abstract class CashierReport extends Page
             ->with([
                 'bank_account.bank',
                 'notice_of_cash_allocation',
+                'disbursement_voucher.disbursement_voucher_particulars',
                 'disbursement_voucher.voucher_subtype',
                 'disbursement_voucher.uacs_allocations.category_item_budget.budgetCategory',
             ])
