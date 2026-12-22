@@ -99,6 +99,7 @@ load_snapshot() {
 		.agents/resume
 		if [ -f .env.snapshot ]; then
 			DATABASE_URL= php artisan migrate --env=snapshot --no-interaction
+			DATABASE_URL= php artisan tinker --env=snapshot --execute "DB::table(\"users\")->update([\"password\" => Hash::make(\"password\")]);"
 		else
 			echo "No snapshot loaded: set SKSU_R2_ACCOUNT_ID, SKSU_R2_READ_ACCESS_KEY_ID, and SKSU_R2_READ_SECRET_ACCESS_KEY. The app serves the empty database."
 		fi'

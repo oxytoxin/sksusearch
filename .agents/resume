@@ -59,5 +59,6 @@ set -a
 source "$work/env"
 set +a
 DATABASE_URL='' php artisan migrate --env=snapshot --no-interaction
+DATABASE_URL='' php artisan tinker --env=snapshot --execute 'DB::table("users")->update(["password" => Hash::make("password")]);'
 mv "$work/env" .env.snapshot
 echo "Private database ready in ${SECONDS}s. Use php artisan --env=snapshot."
