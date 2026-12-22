@@ -34,9 +34,9 @@ class BankResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->required()->maxLength(255),
-            TextInput::make('branch')->required()->maxLength(255),
-            TextInput::make('address')->required()->maxLength(255),
+            TextInput::make('name')->required()->maxLength(191),
+            TextInput::make('branch')->required()->maxLength(191),
+            TextInput::make('address')->required()->maxLength(191),
         ]);
     }
 

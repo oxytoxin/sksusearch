@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Offices\Traits;
 
+use App\Enums\ModeOfPayments;
 use App\Forms\Components\Flatpickr;
 use App\Forms\Components\RelatedDocumentsChecklist;
 use App\Http\Controllers\NotificationController;
@@ -516,7 +517,7 @@ trait OfficeDashboardActions
                         Placeholder::make('fund_cluster')->label('Fund Cluster')->content(fn ($record) => $record->fund_cluster->name ?? 'N/A'),
                         Select::make('mop_id')
                             ->label('Mode of Payment')
-                            ->options(Mop::pluck('name', 'id'))
+                            ->options(Mop::whereKey([...ModeOfPayments::getCheckPayments(), ...ModeOfPayments::getAdaPayments()])->pluck('name', 'id'))
                             ->required(),
                         Select::make('bank_account_id')
                             ->label('Bank Account')

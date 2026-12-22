@@ -47,7 +47,7 @@ class BankAccountResource extends Resource
                 ->required(),
             TextInput::make('number')
                 ->required()
-                ->maxLength(255)
+                ->maxLength(191)
                 ->unique(modifyRuleUsing: fn (Unique $rule, Get $get) => $rule->where('bank_id', $get('bank_id'))),
             Select::make('fund_cluster_groups')
                 ->label('Fund Cluster Groups')

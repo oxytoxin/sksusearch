@@ -36,7 +36,7 @@ For bank and NCA movement, sum signed `balance_change` by `transacted_at`. Keep 
 
 Every payment must use an unexpired NCA where one applies, a voucher fund cluster enrolled to the bank account, and a check or ADA mode of payment. Checks take the next number from the account's registered range. Ledger entries must be dated from the opening date through today.
 
-An account number is unique within its bank, and each account needs at least one fund cluster group. Enrollment is by group (`bank_account_fund_cluster_group`). The database does not enforce these two rules, so every form that edits a bank account must. No form may edit `balance`; only a ledger posting changes it.
+An account number is unique within its bank, and each account needs at least one fund cluster group. Enrollment is by group (`bank_account_fund_cluster_group`). A database index enforces the first rule. Every form that edits a bank account must enforce the second. No form may edit `balance`; only a ledger posting changes it.
 
 Workstream D owns `cashierActions()` in `OfficeDashboardActions`, the screen that issues and cancels payments. Changes to the rest of that trait go through the integrator, because voucher, signatory and OIC pages share it.
 
@@ -53,5 +53,11 @@ The admin panel cannot delete a petty cash fund, even one with no entries.
 Do not copy v2's activity design attachments (IDs 5, 6, 27, 28 and 29); they are test data. Their downloads show "This file is missing from storage." This does not cover travel order or other attachments.
 
 Redirect v2's `/activity-designs`, `/submitted-activity-designs`, `/signatory-activity-designs` and `/signed-activity-designs` to the same paths under `/employee`. Record IDs and the `/create`, `/{id}` and `/{id}/edit` suffixes are unchanged.
+
+Redirect v2's voucher links to these routes:
+
+- `/disbursement-vouchers` to `requisitioner.disbursement-vouchers.index`
+- `/disbursement-vouchers/create?voucher_subtype_id=X` to `requisitioner.disbursement-vouchers.create` with subtype `X`
+- `/disbursement-vouchers/{id}/print` to `disbursement-vouchers.show`
 
 The MySQL 8 rehearsal must include one admin delete, which reads `information_schema.columns`, and the five cashier reports.
