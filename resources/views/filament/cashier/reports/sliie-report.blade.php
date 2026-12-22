@@ -1,5 +1,5 @@
 @php
-    $signatories = config('cashier.signatories');
+    $signatories = $this->signatories;
     $classes = ['PS', 'MOOE', 'CO', 'FE'];
     $cell = 'border-x border-gray-800 px-1';
     $money = fn (float $amount) => $amount ? number_format($amount, 2) : '';

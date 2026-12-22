@@ -44,6 +44,8 @@ Every payment must use an unexpired NCA where one applies, a voucher fund cluste
 
 The NCA balances of a fund 101 account add up to its bank balance. A direct adjustment on such an account must therefore name one of its NCAs, expired or not, and posts the same amount to both ledgers.
 
+The names and titles printed on cashier reports come from `report_signatories`, which the admin edits on the Signature Sets page. Each signatory is an office and a position. The name is the active employee who holds that post, as a main position or a designation, or that employee's OIC or delegate for today. If several employees hold the post, the admin chooses one. Reprints of older reports use the current names.
+
 An account number is unique within its bank, and each account needs at least one fund cluster group. Enrollment is by group (`bank_account_fund_cluster_group`). A database index enforces the first rule. Every form that edits a bank account must enforce the second. No form may edit `balance`; only a ledger posting changes it.
 
 Workstream D owns `cashierActions()` in `OfficeDashboardActions`, the screen that issues and cancels payments. Changes to the rest of that trait go through the integrator, because voucher, signatory and OIC pages share it.

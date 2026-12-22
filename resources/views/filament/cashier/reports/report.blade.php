@@ -12,6 +12,13 @@
         </p>
     @endif
 
+    @if ($vacant = $this->signatories->whereNull('name')->keys()->map(fn ($role) => App\Models\ReportSignatory::ROLES[$role])->join(', '))
+        <p class="text-sm text-red-700">
+            No active employee holds the position set for: {{ $vacant }}. The name prints blank until the admin updates
+            Signature Sets.
+        </p>
+    @endif
+
     <div x-data>
         <div class="mb-4 flex items-center justify-between gap-4 text-sm">
             <p>

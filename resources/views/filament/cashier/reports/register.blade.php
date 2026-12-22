@@ -1,7 +1,7 @@
 @php
     $forwarded = 0;
     $cell = 'border-x border-gray-800 px-1 truncate';
-    $signatory = config('cashier.signatories.cashier');
+    $signatory = $this->signatories['cashier'];
 @endphp
 @foreach ($this->sheets as $sheet)
     <div class="report-sheet">

@@ -1,5 +1,5 @@
 @php
-    $signatories = config('cashier.signatories');
+    $signatories = $this->signatories;
     $cell = 'border-x border-gray-800 px-1';
 @endphp
 @forelse ($this->adaForms as $form)

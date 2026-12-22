@@ -5,6 +5,7 @@ namespace App\Filament\Cashier\Pages\Reports;
 use App\Models\BankAccount;
 use App\Models\FundCluster;
 use App\Models\IssuedPayment;
+use App\Models\ReportSignatory;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\DatePicker;
@@ -164,6 +165,12 @@ abstract class CashierReport extends Page
         $cents = (int) round($amount * 100);
 
         return Str::upper(Number::spell(intdiv($cents, 100))).' PESOS & '.sprintf('%02d', $cents % 100).'/100 ONLY';
+    }
+
+    #[Computed]
+    public function signatories(): Collection
+    {
+        return ReportSignatory::all()->keyBy('role')->map->printed();
     }
 
     private function isWithinOneMonth(): bool

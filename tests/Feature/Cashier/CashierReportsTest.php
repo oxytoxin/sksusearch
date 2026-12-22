@@ -9,6 +9,7 @@ use App\Filament\Cashier\Pages\Reports\LddapAdaSummaryReport;
 use App\Filament\Cashier\Pages\Reports\ReportOfAdviceToDebitAccountIssued;
 use App\Filament\Cashier\Pages\Reports\ReportOfChecksIssued;
 use App\Filament\Cashier\Pages\Reports\SliieReport;
+use App\Filament\Pages\ManageSignatureSets;
 use App\Models\BankAccount;
 use App\Models\BankAccountTransaction;
 use App\Models\BudgetCategory;
@@ -20,6 +21,7 @@ use App\Models\FundClusterGroup;
 use App\Models\Mop;
 use App\Models\NoticeOfCashAllocationTransaction;
 use App\Models\Office;
+use App\Models\Position;
 use App\Models\User;
 use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
 use Filament\Facades\Filament;
@@ -256,6 +258,58 @@ class CashierReportsTest extends TestCase
             '1001', '1020', 'Subtotal', '20.20', 'Balance Brought Forward', '20.20', '1021', '1031', 'Subtotal', '31.31',
             'Balance Brought Forward', '31.31', 'Grand Total', '31.31', '>3</strong> sheet(s)',
         ]);
+    }
+
+    public function test_reports_print_whoever_holds_each_signatory_post(): void
+    {
+        config(['cashier.opening_date' => '2027-03-01']);
+        $this->pay('2027-03-02', '101-03-001-2027', ModeOfPayments::ADA, ['MOOE' => 10]);
+        $office = $this->cashier->employee_information->office;
+        [$chief, $staff, $head] = collect(['Chief', 'Staff', 'Head'])->map(fn (string $name) => Position::create(['code' => $name, 'description' => $name]))->all();
+        $employee = fn (string $name, ?Position $position = null) => User::factory()->create()->employee_information()
+            ->create(['full_name' => $name, 'office_id' => $position ? $office->id : null, 'position_id' => $position?->id]);
+        $cashier = $employee('ANA CHIEF', $chief);
+        [$courier] = [$employee('BEN STAFF', $staff), $employee('CARA STAFF', $staff)];
+        $designated = $employee('DAN DESIGNATED');
+        $designated->designations()->create(['office_id' => $office->id, 'position_id' => $head->id, 'campus_id' => $office->campus_id]);
+        $post = fn (string $role, Position $position) => ["$role.office_id" => $office->id, "$role.position_id" => $position->id, "$role.title" => "Title of $role"];
+
+        $this->get(ManageSignatureSets::getUrl(panel: 'admin'))->assertForbidden();
+        $this->actingAs(User::factory()->create(['email' => 'sksusearch@sksu.edu.ph']));
+        Filament::setCurrentPanel('admin');
+        $page = Livewire::test(ManageSignatureSets::class);
+        foreach ([...$post('cashier', $chief), ...$post('accountant', $head), ...$post('approver', $chief), ...$post('courier', $staff)] as $field => $value) {
+            $page->set("data.$field", $value);
+        }
+        $page->assertSchemaStateSet(['cashier.employee_information_id' => $cashier->id, 'accountant.employee_information_id' => $designated->id, 'courier.employee_information_id' => null])
+            ->assertDontSee('No active employee holds')
+            ->call('save')
+            ->assertHasFormErrors(['courier.employee_information_id'])
+            ->set('data.courier.employee_information_id', $courier->id)
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->actingAs($this->cashier);
+        Filament::setCurrentPanel('cashier');
+        $report = fn (string $class) => $this->report($class, '2027-03-01', '2027-03-31');
+        $report(LddapAdaSummaryReport::class)->assertSeeInOrder(['DAN DESIGNATED', 'Title of accountant', 'ANA CHIEF', 'Title of approver', 'ANA CHIEF', 'Title of cashier']);
+        $report(SliieReport::class)->assertSeeInOrder(['BEN STAFF', 'Title of courier']);
+
+        $cashier->user->officers_in_charge()->attach($courier->user_id, ['type' => 'oic', 'valid_from' => '2027-03-01', 'valid_to' => '2027-03-02']);
+        $report(ReportOfAdviceToDebitAccountIssued::class)->assertSeeInOrder(['BEN STAFF', 'OIC, Title of cashier'])->assertDontSee('ANA CHIEF');
+        $this->travelTo('2027-03-03 09:00:00');
+        $report(ReportOfAdviceToDebitAccountIssued::class)->assertSee('ANA CHIEF')->assertDontSee('OIC, ');
+
+        $cashier->update(['position_id' => $staff->id]);
+        $report(ReportOfAdviceToDebitAccountIssued::class)->assertSee('No active employee holds the position set for: Cashier, Approving Official.');
+        $this->actingAs(User::firstWhere('email', 'sksusearch@sksu.edu.ph'));
+        Filament::setCurrentPanel('admin');
+        Livewire::test(ManageSignatureSets::class)->assertSee('No active employee holds')->call('save')->assertHasNoFormErrors();
+
+        $employee('EVE SUCCESSOR', $chief);
+        $this->actingAs($this->cashier);
+        Filament::setCurrentPanel('cashier');
+        $report(ReportOfAdviceToDebitAccountIssued::class)->assertSee('EVE SUCCESSOR')->assertDontSee('No active employee holds');
     }
 
     public function test_a_payment_that_differs_from_its_uacs_allocations_is_flagged(): void

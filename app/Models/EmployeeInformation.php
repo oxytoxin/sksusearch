@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\EmployeeInformation as EmployeeInformationModel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -78,5 +79,15 @@ class EmployeeInformation extends Model
     public function designations()
     {
         return $this->hasMany(Designation::class);
+    }
+
+    public function scopeHolding(Builder $query, ?int $officeId, ?int $positionId): void
+    {
+        $post = fn (Builder $query) => $query
+            ->where('office_id', $officeId ?? 0)
+            ->where('position_id', $positionId ?? 0);
+
+        $query->where('active', true)
+            ->where(fn (Builder $query) => $query->where($post)->orWhereHas('designations', $post));
     }
 }
