@@ -124,11 +124,11 @@
                             Amount
                         </div>
                     </div>
-                    <div class="col-span-8 flex min-w-full items-start border-t-2 border-black font-serif print:text-10">
+                    <div class="col-span-8 flex min-w-full items-stretch border-t-2 border-black font-serif print:text-10">
                         <div class="min-h-[7rem] w-1/2 border-r-2 border-black pl-2 text-left">
                             <div class="flex flex-col">
                                 @foreach ($disbursement_voucher->disbursement_voucher_particulars as $particular)
-                                    <span>{{ $particular->purpose }}</span>
+                                    <span class="whitespace-pre-line">{{ trim($particular->purpose) }}</span>
                                 @endforeach
                             </div>
                         </div>

@@ -134,7 +134,7 @@
                     <div class="flex flex-col items-center justify-center flex-1 px-4 relative">
 
                         <x-esignature-block
-                                :signature="$liquidation_report->requisitioner->signature->content"
+                                :signature="$liquidation_report->requisitioner->signature?->content"
                                 :signed-by="$liquidation_report->requisitioner->employee_information->full_name"
                                 :signed-at="$liquidation_report->created_at"
                                 :show-info="false"

@@ -97,7 +97,7 @@
                     <span class="pb-3 text-xs font-extrabold">TIN/Employee No.:</span>
                 </div>
                 <div class="flex h-full w-60 px-2 py-1 text-left">
-                    <span class="pb-3 text-xs font-extrabold">ORS/BURS No.:</span>
+                    <span class="pb-3 text-xs font-extrabold">ORS/BURS No.: {{ $disbursement_voucher->ors_burs }}</span>
                 </div>
 
             </div>
@@ -121,29 +121,29 @@
                     Amount
                 </div>
             </div>
-            <div class="col-span-8 flex min-w-full items-start border-t-2 border-black font-serif print:text-10">
-                <div class="h-44 w-1/2 border-r-2 border-black pl-2 text-left">
+            <div class="col-span-8 flex min-w-full items-stretch border-t-2 border-black font-serif print:text-10">
+                <div class="min-h-44 w-1/2 border-r-2 border-black pl-2 text-left">
                     <div class="flex flex-col">
                         @foreach ($disbursement_voucher->disbursement_voucher_particulars as $particular)
-                            <span>{{ $particular->purpose }}</span>
+                            <span class="whitespace-pre-line">{{ trim($particular->purpose) }}</span>
                         @endforeach
                     </div>
                 </div>
-                <div class="h-44 w-64 border-r-2 border-black text-center">
+                <div class="min-h-44 w-64 border-r-2 border-black text-center">
                     <div class="flex flex-col">
                         @foreach ($disbursement_voucher->disbursement_voucher_particulars as $particular)
                             <span>{{ $particular->responsibility_center }}</span>
                         @endforeach
                     </div>
                 </div>
-                <div class="h-44 w-36 border-r-2 border-black text-center">
+                <div class="min-h-44 w-36 border-r-2 border-black text-center">
                     <div class="flex flex-col">
                         @foreach ($disbursement_voucher->disbursement_voucher_particulars as $particular)
                             <span>{{ $particular->mfo_pap }}</span>
                         @endforeach
                     </div>
                 </div>
-                <div class="h-44 w-36 text-right">
+                <div class="min-h-44 w-36 text-right">
                     <div class="flex flex-col">
                         @foreach ($disbursement_voucher->disbursement_voucher_particulars as $particular)
                             <span>{{ number_format($particular->amount, 2) }}</span>
@@ -185,7 +185,7 @@
                             &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp</span>
                         <p class="font-extrabold capitalize print:text-10">
                             {{ $disbursement_voucher->signatory->employee_information->position?->description }}
-                            , {{ $disbursement_voucher->signatory->employee_information->office->name }}
+                            , {{ $disbursement_voucher->signatory->employee_information->office?->name }}
                         </p>
                     </div>
                 </div>

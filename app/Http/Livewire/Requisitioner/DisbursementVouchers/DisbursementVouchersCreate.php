@@ -910,38 +910,18 @@
                     }
                 }
 
-                if ($this->voucher_subtype->id == 27) {
-                    $other_details = [
-                        'type' => 'Electricity',
-                        'details' => collect($this->electricity_utility_particulars)->values()->toArray(),
-                        'other_expenses' => collect($this->other_expenses)->values()->toArray(),
-                    ];
-                } else {
-                    if ($this->voucher_subtype->id == 70) {
-                        $other_details = [
-                            'type' => 'Water',
-                            'details' => collect($this->water_utility_particulars)->values()->toArray(),
-                            'other_expenses' => collect($this->other_expenses)->values()->toArray(),
-                        ];
-                    } else {
-                        if ($this->voucher_subtype->id == 71) {
-                            $other_details = [
-                                'type' => 'Fuel',
-                                'details' => collect($this->fuel_utility_particulars)->values()->toArray(),
-                                'other_expenses' => collect($this->other_expenses)->values()->toArray(),
-                            ];
-                        } else {
-                            if ($this->voucher_subtype->id == 3 || $this->voucher_subtype->id == 4 || $this->voucher_subtype->id == 5) {
-                                $other_details = [
-                                    'activity_date_from' => $this->activity_date_from,
-                                    'activity_date_to' => $this->activity_date_to,
-                                ];
-                            } else {
-                                $other_details = [];
-                            }
-                        }
-                    }
-                }
+                $other_details = match ($this->voucher_subtype->id) {
+                    27 => $this->utilityDetails('Electricity', $this->electricity_utility_particulars),
+                    70 => $this->utilityDetails('Water', $this->water_utility_particulars),
+                    71 => $this->utilityDetails('Fuel', $this->fuel_utility_particulars),
+                    74 => $this->utilityDetails('Telephone', $this->telephone_utility_particulars),
+                    75 => $this->utilityDetails('Internet', $this->internet_utility_particulars),
+                    3, 4, 5 => [
+                        'activity_date_from' => $this->activity_date_from,
+                        'activity_date_to' => $this->activity_date_to,
+                    ],
+                    default => [],
+                };
                 $dv = DisbursementVoucher::create([
                     'voucher_subtype_id' => $this->voucher_subtype->id,
                     'user_id' => auth()->id(),
@@ -970,38 +950,11 @@
 
                 // Optional supporting documents uploaded during DV creation
                 if (filled($this->attachment)) {
-                    foreach ($this->attachment as $storedPath) {
-                        if (filled($storedPath)) {
-                            $dv->scanned_documents()->create([
-                                'path' => $storedPath,
-                                'document_name' => basename($storedPath),
-                            ]);
-                        }
-                    }
-                }
-                if (in_array($this->voucher_subtype->id, [6, 7])) {
-                    TravelCompletedCertificate::create([
-                        'user_id' => auth()->id(),
-                        'signatory_id' => TravelOrder::find($this->travel_order_id)?->signatories()->first()?->id,
-                        'travel_order_id' => $this->travel_order_id,
-                        'itinerary_id' => isset($itinerary) ? $itinerary->id : null,
-                        'disbursement_voucher_id' => $dv->id,
-                        'condition' => $this->condition,
-                        'explanation' => $this->explanation,
-                    ]);
-                }
-                $dv->activity_logs()->create([
-                    'description' => $dv->current_step->process.' '.$dv->signatory->employee_information->full_name.' '.$dv->current_step->sender,
-                ]);
-                // Optional supporting documents uploaded during DV creation
-                if (filled($this->attachment)) {
-                    foreach ($this->attachment as $storedPath) {
-                        if (filled($storedPath)) {
-                            $dv->scanned_documents()->create([
-                                'path' => $storedPath,
-                                'document_name' => basename($storedPath),
-                            ]);
-                        }
+                    foreach ($this->attachment as $document) {
+                        $dv->scanned_documents()->create([
+                            'path' => $document->store('scanned_documents', config('filesystems.default')),
+                            'document_name' => $document->getClientOriginalName(),
+                        ]);
                     }
                 }
                 if (in_array($this->voucher_subtype->id, [6, 7])) {
@@ -1068,6 +1021,15 @@
                     ->persistent()
                     ->send();
             }
+        }
+
+        private function utilityDetails(string $type, array $particulars): array
+        {
+            return [
+                'type' => $type,
+                'details' => array_values($particulars),
+                'other_expenses' => array_values($this->other_expenses),
+            ];
         }
 
         private function ctcSection()
@@ -1191,7 +1153,7 @@
         public function render()
         {
             if ($this->shouldItineraryBeVisible()) {
-                $overall_itinerary_expenses = 0;
+                $overall_itinerary_expenses = TravelOrder::find($this->travel_order_id)->registration_amount;
                 foreach ($this->itinerary_entries as $key => $entry) {
                     $original_per_diem = $entry['data']['original_per_diem'];
                     $per_diem = $original_per_diem;
@@ -1250,8 +1212,8 @@
                     $daily_itinerary_entries[] = [
                         'mot_id' => $entry->mot_id,
                         'place' => $entry->place,
-                        'departure_time' => $entry->departure_time,
-                        'arrival_time' => $entry->arrival_time,
+                        'departure_time' => $entry->departure_time->format('H:i'),
+                        'arrival_time' => $entry->arrival_time->format('H:i'),
                         'transportation_expenses' => $entry->transportation_expenses,
                         'other_expenses' => $entry->other_expenses,
                     ];

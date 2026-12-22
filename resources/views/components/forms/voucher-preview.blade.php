@@ -22,7 +22,7 @@
                             <div class="flow-root my-auto">
                                 <div class="inline-block mr-2">
                                     <img class="object-scale-down h-full mx-auto w-14"
-                                        src="http://sksu.edu.ph/wp-content/uploads/2020/09/512x512-1.png"
+                                        src="{{ asset('images/sksulogo.png') }}"
                                         alt="sksu logo">
                                     <span class="text-xs text-center text-black print:text-8">SKSU Works for
                                         Success!</span>
@@ -203,32 +203,32 @@
                         Amount
                     </div>
                 </div>
-                <div class="flex items-start min-w-full col-span-8 font-serif border-t-2 border-black print:text-10">
-                    <div class="w-1/2 pl-2 text-left border-r-2 border-black h-44">
+                <div class="flex items-stretch min-w-full col-span-8 font-serif border-t-2 border-black print:text-10">
+                    <div class="w-1/2 pl-2 text-left border-r-2 border-black min-h-44">
                         <div class="flex flex-col">
                             @foreach ($particulars as $particular)
-                                {{ $particular['purpose'] }}
+                                <span class="whitespace-pre-line">{{ trim($particular['purpose']) }}</span>
                             @endforeach
                         </div>
                     </div>
-                    <div class="w-64 text-center border-r-2 border-black h-44">
+                    <div class="w-64 text-center border-r-2 border-black min-h-44">
                         <div class="flex flex-col">
                             @foreach ($particulars as $particular)
-                                {{ $evaluate(fn($get) => $get('responsibility_center')) }}
+                                <span>{{ $evaluate(fn($get) => $get('responsibility_center')) }}</span>
                             @endforeach
                         </div>
                     </div>
-                    <div class="text-center border-r-2 border-black h-44 w-36">
+                    <div class="text-center border-r-2 border-black min-h-44 w-36">
                         <div class="flex flex-col">
                             @foreach ($particulars as $particular)
-                                {{ $particular['mfo_pap'] }}
+                                <span>{{ $particular['mfo_pap'] }}</span>
                             @endforeach
                         </div>
                     </div>
-                    <div class="text-right h-44 w-36">
+                    <div class="text-right min-h-44 w-36">
                         <div class="flex flex-col">
                             @foreach ($particulars as $particular)
-                                {{ number_format(floatval($particular['amount']), 2) }}
+                                <span>{{ number_format(floatval($particular['amount']), 2) }}</span>
                             @endforeach
                         </div>
                     </div>
