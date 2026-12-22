@@ -5,7 +5,6 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\PettyCashFundResource\Pages;
 use App\Models\EmployeeInformation;
 use App\Models\PettyCashFund;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -71,9 +70,6 @@ class PettyCashFundResource extends Resource
             ->recordActions([
                 EditAction::make()
                     ->color('success'),
-            ])
-            ->toolbarActions([
-                DeleteBulkAction::make(),
             ]);
     }
 

@@ -43,3 +43,11 @@ Certified opening balances belong to the cutover step, which the integrator owns
 The keep-set is every petty cash fund, every petty cash voucher, every fund record, the union of petty-cash subtype-69 DVs and replenishment-linked DVs, all particulars and dependent users, campuses, clusters, workflow records, approvals, logs, attachments, scans and media. The three fund balances are not automatically overwritten: fund 3's ₱975 discrepancy remains a Finance review item, including the custodian records for vouchers 445 and 500. The replenishment path calculates each line from one locked fund balance, not `latest()->first()` between same-timestamp particulars, and rejects a reused DV.
 
 Run `docs/cashier-inventory.sql` against an untouched sanitized copy with `@opening` set to the certified date. It is read-only and produces retained, review and prune candidates. Do not delete, truncate, replay or establish opening balances from it. Finance must approve the keep/prune list, opening figures, next check numbers and BAGC resolution before writers switch.
+
+The admin panel cannot delete a petty cash fund, even one with no entries.
+
+Do not copy v2's activity design attachments (IDs 5, 6, 27, 28 and 29); they are test data. Their downloads show "This file is missing from storage." This does not cover travel order or other attachments.
+
+Redirect v2's `/activity-designs`, `/submitted-activity-designs`, `/signatory-activity-designs` and `/signed-activity-designs` to the same paths under `/employee`. Record IDs and the `/create`, `/{id}` and `/{id}/edit` suffixes are unchanged.
+
+The MySQL 8 rehearsal must include one admin delete, which reads `information_schema.columns`, and the five cashier reports.
