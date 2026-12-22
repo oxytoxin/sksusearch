@@ -141,7 +141,7 @@ class ContractsTest extends TestCase
             'payee' => 'Custodian', 'tracking_number' => 'test', 'fund_cluster_id' => $cluster->id, 'current_step_id' => 17000, 'gross_amount' => '123.45',
         ]);
         $workflow = app(DisbursementVoucherWorkflowService::class);
-        $workflow->makeChequeAda($dv, $ada->id, '', ['bank_account_id' => $account->id]);
+        $workflow->makeChequeAda($dv, $ada->id, '164-01-001-2026', ['bank_account_id' => $account->id]);
         $payment = $dv->issued_payments()->sinceOpening()->sole();
         $this->assertSame('876.55', $account->fresh()->balance);
         $this->assertTrue($payment->posted_by->is($user));

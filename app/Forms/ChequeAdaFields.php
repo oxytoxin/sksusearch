@@ -9,6 +9,7 @@ use App\Models\Mop;
 use App\Models\NoticeOfCashAllocation;
 use Closure;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 
 class ChequeAdaFields
 {
@@ -24,11 +25,33 @@ class ChequeAdaFields
             return in_array('101', [$fundCluster?->name, $fundCluster?->fund_cluster_group?->name], true);
         };
 
+        $isAda = fn ($get): bool => in_array((int) $get('mop_id'), ModeOfPayments::getAdaPayments(), true);
+
         return [
             Select::make('mop_id')
                 ->label('Mode of Payment')
                 ->options(fn () => Mop::whereKey([...ModeOfPayments::getCheckPayments(), ...ModeOfPayments::getAdaPayments()])->pluck('name', 'id'))
-                ->required(),
+                ->required()
+                ->live(),
+            TextInput::make('cheque_number')
+                ->label('ADA Number')
+                ->placeholder('101-01-001-'.today()->year)
+                ->helperText('Vouchers paid under the same ADA share one number.')
+                ->maxLength(191)
+                ->visible($isAda)
+                ->required($isAda),
+            TextInput::make('payee_bank_account')
+                ->label("Payee's Bank Account")
+                ->placeholder('LBP - 2457078016')
+                ->maxLength(191)
+                ->visible($isAda),
+            TextInput::make('withholding_tax')
+                ->numeric()
+                ->prefix('₱')
+                ->minValue(0)
+                ->rule('decimal:0,2')
+                ->helperText('Printed on the LDDAP-ADA. The amount paid does not change.')
+                ->visible($isAda),
             Select::make('bank_account_id')
                 ->label('Bank Account')
                 ->options(function () use ($fundClusterGroupId) {

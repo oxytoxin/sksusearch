@@ -455,9 +455,11 @@ trait OfficeDashboardActions
         return [
             Action::make('cheque_ada')->label('Cheque/ADA')->button()->action(function ($record, $data) {
                 try {
-                    $record = app(DisbursementVoucherWorkflowService::class)->makeChequeAda($record, $data['mop_id'], '', [
+                    $record = app(DisbursementVoucherWorkflowService::class)->makeChequeAda($record, $data['mop_id'], $data['cheque_number'] ?? '', [
                         'bank_account_id' => $data['bank_account_id'],
                         'notice_of_cash_allocation_id' => $data['notice_of_cash_allocation_id'] ?? null,
+                        'payee_bank_account' => $data['payee_bank_account'] ?? null,
+                        'withholding_tax' => $data['withholding_tax'] ?? null,
                         'is_oic' => $this->isOic(),
                         'actor' => auth()->user(),
                     ]);

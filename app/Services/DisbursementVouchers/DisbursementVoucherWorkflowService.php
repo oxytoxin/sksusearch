@@ -501,18 +501,18 @@ class DisbursementVoucherWorkflowService
 
                 $serialNumber = $checkStub->consumeNextNumber();
                 $checkStub->save();
-            } elseif (blank($serialNumber)) {
-                // ADA numbers are not drawn from a check range. The DV tracking
-                // number is unique and gives the payment a stable ledger serial.
-                $serialNumber = 'ADA-'.$voucher->tracking_number;
-            }
 
-            if (IssuedPayment::query()
-                ->where('bank_account_id', $bankAccount->getKey())
-                ->where('serial_number', $serialNumber)
-                ->exists()) {
+                if (IssuedPayment::query()
+                    ->where('bank_account_id', $bankAccount->getKey())
+                    ->where('serial_number', $serialNumber)
+                    ->exists()) {
+                    throw ValidationException::withMessages([
+                        'cheque_number' => 'This check number has already been issued for the selected bank account.',
+                    ]);
+                }
+            } elseif (blank($serialNumber) || ctype_digit($serialNumber)) {
                 throw ValidationException::withMessages([
-                    'cheque_number' => 'This cheque or ADA number has already been issued for the selected bank account.',
+                    'cheque_number' => 'Enter the ADA number, such as 101-01-001-'.$issuedAt->year.'.',
                 ]);
             }
 
@@ -527,7 +527,9 @@ class DisbursementVoucherWorkflowService
                 'serial_number' => $serialNumber,
                 'issued_at' => $issuedAt,
                 'amount' => $amount,
+                'withholding_tax' => $isCheck ? 0 : ($options['withholding_tax'] ?? 0),
                 'payee' => $voucher->payee,
+                'payee_bank_account' => $isCheck ? null : ($options['payee_bank_account'] ?? null),
                 'dv_number' => $voucher->dv_number,
                 'ors_burs' => $voucher->ors_burs,
                 'responsibility_center' => $voucher->responsibility_center,

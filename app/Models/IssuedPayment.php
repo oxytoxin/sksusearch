@@ -28,6 +28,7 @@ class IssuedPayment extends Model
         return [
             'issued_at' => 'immutable_date',
             'amount' => 'decimal:2',
+            'withholding_tax' => 'decimal:2',
             'affects_balance' => 'boolean',
             'cancelled_at' => 'immutable_datetime',
         ];

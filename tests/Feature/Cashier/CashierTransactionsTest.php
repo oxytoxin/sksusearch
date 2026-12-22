@@ -117,6 +117,24 @@ class CashierTransactionsTest extends TestCase
         $this->assertSame(NoticeOfCashAllocation::STATUS_ACTIVE, $nca->fresh()->status);
     }
 
+    public function test_vouchers_share_an_ada_number_and_are_cancelled_one_at_a_time(): void
+    {
+        $nca = $this->registerNca('500');
+        [$cancelled, $kept] = [$this->voucher('101', '100.10'), $this->voucher('101', '50.05')];
+        $this->issue($cancelled, 'ADA', $this->mds, $nca, '101-03-007-2027');
+        $this->issue($kept, 'ADA', $this->mds, $nca, ' 101-03-007-2027 ');
+        $this->assertSame(['349.85', '349.85'], [$this->mds->fresh()->balance, $nca->fresh()->remaining_amount]);
+
+        app(DisbursementVoucherWorkflowService::class)->cancelChequeAda($cancelled);
+        $this->assertSame(['449.95', '449.95'], [$this->mds->fresh()->balance, $nca->fresh()->remaining_amount]);
+        $this->assertSame(['101-03-007-2027', false], [$kept->fresh()->cheque_number, (bool) $kept->fresh()->for_cancellation]);
+        $this->assertSame(['cancelled', 'issued'], IssuedPayment::orderBy('id')->pluck('status')->all());
+
+        foreach ([' ', '11903001'] as $number) {
+            $this->assertRejected('cheque_number', fn () => $this->issue($this->voucher('101', '10'), 'ADA', $this->mds, $nca, $number));
+        }
+    }
+
     public function test_a_cancelled_check_cannot_replenish_petty_cash_and_a_replenished_check_cannot_be_cancelled(): void
     {
         $fund = $this->user->petty_cash_fund()->create(['campus_id' => Campus::first()->id]);
@@ -433,6 +451,7 @@ class CashierTransactionsTest extends TestCase
 
     private function issue(DisbursementVoucher $dv, string $mop, BankAccount $account, ?NoticeOfCashAllocation $nca = null, string $number = ''): void
     {
+        $number = $number ?: ($mop === 'ADA' ? '101-03-001-2027' : '');
         $mopId = (Mop::where('name', $mop)->first() ?? Mop::create(['name' => $mop]))->id;
 
         app(DisbursementVoucherWorkflowService::class)->makeChequeAda($dv, $mopId, $number, [

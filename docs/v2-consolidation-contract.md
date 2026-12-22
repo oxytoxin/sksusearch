@@ -32,7 +32,7 @@ Holders of `administer` and the admin account can create and edit banks and bank
 
 ## Payment contract
 
-`DisbursementVoucherWorkflowService::makeChequeAda()` is the single posting entry point. It locks the voucher, bank account, check range and NCA as applicable, rejects duplicate serials and insufficient balances, creates one `IssuedPayment` plus its bank and NCA ledger entries, and records the actor. `cancelChequeAda()` is the only reversal entry point; it locks the matching open cashier payment, posts exactly one reversion for each affected ledger, restores balances, marks the payment cancelled and records the actor. It refuses a payment already added to a petty cash fund, because the fund would keep the money. A cancelled payment cannot replenish a fund, and a cancelled cash advance no longer needs liquidation. No workstream may write those tables directly for a cashier post or reversal.
+`DisbursementVoucherWorkflowService::makeChequeAda()` is the single posting entry point. It locks the voucher, bank account, check range and NCA as applicable, rejects duplicate check numbers and insufficient balances, creates one `IssuedPayment` plus its bank and NCA ledger entries, and records the actor. `cancelChequeAda()` is the only reversal entry point; it locks the matching open cashier payment, posts exactly one reversion for each affected ledger, restores balances, marks the payment cancelled and records the actor. It refuses a payment already added to a petty cash fund, because the fund would keep the money. A cancelled payment cannot replenish a fund, and a cancelled cash advance no longer needs liquidation. No workstream may write those tables directly for a cashier post or reversal.
 
 `sinceOpening()` selects the cashier period, regardless of cancellation status. All three models require `created_at` and the business date (`issued_at` for payments, `transacted_at` for ledger entries) on or after the certified opening date in Manila. An unset, invalid or future opening date returns no rows. `IssuedPayment` also requires source `cashier` and `affects_balance = true`. Never replay retained evidence into the ledgers.
 
@@ -40,7 +40,7 @@ Keep a cancelled payment in the issue register with its original amount and `aff
 
 For bank and NCA movement, sum signed `balance_change` by `transacted_at`. Keep both the debit and its reversion. A ₱100 issue in April cancelled in May contributes −₱100 in April and +₱100 in May, net zero across both months. Filtering out the original debit would overstate the balance.
 
-Every payment must use an unexpired NCA where one applies, a voucher fund cluster enrolled to the bank account, and a check or ADA mode of payment. Checks take the next number from the account's registered range. Ledger entries must be dated from the opening date through today.
+Every payment must use an unexpired NCA where one applies, a voucher fund cluster enrolled to the bank account, and a check or ADA mode of payment. Checks take the next number from the account's registered range. The cashier enters the ADA number, and several vouchers can share it; each keeps its own payment, ledger entries and cancellation. Ledger entries must be dated from the opening date through today.
 
 An account number is unique within its bank, and each account needs at least one fund cluster group. Enrollment is by group (`bank_account_fund_cluster_group`). A database index enforces the first rule. Every form that edits a bank account must enforce the second. No form may edit `balance`; only a ledger posting changes it.
 

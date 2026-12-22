@@ -242,7 +242,7 @@
         {
             $data = $this->chequeAdaForm->getState();
             $this->runWorkflowAction(
-                fn(DisbursementVoucher $voucher) => app(DisbursementVoucherWorkflowService::class)->makeChequeAda($voucher, $data['mop_id'], '', $data),
+                fn(DisbursementVoucher $voucher) => app(DisbursementVoucherWorkflowService::class)->makeChequeAda($voucher, $data['mop_id'], $data['cheque_number'] ?? '', $data),
                 'Cheque/ADA recorded.',
                 'chequeAdaData',
             );
