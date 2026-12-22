@@ -22,7 +22,11 @@ This is the integration boundary for workstreams A–E. V1 remains the applicati
 
 `employee` gates the employee panel. Cashier grants are `report`, `post`, `adjust`, `cancel` and `administer`, scoped by office and user in `config/cashier.php`. The opening date is intentionally unset until Finance certifies it; posting and cancellation stay denied while it is unset or invalid. Admin, employee, cashier and each resource policy must deny by default.
 
-Registering a Notice of Cash Allocation (NCA) credits a bank account, so it needs `post`, not `administer`. A registered NCA cannot be edited. `administer` covers banks, bank accounts and check stubs. Which people hold each grant still needs approval; `grants` stays empty until then.
+Registering a Notice of Cash Allocation (NCA) credits a bank account, so it needs `post`, not `administer`. A registered NCA cannot be edited. `administer` covers banks, bank accounts and check stubs.
+
+Three groups can create and edit banks and bank accounts, through `BankPolicy`: the admin account, active employees whose office is in office group 4 (Cashier's Offices), and holders of `administer`. The `cashier.banks` gate covers the last two and opens the cashier panel to them, where they also see account balances. It gives no access to check ranges, NCAs, ledgers, adjustments or reports, and nobody can delete a bank or account.
+
+Which people hold each grant still needs approval; `grants` stays empty until then.
 
 ## Payment contract
 

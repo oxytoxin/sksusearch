@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\FundClusterResource\Pages;
+use App\Filament\Resources\FundClusterResource\RelationManagers\BankAccountsRelationManager;
 use App\Models\FundCluster;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -84,7 +85,7 @@ class FundClusterResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            BankAccountsRelationManager::class,
         ];
     }
 

@@ -10,6 +10,7 @@ use App\Models\IssuedPayment;
 use App\Models\NoticeOfCashAllocation;
 use App\Models\NoticeOfCashAllocationTransaction;
 use App\Models\User;
+use App\Policies\BankPolicy;
 use App\Policies\CashierPolicy;
 use App\Policies\NoticeOfCashAllocationPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -23,8 +24,8 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        Bank::class => CashierPolicy::class,
-        BankAccount::class => CashierPolicy::class,
+        Bank::class => BankPolicy::class,
+        BankAccount::class => BankPolicy::class,
         BankAccountTransaction::class => CashierPolicy::class,
         CheckStub::class => CashierPolicy::class,
         NoticeOfCashAllocation::class => NoticeOfCashAllocationPolicy::class,
@@ -55,5 +56,8 @@ class AuthServiceProvider extends ServiceProvider
                 );
             });
         }
+
+        Gate::define('cashier.banks', fn (User $user): bool => $user->can('cashier.administer')
+            || ($user->can('employee') && $user->employee_information->office?->office_group_id === 4));
     }
 }

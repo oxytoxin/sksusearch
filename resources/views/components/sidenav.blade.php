@@ -574,9 +574,9 @@
             @endif --}}
         </a>
         @endif
-        @if (auth()->user()->can('cashier.report') && Route::has('filament.cashier.pages.report-of-checks-issued'))
+        @if (auth()->user()->canAccessPanel(Filament\Facades\Filament::getPanel('cashier')))
         <a class="group flex w-full items-center rounded-md py-2 pr-2 text-left text-sm font-medium text-primary-600 hover:bg-primary-50 hover:text-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            href="{{ route('filament.cashier.pages.report-of-checks-issued') }}" target="_blank"
+            href="{{ route('filament.cashier.pages.dashboard') }}" target="_blank"
             aria-controls="sub-menu-1" aria-expanded="false">
             <!-- Expanded: "text-primary-400 rotate-90", Collapsed: "text-primary-300" -->
             <svg class="" aria-hidden="true"
@@ -586,7 +586,7 @@
                 viewBox="0 0 20 20">
                 <path d="M6 6L14 10L6 14V6Z" fill="currentColor" />
             </svg>
-            Cashier Reports
+            Cashier
             {{-- @if ($dv_to_sign > 0)
                 <span class="mx-auto inline-flex h-2 w-2 items-center justify-center rounded-full bg-primary-100 p-3 text-xs font-medium text-primary-600">
                     {{ $dv_to_sign }}

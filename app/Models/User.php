@@ -73,7 +73,7 @@ class User extends Authenticatable implements FilamentUser
         return match ($panel->getId()) {
             'admin' => $this->email === 'sksusearch@sksu.edu.ph',
             'app' => $this->can('employee'),
-            'cashier' => $this->canAny(['cashier.report', 'cashier.post', 'cashier.adjust', 'cashier.cancel', 'cashier.administer']),
+            'cashier' => $this->canAny(['cashier.report', 'cashier.post', 'cashier.adjust', 'cashier.cancel', 'cashier.administer', 'cashier.banks']),
             default => false,
         };
     }

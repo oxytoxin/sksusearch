@@ -291,6 +291,24 @@ class CashierTransactionsTest extends TestCase
             ->assertCanSeeTableRecords($nca->transactions);
     }
 
+    public function test_cashier_office_staff_without_grants_reach_only_the_bank_screens(): void
+    {
+        $this->grant();
+        $this->user->employee_information->office->update(['office_group_id' => 4]);
+        $this->user->refresh();
+        $this->trust->update(['balance' => '321.09']);
+
+        $this->get('/cashier')->assertOk()->assertSee(['Banks', 'Bank Accounts'])
+            ->assertDontSee(['NCAs', 'Check Ranges', 'Bank Ledger', 'Deposits and Adjustments', 'Cashier Reports']);
+        foreach (['banks', 'banks/create', 'bank-accounts', 'bank-accounts/create', "bank-accounts/{$this->trust->id}/edit"] as $page) {
+            $this->get("/cashier/$page")->assertOk();
+        }
+        $this->get("/cashier/bank-accounts/{$this->trust->id}")->assertOk()->assertSee('321.09')->assertDontSee('Bank Ledger');
+        foreach (['check-stubs', 'check-stubs/create', 'notice-of-cash-allocations', 'bank-account-transactions', 'manage-direct-adjustments', 'report-of-checks-issued'] as $page) {
+            $this->get("/cashier/$page")->assertForbidden();
+        }
+    }
+
     private function grant(string ...$abilities): void
     {
         $office = $this->user->employee_information->office_id;
