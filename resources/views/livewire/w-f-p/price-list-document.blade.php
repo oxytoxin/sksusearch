@@ -1,6 +1,6 @@
 <div class="space-y-2">
     <div class="flex justify-between items-center">
-        <h2 class="font-light capitalize text-primary-600">Pricelist Document</h2>
+        <h1 class="fi-header-heading">Pricelist Document</h1>
            <a href="{{ route('filament.main.pages.dashboard') }}"
             class="flex space-x-4 hover:bg-yellow-500 p-2 bg-yellow-600 rounded-md font-light capitalize text-white text-sm">
             {{-- <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">

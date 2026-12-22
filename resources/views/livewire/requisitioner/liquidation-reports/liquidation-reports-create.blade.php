@@ -1,5 +1,5 @@
 <div x-data x-cloak>
-    <h2 class="mb-4 font-light capitalize text-primary-600">Liquidation Reports / Create Liquidation Report</h2>
+    <h1 class="fi-header-heading">Create Liquidation Report</h1>
     <div class="flex flex-col gap-4 p-4 bg-white rounded">
         <div>
             {{ $this->form }}

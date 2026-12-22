@@ -3,7 +3,7 @@
     <div class="print:hidden">
         <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
             <div>
-                <h1 class="text-2xl font-semibold text-gray-800">Aging of Cash Advances</h1>
+                <h1 class="fi-header-heading mb-0!">Aging of Cash Advances</h1>
                 <p class="text-sm text-gray-500">
                     COA-style report of cash advances past their liquidation deadline.
                 </p>

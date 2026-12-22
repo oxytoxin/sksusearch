@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div class="p-4 bg-white rounded-lg shadow">
-        <h4>Assign OIC</h4>
+        <h1 class="fi-header-heading">Assign OIC</h1>
         <form class="mt-4" x-data x-cloak wire:submit="assign">
             {{ $this->form }}
             <div class="mt-4">

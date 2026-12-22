@@ -1,5 +1,5 @@
 <div>
-       <h4 class="text-lg font-semibold">My Notices</h4>
+       <h1 class="fi-header-heading">My Notices</h1>
        <div class="mt-2">
 
            {{ $this->table }}

@@ -4,7 +4,7 @@
 <x-app-layout>
     <div class="space-y-2">
         <div class="flex justify-between items-center">
-            <h2 class="font-light capitalize text-primary-600">Select WFP</h2>
+            <h1 class="fi-header-heading">Select WFP</h1>
         </div>
         <div>
             <div class="mt-2 inline-flex flex-row">

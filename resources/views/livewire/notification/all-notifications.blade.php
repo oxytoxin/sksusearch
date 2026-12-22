@@ -3,7 +3,7 @@
 <div class="max-w-4xl mx-auto py-8 px-4 bg-white rounded-sm">
 
     <div class="flex justify-between items-center mb-4">
-        <h1 class="text-2xl font-bold">All Notifications</h1>
+        <h1 class="fi-header-heading">All Notifications</h1>
         <div class="flex justify-end space-x-2">
 
             <x-filament::button icon="heroicon-s-arrow-left" type="button" color="gray" onclick="window.history.back()" >   Back</x-filament::button>

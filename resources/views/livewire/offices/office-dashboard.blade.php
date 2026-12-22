@@ -1,6 +1,6 @@
 <div>
     <div class="flex items-center justify-between">
-        <h4 class="text-lg font-semibold">Office Dashboard for {{ auth()->user()->employee_information?->office->name ?? 'Unknown Office' }}</h4>
+        <h1 class="fi-header-heading">Office Dashboard for {{ auth()->user()->employee_information?->office->name ?? 'Unknown Office' }}</h1>
         <div class="flex items-center gap-2">
             @if (auth()->user()->employee_information->office->office_group_id == 2)
                 <a href="{{ route('office.batch-transmittal.liquidation-reports.create') }}"

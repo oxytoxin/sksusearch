@@ -1,6 +1,6 @@
 <div x-data>
     <div class="flex">
-        <h2 class="font-light capitalize text-primary-600">Petty Cash Vouchers / Report on Paid Petty Cash Vouchers</h2>
+        <h1 class="fi-header-heading">Report on Paid Petty Cash Vouchers</h1>
     </div>
     <div class="p-4 mt-4 bg-white rounded shadow">
         {{ $this->form }}

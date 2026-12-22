@@ -1,6 +1,6 @@
 <div class="space-y-2">
     <div class="flex">
-        <h2 class="font-light capitalize text-primary-600">Legacy Document Count</h2>
+        <h1 class="fi-header-heading">Legacy Document Count</h1>
     </div>
     <div class="w-full rounded-lg bg-white p-4">
         <div class="flex justify-between">

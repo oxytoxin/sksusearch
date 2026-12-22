@@ -1,6 +1,6 @@
 <div class="space-y-2">
     <div class="flex">
-        <h2 class="font-light capitalize text-primary-600">Archives</h2>
+        <h1 class="fi-header-heading">Archives</h1>
     </div>
     <div x-data="{ tab: 'nl_docs' }" x-cloak>
         <div class="inline-flex flex-col mt-2 md:flex-row">

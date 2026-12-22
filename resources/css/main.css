@@ -25,6 +25,14 @@
     padding-block: 1.5rem;
 }
 
+main:not(.fi-main) :is(.fi-header-heading, .flex:has(> .fi-header-heading)) {
+    margin-bottom: 2rem;
+}
+
+main:not(.fi-main) .flex > .fi-header-heading {
+    margin-bottom: 0;
+}
+
 .fi-body:not(.fi-body-has-top-navigation) .fi-sidebar {
     z-index: 40;
     max-width: 20rem;

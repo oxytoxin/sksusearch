@@ -1,5 +1,5 @@
 <div class="space-y-6">
-    <h2 class="text-lg font-medium text-primary-900">SMS Account Details</h2>
+    <h1 class="fi-header-heading">SMS Account Details</h1>
 
     {{-- Account Details Card --}}
     <div class="rounded-lg bg-white shadow p-6">

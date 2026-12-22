@@ -1,6 +1,6 @@
 <div>
     <div class="flex">
-        <h2 class="font-light capitalize text-primary-600">Petty Cash Vouchers / Replenish Petty Cash Fund</h2>
+        <h1 class="fi-header-heading">Replenish Petty Cash Fund</h1>
     </div>
     <div class="p-4 mt-4 bg-white rounded shadow">
         <form x-data x-cloak wire:submit="replenish">

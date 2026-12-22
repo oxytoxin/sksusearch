@@ -1,5 +1,5 @@
 <div x-data x-cloak>
-    <h2 class="mb-4 font-light capitalize text-primary-600">Liquidation Reports / Liquidation Reports Submitted</h2>
+    <h1 class="fi-header-heading">Liquidation Reports Submitted</h1>
     <div>
         {{ $this->table }}
     </div>

@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div class="flex items-center justify-between">
-        <h2 class="text-lg font-semibold text-primary-600">Create Batch Transmittal — Liquidation Reports</h2>
+        <h1 class="fi-header-heading">Create Batch Transmittal — Liquidation Reports</h1>
         <a href="{{ route('office.batch-transmittal.index') }}"
            class="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
             Back to List

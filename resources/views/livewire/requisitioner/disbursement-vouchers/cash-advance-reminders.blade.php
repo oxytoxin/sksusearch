@@ -14,7 +14,7 @@
             <div x-show="tab === 'reminders'" x-transition:enter='transition fade-in duration-700' x-transition:enter-start='opacity-0' x-transition:enter-end='opacity-100'>
                 <div class="space-y-2">
                     <div class="flex">
-                        <h2 class="font-light capitalize text-primary-600">Cash Advance Reminders</h2>
+                        <h1 class="fi-header-heading">Cash Advance Reminders</h1>
                     </div>
                     <div>
                         {{ $this->table }}

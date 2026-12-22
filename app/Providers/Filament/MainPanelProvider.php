@@ -31,6 +31,7 @@ class MainPanelProvider extends SearchPanelProvider
             ->topbar(false)
             ->userMenu(false)
             ->globalSearch(false)
+            ->breadcrumbs(false)
             ->icons([PanelsIconAlias::SIDEBAR_EXPAND_BUTTON => Heroicon::OutlinedChevronDoubleRight])
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('filament.main.head'))
             ->renderHook(PanelsRenderHook::BODY_START, fn (): View => view('filament.main.header'))

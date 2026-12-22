@@ -5,7 +5,7 @@
   <x-app-layout>
       <div x-data class="space-y-2">
           <div class="flex justify-between items-center">
-              <h2 class="font-light capitalize text-primary-600">Generate PPMP</h2>
+              <h1 class="fi-header-heading">Generate PPMP</h1>
           </div>
           <div>
               <div class="mt-2 inline-flex flex-row">

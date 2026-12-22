@@ -2,9 +2,7 @@
 
     @if ($show_Edit == false)
         <div>
-            <h2 class="mb-4 font-light capitalize text-primary-600">Archives/ Legacy / Edit Uploaded Information / Input
-                Edit
-                Verification Code</h2>
+            <h1 class="fi-header-heading">Edit Verification Code</h1>
             <div class="flex">
                 <div class="flex flex-col p-5 rounded-lg shadow-md bg-primary-200 shadow-primary-600">
                     <label for="enteredCode" class="block font-bold text-md text-primary-700">Verification Code</label>
@@ -47,8 +45,7 @@
     @else
         <div>
             <div class="flex justify-between mb-3">
-                <h2 class="mb-4 font-light capitalize text-primary-600">Archives/ Legacy / Edit Uploaded Information
-                </h2>
+                <h1 class="fi-header-heading">Edit Uploaded Information</h1>
                 <div class="flex flex-row">
 
                     <a href="{{ route('archiver.view-scanned-docs-lgc', [$ldc, '1']) }}"

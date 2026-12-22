@@ -1,6 +1,6 @@
 <div class="space-y-2">
     <div class="flex">
-        <h2 class="font-light capitalize text-primary-600">Disbursement Vouchers / Signatory Disbursement Vouchers</h2>
+        <h1 class="fi-header-heading">Signatory Disbursement Vouchers</h1>
     </div>
     <div>
         {{ $this->table }}

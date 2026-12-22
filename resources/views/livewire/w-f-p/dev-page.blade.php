@@ -1,6 +1,6 @@
 <div class="space-y-2">
     <div class="flex justify-between items-center">
-        <h2 class="font-light capitalize text-primary-600">Developer's Page</h2>
+        <h1 class="fi-header-heading">Developer's Page</h1>
     </div>
     <div>
         <div class="px-4 sm:px-6 lg:px-8">

@@ -1,5 +1,5 @@
 <div>
-    <h4 class="text-lg font-semibold">Cash Advance Liquidation Overview</h4>
+    <h1 class="fi-header-heading">Cash Advance Liquidation Overview</h1>
     <div x-data="{
         tab: sessionStorage.getItem('cashAdvanceTab') || 'unliquidated',
         setTab(value) {

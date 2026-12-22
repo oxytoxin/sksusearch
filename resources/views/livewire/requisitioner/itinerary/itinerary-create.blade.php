@@ -1,5 +1,5 @@
 <div x-data x-cloak>
-    <h4 class="mb-4 text-lg font-semibold">{{ $is_editing ? 'Edit Itinerary' : 'Create Itinerary' }}</h4>
+    <h1 class="fi-header-heading">{{ $is_editing ? 'Edit Itinerary' : 'Create Itinerary' }}</h1>
     <form wire:submit='save' class="flex flex-col gap-4">
         <div>
             {{ $this->form }}

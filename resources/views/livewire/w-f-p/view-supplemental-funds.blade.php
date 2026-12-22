@@ -1,6 +1,6 @@
 <div class="space-y-2">
     <div class="flex justify-between items-center">
-        <h2 class="font-light capitalize text-primary-600">View Supplemental Fund</h2>
+        <h1 class="fi-header-heading">View Supplemental Fund</h1>
 
         <a href="{{ route('wfp.fund-allocation', $record->fundClusterWFP->id) }}"
             class="flex hover:bg-yellow-500 p-2 bg-yellow-600 rounded-md font-light capitalize text-white text-sm">

@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div class="flex items-center justify-between">
-        <h2 class="text-lg font-semibold text-primary-600">Batch Transmittal</h2>
+        <h1 class="fi-header-heading">Batch Transmittal</h1>
         <a href="{{ route('office.batch-transmittal.create') }}"
            class="inline-flex items-center gap-1 rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">

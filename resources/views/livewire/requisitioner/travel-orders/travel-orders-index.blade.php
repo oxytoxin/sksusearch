@@ -1,6 +1,6 @@
 <div class="space-y-2">
     <div class="flex">
-        <h2 class="font-light capitalize text-primary-600">Travel Orders / My Travel Orders</h2>
+        <h1 class="fi-header-heading">My Travel Orders</h1>
     </div>
     <div>
         {{ $this->table }}

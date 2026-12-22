@@ -1,5 +1,5 @@
 <div>
-    <h3>Create Disbursement Voucher</h3>
+    <h1 class="fi-header-heading">Create Disbursement Voucher</h1>
     <div>
         {{ $this->form }}
     </div>

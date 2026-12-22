@@ -1,5 +1,5 @@
 <div x-data x-cloak>
-    <h2 class="mb-4 font-light capitalize text-primary-600">Edit Requested Item</h2>
+    <h1 class="fi-header-heading">Edit Requested Item</h1>
     <form wire:submit='save' class="flex flex-col gap-4">
         <div>
             {{ $this->form }}

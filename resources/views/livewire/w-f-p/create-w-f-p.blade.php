@@ -1,6 +1,6 @@
 <div class="space-y-2">
     <div class="flex justify-between items-center">
-        <h2 class="font-light capitalize text-primary-600">Create Work & Financial Plan</h2>
+        <h1 class="fi-header-heading">Create Work & Financial Plan</h1>
         <div class="flex space-x-3">
             <a href="{{ route('wfp.request-supply') }}"
                 class="flex hover:bg-green-500 p-2 bg-green-600 rounded-md font-light capitalize text-white text-sm">

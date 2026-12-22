@@ -1,5 +1,5 @@
 <div x-data x-cloak >
-    <h2 class="mb-4 font-light capitalize text-primary-600">Archives/ Upload stale/cancelled documents</h2>
+    <h1 class="fi-header-heading">Upload Stale/Cancelled Documents</h1>
     <form wire:submit='save' class="flex flex-col gap-4">
         <div>
             {{ $this->form }}
