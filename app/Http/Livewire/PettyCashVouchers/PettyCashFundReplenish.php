@@ -62,6 +62,7 @@ class PettyCashFundReplenish extends Component implements HasTable
             Select::make('disbursement_voucher_id')->options(
                 DisbursementVoucher::whereUserId(auth()->id())
                     ->whereNotNull('cheque_number')
+                    ->whereNull('cancelled_at')
                     ->whereVoucherSubtypeId(69)
                     ->whereNotIn('id', $used_dvs)
                     ->pluck('tracking_number', 'id'),
@@ -78,6 +79,7 @@ class PettyCashFundReplenish extends Component implements HasTable
                 ->whereKey($this->disbursement_voucher_id)
                 ->whereUserId(auth()->id())
                 ->where('cheque_number', '<>', '')
+                ->whereNull('cancelled_at')
                 ->whereVoucherSubtypeId(69)
                 ->lockForUpdate()
                 ->first();

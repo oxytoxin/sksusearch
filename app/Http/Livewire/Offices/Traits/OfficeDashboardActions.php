@@ -503,15 +503,27 @@ trait OfficeDashboardActions
             Action::make('cancel')
                 ->requiresConfirmation()
                 ->action(function ($record, $data) {
-                    $record->update([
-                        'cancellation_remarks' => $data['cancellation_remarks'],
-                        'for_cancellation' => true,
-                        'cancelled_at' => now(),
-                    ]);
-                    $description = 'Cheque/ADA cancelled.';
-                    $record->activity_logs()->create([
-                        'description' => $description,
-                    ]);
+                    $cancelled = DB::transaction(function () use ($record, $data) {
+                        $dv = DisbursementVoucher::query()->lockForUpdate()->findOrFail($record->id);
+                        if ($dv->petty_cash_fund_records()->exists()) {
+                            return false;
+                        }
+
+                        $dv->update([
+                            'cancellation_remarks' => $data['cancellation_remarks'],
+                            'for_cancellation' => true,
+                            'cancelled_at' => now(),
+                        ]);
+                        $dv->activity_logs()->create([
+                            'description' => 'Cheque/ADA cancelled.',
+                        ]);
+
+                        return true;
+                    });
+
+                    if (! $cancelled) {
+                        Notification::make()->title('Cheque/ADA could not be cancelled.')->body('This payment was already added to the petty cash fund and can no longer be cancelled.')->danger()->send();
+                    }
                 })
                 ->form([
                     Textarea::make('cancellation_remarks'),
