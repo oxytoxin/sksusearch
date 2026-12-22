@@ -61,21 +61,27 @@ class CashAdvanceReminders extends Component implements HasTable
         $is_accountant = Auth::user()->employee_information->office_id == 3 && Auth::user()->employee_information->position_id == 15;
         if ($is_president) {
             return CaReminderStep::query()->latest()->whereIn('step', [4, 5])->whereHas('disbursement_voucher', function ($query) {
-                $query->whereHas('liquidation_report', function ($query) {
-                    $query->where('current_step_id', '<', 8000);
-                })->orDoesntHave('liquidation_report');
+                $query->whereNull('cancelled_at')->where(function ($query) {
+                    $query->whereHas('liquidation_report', function ($query) {
+                        $query->where('current_step_id', '<', 8000);
+                    })->orDoesntHave('liquidation_report');
+                });
             });
         } elseif ($is_accountant) {
             return CaReminderStep::query()->latest()->whereIn('step', [2, 3])->whereHas('disbursement_voucher', function ($query) {
-                $query->whereHas('liquidation_report', function ($query) {
-                    $query->where('current_step_id', '<', 8000);
-                })->orDoesntHave('liquidation_report');
+                $query->whereNull('cancelled_at')->where(function ($query) {
+                    $query->whereHas('liquidation_report', function ($query) {
+                        $query->where('current_step_id', '<', 8000);
+                    })->orDoesntHave('liquidation_report');
+                });
             });
         } else {
             return CaReminderStep::query()->latest()->whereIn('step', [6])->whereHas('disbursement_voucher', function ($query) {
-                $query->whereHas('liquidation_report', function ($query) {
-                    $query->where('current_step_id', '<', 8000);
-                })->orDoesntHave('liquidation_report');
+                $query->whereNull('cancelled_at')->where(function ($query) {
+                    $query->whereHas('liquidation_report', function ($query) {
+                        $query->where('current_step_id', '<', 8000);
+                    })->orDoesntHave('liquidation_report');
+                });
             });
         }
     }

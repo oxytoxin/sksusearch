@@ -24,7 +24,8 @@ class DisbursementVouchersUnliquidated extends Component implements HasTable
             ->whereRelation('voucher_subtype', 'voucher_type_id', 1)
             ->whereNot('voucher_subtype_id', 69)
             ->whereUserId(auth()->id())
-            ->whereNotNull('cheque_number');
+            ->whereNotNull('cheque_number')
+            ->whereNull('cancelled_at');
     }
 
     protected function getTableColumns()

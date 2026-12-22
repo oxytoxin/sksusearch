@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Vouchers;
 
+use App\Http\Livewire\Requisitioner\DisbursementVouchers\CashAdvanceReminders;
 use App\Http\Livewire\Requisitioner\DisbursementVouchers\DisbursementVouchersCreate;
 use App\Http\Livewire\Requisitioner\LiquidationReports\LiquidationReportsCreate;
 use App\Models\Campus;
@@ -169,6 +170,28 @@ class VoucherSubmissionTest extends TestCase
 
         $this->assertEquals(970, LiquidationReport::sole()->total_amount);
         $this->assertActualTimesKept($travelOrder);
+    }
+
+    public function test_a_cancelled_cash_advance_no_longer_needs_liquidation(): void
+    {
+        $voucher = DisbursementVoucher::create([
+            'voucher_subtype_id' => $this->subtype(3, 1)->id, 'user_id' => $this->user->id, 'signatory_id' => $this->user->id, 'payee' => 'Test Employee',
+            'tracking_number' => 'dv-3', 'cheque_number' => '1', 'current_step_id' => 3000, 'submitted_at' => now(),
+        ]);
+        $reminder = $voucher->cash_advance_reminder()->create([
+            'status' => 'On-Going', 'voucher_end_date' => '2026-01-01', 'liquidation_period_end_date' => '2026-01-21', 'step' => 2, 'is_sent' => false,
+            'title' => 'Send FMR', 'message' => 'Ongoing liquidation of cash advance.', 'user_id' => $this->user->id,
+        ]);
+        $accountant = User::whereRelation('employee_information', 'position_id', 15)->sole();
+
+        $this->assertSame(1, DisbursementVoucher::forLiquidation()->count());
+        Livewire::actingAs($accountant)->test(CashAdvanceReminders::class)->assertCanSeeTableRecords([$reminder]);
+
+        $voucher->update(['for_cancellation' => true, 'cancelled_at' => now()]);
+
+        Livewire::test(CashAdvanceReminders::class)->assertCanNotSeeTableRecords([$reminder]);
+        $this->actingAs($this->user);
+        $this->assertSame(0, DisbursementVoucher::forLiquidation()->count());
     }
 
     public function test_a_petty_cash_voucher_prints_when_its_signatory_has_no_office(): void
