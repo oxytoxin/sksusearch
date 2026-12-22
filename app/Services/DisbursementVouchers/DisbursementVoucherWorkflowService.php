@@ -16,6 +16,7 @@ use App\Models\NoticeOfCashAllocationTransaction;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
@@ -397,6 +398,7 @@ class DisbursementVoucherWorkflowService
 
     public function makeChequeAda(DisbursementVoucher $voucher, int $mopId, string $chequeNumber, array $options = []): DisbursementVoucher
     {
+        Gate::authorize('cashier.post');
         $voucher->refresh();
         if ($voucher->current_step_id != 17000 || filled($voucher->cheque_number) || $voucher->for_cancellation || filled($voucher->pending_return_step_id)) {
             throw ValidationException::withMessages([
@@ -531,7 +533,7 @@ class DisbursementVoucherWorkflowService
                 ]);
             }
 
-            $actorId = $this->actorId($options);
+            $actorId = auth()->id();
             $issuedAt = today();
             $bankBalance = round((float) $bankAccount->balance, 2);
             if ($bankBalance < $amount) {
@@ -636,6 +638,7 @@ class DisbursementVoucherWorkflowService
 
     public function cancelChequeAda(DisbursementVoucher $voucher, ?string $remarks = null, array $options = []): DisbursementVoucher
     {
+        Gate::authorize('cashier.cancel');
         $voucher->refresh();
         if ($voucher->current_step_id != 18000 || blank($voucher->cheque_number) || $voucher->for_cancellation || filled($voucher->pending_return_step_id)) {
             throw ValidationException::withMessages([
@@ -654,60 +657,61 @@ class DisbursementVoucherWorkflowService
                 ]);
             }
 
-            $payment = IssuedPayment::query()
+            $payment = IssuedPayment::sinceOpening()
                 ->where('disbursement_voucher_id', $voucher->getKey())
+                ->where('serial_number', $voucher->cheque_number)
                 ->where('status', IssuedPayment::STATUS_ISSUED)
+                ->whereNull('cancelled_at')
                 ->lockForUpdate()
                 ->first();
-            $actorId = $this->actorId($options);
+            if (! $payment) {
+                throw ValidationException::withMessages(['voucher' => 'No open cashier payment matches this voucher.']);
+            }
+            $actorId = auth()->id();
 
-            if ($payment && $payment->affects_balance) {
-                $bankAccount = BankAccount::query()->lockForUpdate()->findOrFail($payment->bank_account_id);
-                $resultingBankBalance = round((float) $bankAccount->balance + (float) $payment->amount, 2);
-                $bankTransactionData = [
+            $bankAccount = BankAccount::query()->lockForUpdate()->findOrFail($payment->bank_account_id);
+            $resultingBankBalance = round((float) $bankAccount->balance + (float) $payment->amount, 2);
+            $bankTransactionData = [
+                'transacted_at' => today(),
+                'amount' => $payment->amount,
+                'operator' => BankAccountTransaction::OPERATOR_INCREASE,
+                'bank_account_id' => $bankAccount->getKey(),
+                'category' => BankAccountTransaction::CATEGORY_REVERSION,
+                'resulting_balance' => $resultingBankBalance,
+                'posted_by_id' => $actorId,
+                'remarks' => 'Reversion of cancelled payment '.$payment->serial_number.'.',
+            ];
+            $this->addLegacyBankOperation($bankTransactionData);
+
+            $bankTransaction = $payment->bank_account_transactions()->create($bankTransactionData);
+            $bankAccount->update(['balance' => $resultingBankBalance]);
+
+            if ($payment->notice_of_cash_allocation_id) {
+                $nca = NoticeOfCashAllocation::query()->lockForUpdate()->findOrFail($payment->notice_of_cash_allocation_id);
+                $resultingNcaBalance = round((float) $nca->remaining_amount + (float) $payment->amount, 2);
+                $nca->update([
+                    'remaining_amount' => $resultingNcaBalance,
+                    'status' => NoticeOfCashAllocation::STATUS_ACTIVE,
+                ]);
+                $nca->transactions()->create([
+                    'bank_account_transaction_id' => $bankTransaction->getKey(),
+                    'issued_payment_id' => $payment->getKey(),
                     'transacted_at' => today(),
+                    'type' => NoticeOfCashAllocationTransaction::TYPE_REVERSION,
                     'amount' => $payment->amount,
                     'operator' => BankAccountTransaction::OPERATOR_INCREASE,
-                    'bank_account_id' => $bankAccount->getKey(),
-                    'category' => BankAccountTransaction::CATEGORY_REVERSION,
-                    'resulting_balance' => $resultingBankBalance,
+                    'resulting_balance' => $resultingNcaBalance,
                     'posted_by_id' => $actorId,
                     'remarks' => 'Reversion of cancelled payment '.$payment->serial_number.'.',
-                ];
-                $this->addLegacyBankOperation($bankTransactionData);
-
-                $bankTransaction = $payment->bank_account_transactions()->create($bankTransactionData);
-                $bankAccount->update(['balance' => $resultingBankBalance]);
-
-                if ($payment->notice_of_cash_allocation_id) {
-                    $nca = NoticeOfCashAllocation::query()->lockForUpdate()->findOrFail($payment->notice_of_cash_allocation_id);
-                    $resultingNcaBalance = round((float) $nca->remaining_amount + (float) $payment->amount, 2);
-                    $nca->update([
-                        'remaining_amount' => $resultingNcaBalance,
-                        'status' => NoticeOfCashAllocation::STATUS_ACTIVE,
-                    ]);
-                    $nca->transactions()->create([
-                        'bank_account_transaction_id' => $bankTransaction->getKey(),
-                        'issued_payment_id' => $payment->getKey(),
-                        'transacted_at' => today(),
-                        'type' => NoticeOfCashAllocationTransaction::TYPE_REVERSION,
-                        'amount' => $payment->amount,
-                        'operator' => BankAccountTransaction::OPERATOR_INCREASE,
-                        'resulting_balance' => $resultingNcaBalance,
-                        'posted_by_id' => $actorId,
-                        'remarks' => 'Reversion of cancelled payment '.$payment->serial_number.'.',
-                    ]);
-                }
-            }
-
-            if ($payment) {
-                $payment->update([
-                    'status' => IssuedPayment::STATUS_CANCELLED,
-                    'cancelled_at' => now(),
-                    'cancelled_by_id' => $actorId,
-                    'cancellation_remarks' => $remarks,
                 ]);
             }
+
+            $payment->update([
+                'status' => IssuedPayment::STATUS_CANCELLED,
+                'cancelled_at' => now(),
+                'cancelled_by_id' => $actorId,
+                'cancellation_remarks' => $remarks,
+            ]);
 
             $voucher->update([
                 'for_cancellation' => true,
@@ -757,13 +761,6 @@ class DisbursementVoucherWorkflowService
         return filled($name)
             ? str_contains($name, 'ada')
             : (int) $mop->getKey() === ModeOfPayments::ADA->value;
-    }
-
-    private function actorId(array $options): ?int
-    {
-        $actor = $options['actor'] ?? null;
-
-        return $actor?->getKey() ?? auth()->id();
     }
 
     private function addLegacyBankOperation(array &$data): void

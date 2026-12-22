@@ -2,8 +2,16 @@
 
 namespace App\Providers;
 
-// use Illuminate\Support\Facades\Gate;
+use App\Models\Bank;
+use App\Models\BankAccount;
+use App\Models\BankAccountTransaction;
+use App\Models\CheckStub;
+use App\Models\IssuedPayment;
+use App\Models\NoticeOfCashAllocation;
+use App\Models\User;
+use App\Policies\CashierPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -13,7 +21,11 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        // 'App\Models\Model' => 'App\Policies\ModelPolicy',
+        Bank::class => CashierPolicy::class,
+        BankAccount::class => CashierPolicy::class,
+        BankAccountTransaction::class => CashierPolicy::class,
+        CheckStub::class => CashierPolicy::class,
+        NoticeOfCashAllocation::class => CashierPolicy::class,
     ];
 
     /**
@@ -25,6 +37,20 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        Gate::define('employee', fn (User $user) => (bool) $user->employee_information?->active);
+
+        foreach (['report', 'post', 'adjust', 'cancel', 'administer'] as $ability) {
+            Gate::define("cashier.$ability", function (User $user) use ($ability): bool {
+                if (in_array($ability, ['post', 'adjust', 'cancel'], true) && ! IssuedPayment::cashierOpeningDate()) {
+                    return false;
+                }
+
+                $office = $user->employee_information?->office_id;
+
+                return $user->can('employee') && $office && in_array(
+                    $ability, config("cashier.grants.$office.$user->id", []), true
+                );
+            });
+        }
     }
 }

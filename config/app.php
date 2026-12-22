@@ -56,7 +56,6 @@ return [
     */
 
     'url' => env('APP_URL', 'http://localhost'),
-    'v2_url' => env('APP_V2_URL', 'http://localhost'),
 
     'asset_url' => env('ASSET_URL'),
 
@@ -196,6 +195,8 @@ return [
         App\Providers\BroadcastServiceProvider::class,
         App\Providers\EventServiceProvider::class,
         App\Providers\Filament\AdminPanelProvider::class,
+        App\Providers\Filament\EmployeePanelProvider::class,
+        App\Providers\Filament\CashierPanelProvider::class,
         App\Providers\RouteServiceProvider::class,
         App\Providers\FortifyServiceProvider::class,
         App\Providers\JetstreamServiceProvider::class,

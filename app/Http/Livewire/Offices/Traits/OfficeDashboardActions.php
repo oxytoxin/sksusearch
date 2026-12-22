@@ -499,7 +499,7 @@ trait OfficeDashboardActions
                         return false;
                     }
 
-                    return $record->current_step_id == 17000 && blank($record->cheque_number) && $record->for_cancellation == false && blank($record->pending_return_step_id);
+                    return auth()->user()->can('cashier.post') && $record->current_step_id == 17000 && blank($record->cheque_number) && $record->for_cancellation == false && blank($record->pending_return_step_id);
                 })
                 ->schema(function ($record) {
                     $fundCluster = $record?->fund_cluster;
@@ -568,7 +568,7 @@ trait OfficeDashboardActions
                 ])
                 ->button()
                 ->color('danger')
-                ->visible(fn ($record) => $record->cheque_number && $record->current_step_id == 18000 && ! $record->for_cancellation && blank($record->pending_return_step_id)),
+                ->visible(fn ($record) => auth()->user()->can('cashier.cancel') && $record->cheque_number && $record->current_step_id == 18000 && ! $record->for_cancellation && blank($record->pending_return_step_id)),
         ];
     }
 

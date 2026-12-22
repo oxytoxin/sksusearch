@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasCashierPeriod;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class NoticeOfCashAllocationTransaction extends Model
 {
+    use HasCashierPeriod;
+
     public const TYPE_ALLOCATION = 'allocation';
 
     public const TYPE_BEGINNING_BALANCE = 'beginning_balance';

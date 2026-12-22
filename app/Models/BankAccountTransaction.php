@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasCashierPeriod;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class BankAccountTransaction extends Model
 {
+    use HasCashierPeriod;
+
     public const OPERATION_CREDIT = 1;
 
     public const OPERATION_DEBIT = 2;

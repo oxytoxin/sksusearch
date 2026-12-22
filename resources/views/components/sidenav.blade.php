@@ -554,9 +554,9 @@
             @endif --}}
             </div>
         </div>
-        <!-- Current: "bg-primary-100 text-primary-900", Default: "bg-white text-primary-600 hover:bg-primary-50 hover:text-primary-900" -->
+        @if (auth()->user()->can('employee') && Route::has('filament.app.resources.activity-designs.index'))
         <a class="group flex w-full items-center rounded-md py-2 pr-2 text-left text-sm font-medium text-primary-600 hover:bg-primary-50 hover:text-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            href="{{ config('app.v2_url') . '/activity-designs' }}" aria-controls="sub-menu-1"
+            href="{{ route('filament.app.resources.activity-designs.index') }}" aria-controls="sub-menu-1"
             aria-expanded="false">
             <!-- Expanded: "text-primary-400 rotate-90", Collapsed: "text-primary-300" -->
             <svg class="" aria-hidden="true"
@@ -573,9 +573,10 @@
                 </span>
             @endif --}}
         </a>
-        <!-- Current: "bg-primary-100 text-primary-900", Default: "bg-white text-primary-600 hover:bg-primary-50 hover:text-primary-900" -->
+        @endif
+        @if (auth()->user()->can('cashier.report') && Route::has('filament.cashier.pages.report-of-checks-issued'))
         <a class="group flex w-full items-center rounded-md py-2 pr-2 text-left text-sm font-medium text-primary-600 hover:bg-primary-50 hover:text-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            href="{{ config('app.v2_url') . '/cashier/report-of-checks-issued' }}" target="_blank"
+            href="{{ route('filament.cashier.pages.report-of-checks-issued') }}" target="_blank"
             aria-controls="sub-menu-1" aria-expanded="false">
             <!-- Expanded: "text-primary-400 rotate-90", Collapsed: "text-primary-300" -->
             <svg class="" aria-hidden="true"
@@ -592,6 +593,7 @@
                 </span>
             @endif --}}
         </a>
+        @endif
         @if (in_array(auth()->user()->employee_information->position_id, [24, 12, 15, 38]))
             <div class="space-y-1" x-data="{ open: false }">
                 <button

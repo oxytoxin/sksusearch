@@ -70,7 +70,12 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->email == 'sksusearch@sksu.edu.ph';
+        return match ($panel->getId()) {
+            'admin' => $this->email === 'sksusearch@sksu.edu.ph',
+            'app' => $this->can('employee'),
+            'cashier' => $this->canAny(['cashier.report', 'cashier.post', 'cashier.adjust', 'cashier.cancel', 'cashier.administer']),
+            default => false,
+        };
     }
 
     public function signature()

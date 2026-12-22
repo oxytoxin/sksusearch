@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Campus;
+use App\Models\Office;
+use App\Models\Position;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
-use Laravel\Jetstream\Jetstream;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -40,15 +42,21 @@ class RegistrationTest extends TestCase
             return $this->markTestSkipped('Registration support is not enabled.');
         }
 
+        $campus = Campus::create(['name' => 'Test Campus']);
         $response = $this->post('/register', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-            'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature(),
+            'first_name' => 'Test',
+            'last_name' => 'User',
+            'full_name' => 'Test User',
+            'email' => 'test@sksu.edu.ph',
+            'contact_number' => '09123456789',
+            'campus_id' => $campus->id,
+            'office_id' => Office::create(['name' => 'Finance', 'code' => 'FIN', 'campus_id' => $campus->id])->id,
+            'position_id' => Position::create(['code' => 'A', 'description' => 'Assistant'])->id,
         ]);
 
+        $response->assertSessionHasNoErrors();
         $this->assertAuthenticated();
+        $this->assertSame('TEST USER', auth()->user()->name);
         $response->assertRedirect(RouteServiceProvider::HOME);
     }
 }

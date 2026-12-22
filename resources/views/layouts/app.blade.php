@@ -88,23 +88,7 @@
         </div>
         <x-dialog z-index="z-50" blur="md" align="center" />
         @stack('modals')
-        <script>
-            function printOutData(data, title) {
-                var mywindow = window.open('', title, 'height=1000,width=1000');
-                mywindow.document.write('<html><head>');
-                mywindow.document.write('<title>' + title + '</title>');
-                mywindow.document.write(`<link rel="stylesheet" href="{{ Vite::asset('resources/css/app.css') }}" />`);
-                mywindow.document.write('</head><body >');
-                mywindow.document.write(data);
-                mywindow.document.write('</body></html>');
-                mywindow.document.close();
-                mywindow.focus();
-                setTimeout(() => {
-                    mywindow.print();
-                }, 1000);
-                return false;
-            }
-        </script>
+        @include('shared.print-out-data')
     </body>
     @livewire('notifications')
 

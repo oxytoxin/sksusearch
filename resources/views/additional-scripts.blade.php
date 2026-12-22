@@ -1,3 +1,4 @@
+@include('shared.print-out-data')
 <script>
     (() => {
         const scrollPositionKey = 'SIDEBAR_SCROLL_TOP';
