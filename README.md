@@ -22,8 +22,14 @@ npm run build
 `scripts/local-orb.sh` serves the app at http://localhost:8000 from Amp's orb
 image in Docker Desktop, so the Mac needs no PHP or database. It clones
 `upgrade-l13` into the container and runs the same `.agents/setup` and
-`.amp/services.yaml` web command as our orbs. The database starts empty and
-keeps its data across updates.
+`.amp/services.yaml` web command as our orbs. Updates keep the database.
+
+To serve the scrubbed production copy that orbs restore, export the orbs' R2
+read credentials before the first run (`SKSU_R2_ACCOUNT_ID`,
+`SKSU_R2_READ_ACCESS_KEY_ID`, `SKSU_R2_READ_SECRET_ACCESS_KEY`). The script
+then runs `.agents/resume` to load it once, migrates it on every update, and
+serves it with the local login links. Without them, the app serves an empty
+database.
 
 ```bash
 gh auth login                # once; the private clone uses `gh auth token` or GH_TOKEN

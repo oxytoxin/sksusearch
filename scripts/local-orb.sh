@@ -10,6 +10,7 @@
 #
 # Settings: LOCAL_ORB_PORT (8000), LOCAL_ORB_BRANCH (upgrade-l13), LOCAL_ORB_NAME, LOCAL_ORB_IMAGE, LOCAL_ORB_REPO_URL.
 # The repository is private: the clone uses GH_TOKEN, GITHUB_TOKEN, or `gh auth token`.
+# SKSU_R2_ACCOUNT_ID, SKSU_R2_READ_ACCESS_KEY_ID, and SKSU_R2_READ_SECRET_ACCESS_KEY load the orbs' database snapshot once.
 set -euo pipefail
 
 IMAGE=${LOCAL_ORB_IMAGE:-us-central1-docker.pkg.dev/amp-prod-0/amp-orb/amp-orb:latest}
@@ -92,6 +93,17 @@ run_setup() {
 	as_user "$NAME" bash -lc .agents/setup
 }
 
+load_snapshot() {
+	step "Database snapshot (.agents/resume)"
+	as_user -e SKSU_R2_ACCOUNT_ID -e SKSU_R2_READ_ACCESS_KEY_ID -e SKSU_R2_READ_SECRET_ACCESS_KEY "$NAME" bash -lc '
+		.agents/resume
+		if [ -f .env.snapshot ]; then
+			DATABASE_URL= php artisan migrate --env=snapshot --no-interaction
+		else
+			echo "No snapshot loaded: set SKSU_R2_ACCOUNT_ID, SKSU_R2_READ_ACCESS_KEY_ID, and SKSU_R2_READ_SECRET_ACCESS_KEY. The app serves the empty database."
+		fi'
+}
+
 start_app() {
 	step "App"
 	as_user "$NAME" bash -lc 'if [ -f .amp/services.yaml ]; then
@@ -106,6 +118,11 @@ open(sys.argv[2], \"w\").write(web.get(\"health\", \"/\"))
 		printf / >"$HOME/.local-orb-health"
 	fi'
 
+	local database=
+	if docker exec "$NAME" test -f "$REPO_DIR/.env.snapshot"; then
+		database="DB_CONNECTION=mysql DB_SOCKET=/run/mysqld/mysqld.sock DB_DATABASE=orb_snapshot DB_USERNAME=snapshot DB_PASSWORD="
+	fi
+
 	docker exec -i -u root "$NAME" bash -s <<EOF
 set -euo pipefail
 cat >/etc/systemd/system/local-orb-web.service <<'UNIT'
@@ -117,7 +134,7 @@ Wants=mariadb.service
 [Service]
 User=user
 WorkingDirectory=$REPO_DIR
-Environment=HOME=/home/user PORT=$PORT PUBLIC_URL=$APP_URL APP_URL=$APP_URL
+Environment=HOME=/home/user PORT=$PORT PUBLIC_URL=$APP_URL APP_URL=$APP_URL $database
 ExecStart=/bin/bash -lc 'exec bash -c "\$\$(cat \$\$HOME/.local-orb-command)"'
 Restart=on-failure
 
@@ -147,6 +164,7 @@ up)
 	ensure_container
 	sync_repo
 	run_setup
+	load_snapshot
 	start_app
 	;;
 stop)
@@ -164,7 +182,7 @@ shell)
 	docker exec -it -u user -e HOME=/home/user -w "$REPO_DIR" "$NAME" bash -l
 	;;
 *)
-	sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
 	exit 1
 	;;
 esac
