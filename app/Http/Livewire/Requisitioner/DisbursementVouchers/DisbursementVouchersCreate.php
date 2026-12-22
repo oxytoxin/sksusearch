@@ -909,38 +909,18 @@
                     }
                 }
 
-                if ($this->voucher_subtype->id == 27) {
-                    $other_details = [
-                        'type' => 'Electricity',
-                        'details' => collect($this->electricity_utility_particulars)->values()->toArray(),
-                        'other_expenses' => collect($this->other_expenses)->values()->toArray(),
-                    ];
-                } else {
-                    if ($this->voucher_subtype->id == 70) {
-                        $other_details = [
-                            'type' => 'Water',
-                            'details' => collect($this->water_utility_particulars)->values()->toArray(),
-                            'other_expenses' => collect($this->other_expenses)->values()->toArray(),
-                        ];
-                    } else {
-                        if ($this->voucher_subtype->id == 71) {
-                            $other_details = [
-                                'type' => 'Fuel',
-                                'details' => collect($this->fuel_utility_particulars)->values()->toArray(),
-                                'other_expenses' => collect($this->other_expenses)->values()->toArray(),
-                            ];
-                        } else {
-                            if ($this->voucher_subtype->id == 3 || $this->voucher_subtype->id == 4 || $this->voucher_subtype->id == 5) {
-                                $other_details = [
-                                    'activity_date_from' => $this->activity_date_from,
-                                    'activity_date_to' => $this->activity_date_to,
-                                ];
-                            } else {
-                                $other_details = [];
-                            }
-                        }
-                    }
-                }
+                $other_details = match ($this->voucher_subtype->id) {
+                    27 => $this->utilityDetails('Electricity', $this->electricity_utility_particulars),
+                    70 => $this->utilityDetails('Water', $this->water_utility_particulars),
+                    71 => $this->utilityDetails('Fuel', $this->fuel_utility_particulars),
+                    74 => $this->utilityDetails('Telephone', $this->telephone_utility_particulars),
+                    75 => $this->utilityDetails('Internet', $this->internet_utility_particulars),
+                    3, 4, 5 => [
+                        'activity_date_from' => $this->activity_date_from,
+                        'activity_date_to' => $this->activity_date_to,
+                    ],
+                    default => [],
+                };
                 $dv = DisbursementVoucher::create([
                     'voucher_subtype_id' => $this->voucher_subtype->id,
                     'user_id' => auth()->id(),
@@ -1040,6 +1020,15 @@
                     ->persistent()
                     ->send();
             }
+        }
+
+        private function utilityDetails(string $type, array $particulars): array
+        {
+            return [
+                'type' => $type,
+                'details' => array_values($particulars),
+                'other_expenses' => array_values($this->other_expenses),
+            ];
         }
 
         private function ctcSection()
