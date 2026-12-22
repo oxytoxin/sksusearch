@@ -40,6 +40,11 @@ class BankAccount extends Model
         return $this->hasMany(NoticeOfCashAllocation::class);
     }
 
+    public function usesNoticesOfCashAllocation(): bool
+    {
+        return $this->fund_cluster_groups()->where('name', '101')->exists();
+    }
+
     public function check_stubs(): HasMany
     {
         return $this->hasMany(CheckStub::class);

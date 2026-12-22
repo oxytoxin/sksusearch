@@ -42,6 +42,8 @@ For bank and NCA movement, sum signed `balance_change` by `transacted_at`. Keep 
 
 Every payment must use an unexpired NCA where one applies, a voucher fund cluster enrolled to the bank account, and a check or ADA mode of payment. Checks take the next number from the account's registered range. The cashier enters the ADA number, and several vouchers can share it; each keeps its own payment, ledger entries and cancellation. Ledger entries must be dated from the opening date through today.
 
+The NCA balances of a fund 101 account add up to its bank balance. A direct adjustment on such an account must therefore name one of its NCAs, expired or not, and posts the same amount to both ledgers.
+
 An account number is unique within its bank, and each account needs at least one fund cluster group. Enrollment is by group (`bank_account_fund_cluster_group`). A database index enforces the first rule. Every form that edits a bank account must enforce the second. No form may edit `balance`; only a ledger posting changes it.
 
 Workstream D owns `cashierActions()` in `OfficeDashboardActions`, the screen that issues and cancels payments. Changes to the rest of that trait go through the integrator, because voucher, signatory and OIC pages share it.

@@ -5,7 +5,9 @@ namespace App\Filament\Cashier\Pages;
 use App\Actions\Cashier\RecordDirectBankAdjustment;
 use App\Filament\Cashier\Concerns\ShowsCashierErrors;
 use App\Filament\Cashier\Resources\BankAccounts\BankAccountResource;
+use App\Models\BankAccount;
 use App\Models\BankAccountTransaction;
+use App\Models\NoticeOfCashAllocation;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -21,6 +23,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Number;
 use UnitEnum;
 
 class ManageDirectAdjustments extends Page
@@ -51,9 +54,26 @@ class ManageDirectAdjustments extends Page
 
     public function form(Schema $schema): Schema
     {
+        $requiresNca = fn (Get $get): bool => (bool) BankAccount::find($get('bank_account_id'))?->usesNoticesOfCashAllocation();
+
         return $schema
             ->components([
-                BankAccountResource::accountSelect()->required(),
+                BankAccountResource::accountSelect()
+                    ->live()
+                    ->afterStateUpdated(fn (Set $set) => $set('notice_of_cash_allocation_id', null))
+                    ->required(),
+                Select::make('notice_of_cash_allocation_id')
+                    ->label('Notice of Cash Allocation')
+                    ->options(fn (Get $get) => NoticeOfCashAllocation::query()
+                        ->forBankAccount((int) $get('bank_account_id'))
+                        ->orderBy('number')
+                        ->get()
+                        ->mapWithKeys(fn (NoticeOfCashAllocation $nca) => [
+                            $nca->id => "$nca->number (".Number::currency((float) $nca->remaining_amount, 'PHP').' left)',
+                        ]))
+                    ->helperText('The adjustment changes the balance of this NCA and of the bank account.')
+                    ->visible($requiresNca)
+                    ->required($requiresNca),
                 Select::make('direction')
                     ->options(['addition' => 'Addition', 'deduction' => 'Deduction'])
                     ->default('addition')
@@ -113,6 +133,7 @@ class ManageDirectAdjustments extends Page
             category: $data['category'],
             transactedAt: $data['transacted_at'],
             remarks: $data['remarks'],
+            noticeOfCashAllocationId: $data['notice_of_cash_allocation_id'] ?? null,
         ));
 
         $this->form->fill();

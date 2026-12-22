@@ -2,7 +2,10 @@
 
 namespace App\Actions\Cashier;
 
+use App\Models\BankAccount;
 use App\Models\BankAccountTransaction;
+use App\Models\NoticeOfCashAllocation;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
@@ -28,8 +31,9 @@ class RecordDirectBankAdjustment
         string $category,
         string $transactedAt,
         ?string $remarks = null,
+        ?int $noticeOfCashAllocationId = null,
     ): BankAccountTransaction {
-        return self::post(BankAccountTransaction::OPERATOR_INCREASE, self::ADDITION_CATEGORIES, $bankAccountId, $amount, $category, $transactedAt, $remarks);
+        return self::post(BankAccountTransaction::OPERATOR_INCREASE, self::ADDITION_CATEGORIES, $bankAccountId, $amount, $category, $transactedAt, $remarks, $noticeOfCashAllocationId);
     }
 
     public static function deduction(
@@ -38,8 +42,9 @@ class RecordDirectBankAdjustment
         string $category,
         string $transactedAt,
         ?string $remarks = null,
+        ?int $noticeOfCashAllocationId = null,
     ): BankAccountTransaction {
-        return self::post(BankAccountTransaction::OPERATOR_DECREASE, self::DEDUCTION_CATEGORIES, $bankAccountId, $amount, $category, $transactedAt, $remarks);
+        return self::post(BankAccountTransaction::OPERATOR_DECREASE, self::DEDUCTION_CATEGORIES, $bankAccountId, $amount, $category, $transactedAt, $remarks, $noticeOfCashAllocationId);
     }
 
     private static function post(
@@ -50,6 +55,7 @@ class RecordDirectBankAdjustment
         string $category,
         string $transactedAt,
         ?string $remarks,
+        ?int $noticeOfCashAllocationId,
     ): BankAccountTransaction {
         Gate::authorize('cashier.adjust');
 
@@ -57,6 +63,27 @@ class RecordDirectBankAdjustment
             throw ValidationException::withMessages(['category' => 'Select a valid category.']);
         }
 
-        return PostBankAccountTransaction::handle($bankAccountId, $amount, $operator, $category, $transactedAt, $remarks);
+        return DB::transaction(function () use ($operator, $bankAccountId, $amount, $category, $transactedAt, $remarks, $noticeOfCashAllocationId) {
+            $account = BankAccount::query()->lockForUpdate()->find($bankAccountId);
+            $nca = null;
+
+            if ($account?->usesNoticesOfCashAllocation()) {
+                $nca = NoticeOfCashAllocation::query()->forBankAccount($account)->find($noticeOfCashAllocationId);
+
+                if (! $nca) {
+                    throw ValidationException::withMessages([
+                        'notice_of_cash_allocation_id' => 'Select the Notice of Cash Allocation this adjustment belongs to.',
+                    ]);
+                }
+            }
+
+            $bankTransaction = PostBankAccountTransaction::handle($bankAccountId, $amount, $operator, $category, $transactedAt, $remarks);
+
+            if ($nca) {
+                PostNoticeOfCashAllocationTransaction::handle($nca->getKey(), $bankTransaction, $category);
+            }
+
+            return $bankTransaction;
+        });
     }
 }

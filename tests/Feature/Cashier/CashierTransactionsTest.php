@@ -198,7 +198,7 @@ class CashierTransactionsTest extends TestCase
     public function test_a_rejected_payment_leaves_balances_ledgers_and_check_numbers_untouched(): void
     {
         $nca = $this->registerNca('500');
-        RecordDirectBankAdjustment::deduction($this->mds->id, '100.01', BankAccountTransaction::CATEGORY_ERROR_CORRECTION, '2027-03-10');
+        $this->mds->update(['balance' => '399.99']);
         $stub = RegisterCheckStub::handle($this->mds->id, '100', '110');
         $dv = $this->voucher('101', '400');
 
@@ -214,7 +214,7 @@ class CashierTransactionsTest extends TestCase
         $this->assertSame(['399.99', '500.00'], [$this->mds->fresh()->balance, $nca->fresh()->remaining_amount]);
         $this->assertSame([100, 0], [(int) $stub->fresh()->next_number, (int) $stub->fresh()->consumed_count]);
         $this->assertSame(0, IssuedPayment::count());
-        $this->assertSame(2, BankAccountTransaction::count());
+        $this->assertSame(1, BankAccountTransaction::count());
         $this->assertNull($dv->fresh()->cheque_number);
     }
 
@@ -270,6 +270,32 @@ class CashierTransactionsTest extends TestCase
         $this->assertSame(3, BankAccountTransaction::count());
     }
 
+    public function test_a_fund_101_adjustment_moves_its_nca_and_bank_balance_together(): void
+    {
+        $expiring = $this->registerNca('100', expiry: '2027-03-11');
+        $current = RegisterNoticeOfCashAllocation::handle('NCA-2', '500', '2027-03-10', '2027-03-31', $this->mds->id);
+        $this->travelTo('2027-03-12 09:00:00');
+        $deduct = fn (string $amount, ?int $nca) => RecordDirectBankAdjustment::deduction($this->mds->id, $amount, 'reversion', '2027-03-12', 'Lapsed', $nca);
+        $balances = fn () => [$expiring->fresh()->remaining_amount, $current->fresh()->remaining_amount, $this->mds->fresh()->balance];
+
+        $this->assertRejected('notice_of_cash_allocation_id', fn () => $deduct('1', null));
+        $this->assertRejected('notice_of_cash_allocation_id', fn () => $deduct('100.01', $expiring->id));
+        $this->mds->notice_of_cash_allocations()->whereKey($current->id)->update(['bank_account_id' => $this->trust->id]);
+        $this->assertRejected('notice_of_cash_allocation_id', fn () => $deduct('1', $current->id));
+        $current->fresh()->update(['bank_account_id' => $this->mds->id]);
+        $this->assertSame(['100.00', '500.00', '600.00'], $balances());
+
+        $deduct('100', $expiring->id);
+        $this->assertSame(['0.00', '500.00', '500.00'], $balances());
+        $this->assertSame(NoticeOfCashAllocation::STATUS_EXHAUSTED, $expiring->fresh()->status);
+
+        RecordDirectBankAdjustment::addition($this->mds->id, '20.05', 'deposit', '2027-03-12', null, $current->id);
+        $this->assertSame(['0.00', '520.05', '520.05'], $balances());
+        $entry = $current->transactions()->latest('id')->first();
+        $this->assertSame(['deposit', '20.05', '520.05'], [$entry->type, $entry->balance_change, $entry->resulting_balance]);
+        $this->assertSame(4, NoticeOfCashAllocationTransaction::count());
+    }
+
     public function test_an_nca_is_registered_once_on_a_fund_101_account(): void
     {
         $this->registerNca('500');
@@ -312,7 +338,18 @@ class CashierTransactionsTest extends TestCase
             ->assertHasFormErrors(['bank_account_id', 'amount'])
             ->fillForm(['bank_account_id' => $this->trust->id, 'direction' => 'deduction', 'category' => 'fund_transfer', 'amount' => '250.51'])
             ->call('submit')
-            ->assertHasFormErrors(['bank_account_id']);
+            ->assertHasFormErrors(['bank_account_id'])
+            ->assertFormFieldHidden('notice_of_cash_allocation_id');
+
+        $nca = $this->registerNca('500');
+        Livewire::test(ManageDirectAdjustments::class)
+            ->fillForm(['bank_account_id' => $this->mds->id, 'direction' => 'deduction', 'category' => 'reversion', 'amount' => '500'])
+            ->call('submit')
+            ->assertHasFormErrors(['notice_of_cash_allocation_id'])
+            ->fillForm(['notice_of_cash_allocation_id' => $nca->id])
+            ->call('submit')
+            ->assertHasNoFormErrors();
+        $this->assertSame(['0.00', '0.00'], [$this->mds->fresh()->balance, $nca->fresh()->remaining_amount]);
 
         $this->assertSame('250.50', $this->trust->fresh()->balance);
         Livewire::test(ListBankAccountTransactions::class)
