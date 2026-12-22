@@ -44,7 +44,7 @@ class BatchTransmittal extends Model
         $max = static::where('office_group_id', $officeGroupId)
             ->where('serial_number', 'like', $year . '-%')
             ->get()
-            ->map(fn ($bt) => (int) str($bt->serial_number)->afterLast('-'))
+            ->map(fn ($bt) => (int) str($bt->serial_number)->afterLast('-')->toString())
             ->max() ?? 0;
 
         return $year . '-' . ($max + 1);
