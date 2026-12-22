@@ -183,6 +183,8 @@ class ArchiveLegacyDocumentsCreate extends Component implements HasForms, HasAct
     public function save()
     {
 
+        $this->document_code = LegacyDocument::stripCodeMask($this->document_code);
+        $this->cheque_amt = str_replace(',', '', $this->cheque_amt ?? '');
         $this->validate();
         DB::beginTransaction();
         $dv_particulars=[];

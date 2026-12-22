@@ -217,6 +217,7 @@ class ArchiveLegacyDocumentsEdit extends Component implements HasForms, HasActio
 
     public function save()
     {
+        $this->document_code = LegacyDocument::stripCodeMask($this->document_code);
         $this->validate([
             'document_code' => 'required|unique:legacy_documents,document_code',
             'dv_number' => 'required|unique:legacy_documents,dv_number',
