@@ -10,7 +10,7 @@ created=false
 cleanup() {
     rm -rf "$work"
     if [[ $created == true && ! -f .env.snapshot ]]; then
-        sudo mariadb --protocol=socket -e 'DROP DATABASE orb_snapshot'
+        sudo mysql -e 'DROP DATABASE orb_snapshot'
     fi
 }
 trap cleanup EXIT
@@ -19,21 +19,21 @@ echo 'Downloading private database snapshot'
 printf 'user = "%s:%s"\n' "$SKSU_R2_READ_ACCESS_KEY_ID" "$SKSU_R2_READ_SECRET_ACCESS_KEY" |
     curl -q --config - --aws-sigv4 aws:amz:auto:s3 --compressed --fail --silent --show-error \
         --connect-timeout 5 --max-time 60 --output "$work/copy.zst" \
-        "https://${SKSU_R2_ACCOUNT_ID}.r2.cloudflarestorage.com/sksusearch-orbs/orb-copy.sql.zst"
+        "https://${SKSU_R2_ACCOUNT_ID}.r2.cloudflarestorage.com/sksusearch-orbs/orb-copy-mysql8.sql.zst"
 unset SKSU_R2_READ_ACCESS_KEY_ID SKSU_R2_READ_SECRET_ACCESS_KEY
-echo "de529ab78228d020c2ed610889e488764a7f0f92e3f2de2009573d57445b64fa  $work/copy.zst" | sha256sum --check --status || {
+echo "dae3990ec0f0bc05f53ee94876bb4d724869dc61d79ce4bac6ef5d4338dfd9a7  $work/copy.zst" | sha256sum --check --status || {
     echo 'Unexpected database snapshot checksum' >&2
     exit 1
 }
 
 echo 'Restoring private database'
-sudo mariadb --protocol=socket -e 'CREATE DATABASE orb_snapshot CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+sudo mysql -e 'CREATE DATABASE orb_snapshot CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
 created=true
-sudo mariadb --protocol=socket <<'SQL'
-CREATE USER IF NOT EXISTS 'snapshot'@'localhost' IDENTIFIED VIA unix_socket AS 'user';
+sudo mysql <<'SQL'
+CREATE USER IF NOT EXISTS 'snapshot'@'localhost' IDENTIFIED WITH auth_socket AS 'user';
 GRANT ALL ON `orb\_snapshot`.* TO 'snapshot'@'localhost';
 SQL
-if ! zstd -dc "$work/copy.zst" | mariadb --no-defaults --protocol=socket --user=snapshot \
+if ! zstd -dc "$work/copy.zst" | mysql --no-defaults --user=snapshot \
     --binary-mode --local-infile=0 orb_snapshot 2>/dev/null; then
     echo 'Snapshot import failed' >&2
     exit 1

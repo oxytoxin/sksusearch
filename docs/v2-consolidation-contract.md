@@ -63,5 +63,3 @@ The admin panel cannot delete a petty cash fund, even one with no entries.
 Do not copy v2's activity design attachments (IDs 5, 6, 27, 28 and 29); they are test data. Their downloads show "This file is missing from storage." This does not cover travel order or other attachments.
 
 v2 was not really used in production, so its old links need no redirects.
-
-The MySQL 8 rehearsal must include one admin delete, which reads `information_schema.columns`, and the five cashier reports.

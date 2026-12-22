@@ -129,8 +129,8 @@ set -euo pipefail
 cat >/etc/systemd/system/local-orb-web.service <<'UNIT'
 [Unit]
 Description=Web service from .amp/services.yaml
-After=mariadb.service
-Wants=mariadb.service
+After=mysql.service
+Wants=mysql.service
 
 [Service]
 User=user

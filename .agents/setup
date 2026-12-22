@@ -2,17 +2,43 @@
 set -euo pipefail
 
 unset SKSU_R2_{READ,UPLOAD}_{ACCESS_KEY_ID,SECRET_ACCESS_KEY}
-packages=(php8.4-{cli,bcmath,curl,gd,intl,mbstring,mysql,sqlite3,xml,zip} composer mariadb-server zstd)
+packages=(php8.4-{cli,bcmath,curl,gd,intl,mbstring,mysql,sqlite3,xml,zip} composer mysql-server-8.0 zstd)
 if ! dpkg-query -W -f='${db:Status-Status}\n' "${packages[@]}" 2>/dev/null | awk '$1 != "installed" {exit 1}'; then
+    sudo systemctl stop apt-daily{,-upgrade}.{timer,service}
+    if dpkg-query -W -f='${db:Status-Status}' mariadb-server 2>/dev/null | grep -qx installed; then
+        sudo systemctl disable --now mariadb
+        sudo DEBIAN_FRONTEND=noninteractive apt-get remove -y mariadb-server mariadb-client
+        sudo mv /var/lib/mysql /var/lib/mysql-mariadb
+        rm -f .env.snapshot
+    fi
+    sudo apt-get update -qq
+    sudo apt-get install -y -qq ubuntu-archive-keyring
+    # Debian 13 has no MySQL. Ubuntu 24.04's 8.0 packages run on it, on amd64 and arm64.
+    uri=http://archive.ubuntu.com/ubuntu
+    [[ $(dpkg --print-architecture) == amd64 ]] || uri=http://ports.ubuntu.com/ubuntu-ports
+    sudo tee /etc/apt/sources.list.d/ubuntu.sources >/dev/null <<EOF
+Types: deb
+URIs: $uri
+Suites: noble noble-updates
+Components: main
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+EOF
+    printf '%s\n' 'Package: *' 'Pin: release o=Ubuntu' 'Pin-Priority: 100' | sudo tee /etc/apt/preferences.d/ubuntu >/dev/null
     sudo apt-get update -qq
     time sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}"
 fi
 
-sudo systemctl enable --now mariadb
-sudo mariadb <<'SQL'
-CREATE DATABASE IF NOT EXISTS sksusearch;
-CREATE DATABASE IF NOT EXISTS sksusearch_test;
-CREATE USER IF NOT EXISTS 'user'@'localhost' IDENTIFIED VIA unix_socket;
+if [[ ! -f /etc/mysql/mysql.conf.d/orb.cnf ]]; then
+    printf '%s\n' '[mysqld]' skip-log-bin performance_schema=OFF | sudo install -m 644 /dev/stdin /etc/mysql/mysql.conf.d/orb.cnf
+    # The orb image's MariaDB client files otherwise supply my.cnf, and this file is never read.
+    sudo update-alternatives --set my.cnf /etc/mysql/mysql.cnf
+    sudo systemctl restart mysql
+fi
+sudo systemctl enable --now mysql
+sudo mysql <<'SQL'
+CREATE DATABASE IF NOT EXISTS sksusearch COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS sksusearch_test COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'user'@'localhost' IDENTIFIED WITH auth_socket;
 GRANT ALL ON sksusearch.* TO 'user'@'localhost';
 GRANT ALL ON `sksusearch\_test`.* TO 'user'@'localhost';
 SQL
