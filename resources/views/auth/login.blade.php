@@ -5,6 +5,7 @@
         </x-slot>
         @env('local')
             <div class="space-y-2">
+                <x-login-link email="sksusearch@sksu.edu.ph" label="Login as admin" :redirect-url="route('filament.admin.pages.dashboard')"/>
                 <x-login-link email="jesherpalomaria@sksu.edu.ph" label="Login as user"/>
                 <x-login-link email="efdeljohncanlas@sksu.edu.ph" label="Login as accountant"/>
                 <x-login-link email="juliealbano@sksu.edu.ph" label="Login as signatory 1"/>
