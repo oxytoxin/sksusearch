@@ -546,6 +546,7 @@ trait OfficeDashboardActions
                                 return NoticeOfCashAllocation::query()
                                     ->eligibleForBankAccount((int) $get('bank_account_id'))
                                     ->where('fund_cluster_group_id', $fundClusterGroupId)
+                                    ->where(fn ($query) => $query->whereNull('expiry_date')->orWhere('expiry_date', '>=', today()))
                                     ->orderBy('number')
                                     ->pluck('number', 'id');
                             })
@@ -557,10 +558,16 @@ trait OfficeDashboardActions
             Action::make('cancel')
                 ->requiresConfirmation()
                 ->action(function ($record, $data) {
-                    app(DisbursementVoucherWorkflowService::class)->cancelChequeAda($record, $data['cancellation_remarks'] ?? null, [
-                        'is_oic' => $this->isOic(),
-                        'actor' => auth()->user(),
-                    ]);
+                    try {
+                        app(DisbursementVoucherWorkflowService::class)->cancelChequeAda($record, $data['cancellation_remarks'] ?? null, [
+                            'is_oic' => $this->isOic(),
+                            'actor' => auth()->user(),
+                        ]);
+                    } catch (ValidationException $exception) {
+                        Notification::make()->title('Cheque/ADA could not be cancelled.')->body($exception->getMessage())->danger()->send();
+
+                        throw new Halt;
+                    }
                     Notification::make()->title('Cheque/ADA cancelled.')->success()->send();
                 })
                 ->schema([

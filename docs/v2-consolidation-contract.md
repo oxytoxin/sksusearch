@@ -34,9 +34,13 @@ Keep a cancelled payment in the issue register with its original amount and `aff
 
 For bank and NCA movement, sum signed `balance_change` by `transacted_at`. Keep both the debit and its reversion. A ₱100 issue in April cancelled in May contributes −₱100 in April and +₱100 in May, net zero across both months. Filtering out the original debit would overstate the balance.
 
+Every payment must use an unexpired NCA where one applies, a voucher fund cluster enrolled to the bank account, and a check or ADA mode of payment. Checks take the next number from the account's registered range. Ledger entries must be dated from the opening date through today.
+
+An account number is unique within its bank, and each account needs at least one fund cluster group. Enrollment is by group (`bank_account_fund_cluster_group`). The database does not enforce these two rules, so every form that edits a bank account must. No form may edit `balance`; only a ledger posting changes it.
+
 Workstream D owns `cashierActions()` in `OfficeDashboardActions`, the screen that issues and cancels payments. Changes to the rest of that trait go through the integrator, because voucher, signatory and OIC pages share it.
 
-Certified opening balances belong to the cutover step, which the integrator owns. The step runs once, after Finance certifies the figures, and writes `beginning_balance` entries dated on the opening date. No cashier screen may post `beginning_balance`, and direct adjustments must reject it. An opening NCA whose cash is already in the certified bank balance gets an NCA entry with no bank credit.
+Certified opening balances belong to the cutover step, which the integrator owns. The step runs once, after Finance certifies the figures, and writes `beginning_balance` entries dated on the opening date. No cashier screen may post `beginning_balance`, and direct adjustments must reject it. An opening NCA whose cash is already in the certified bank balance gets an NCA entry with no bank credit. `PostNoticeOfCashAllocationTransaction` cannot write that entry, because it copies its amount and date from a bank entry.
 
 ## Petty cash and cutover
 

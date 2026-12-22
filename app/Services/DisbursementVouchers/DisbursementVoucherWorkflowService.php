@@ -2,6 +2,8 @@
 
 namespace App\Services\DisbursementVouchers;
 
+use App\Actions\Cashier\PostBankAccountTransaction;
+use App\Actions\Cashier\PostNoticeOfCashAllocationTransaction;
 use App\Enums\ModeOfPayments;
 use App\Models\BankAccount;
 use App\Models\BankAccountTransaction;
@@ -17,7 +19,6 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class DisbursementVoucherWorkflowService
@@ -399,61 +400,12 @@ class DisbursementVoucherWorkflowService
     public function makeChequeAda(DisbursementVoucher $voucher, int $mopId, string $chequeNumber, array $options = []): DisbursementVoucher
     {
         Gate::authorize('cashier.post');
-        $voucher->refresh();
-        if ($voucher->current_step_id != 17000 || filled($voucher->cheque_number) || $voucher->for_cancellation || filled($voucher->pending_return_step_id)) {
-            throw ValidationException::withMessages([
-                'voucher' => 'Cheque/ADA can only be recorded at the Cashier receiving step.',
-            ]);
-        }
 
-        if (! Mop::find($mopId)) {
-            throw ValidationException::withMessages([
-                'mop_id' => 'Select a valid mode of payment.',
-            ]);
-        }
-
-        $bankAccountId = $options['bank_account_id'] ?? null;
-        if (blank($bankAccountId)) {
-            throw ValidationException::withMessages([
-                'bank_account_id' => 'Select a bank account.',
-            ]);
-        }
-
-        $amount = $this->voucherPaymentAmount($voucher);
-        if ($amount <= 0) {
-            throw ValidationException::withMessages([
-                'voucher' => 'This disbursement voucher has no payable amount.',
-            ]);
-        }
-
-        $fundCluster = $voucher->fund_cluster()->with('fund_cluster_group')->first();
-        $fundClusterGroup = $fundCluster?->fund_cluster_group;
-        $requiresNca = $fundCluster?->name === '101' || $fundClusterGroup?->name === '101';
-        $noticeOfCashAllocationId = $options['notice_of_cash_allocation_id'] ?? null;
-
-        if ($requiresNca && blank($noticeOfCashAllocationId)) {
-            throw ValidationException::withMessages([
-                'notice_of_cash_allocation_id' => 'Select a Notice of Cash Allocation for Fund Cluster 101.',
-            ]);
-        }
-
-        return DB::transaction(function () use (
-            $voucher,
-            $mopId,
-            $chequeNumber,
-            $options,
-            $bankAccountId,
-            $amount,
-            $fundClusterGroup,
-            $noticeOfCashAllocationId,
-        ) {
-            // Lock all balances and number ranges before changing any of them. This
-            // keeps two cashier sessions from issuing the same check or spending the
-            // same balance concurrently.
-            $voucher = DisbursementVoucher::query()
-                ->with(['fund_cluster.fund_cluster_group', 'disbursement_voucher_particulars'])
-                ->lockForUpdate()
-                ->findOrFail($voucher->getKey());
+        return DB::transaction(function () use ($voucher, $mopId, $chequeNumber, $options) {
+            // Take the voucher and account locks before any plain read. Every cashier
+            // posting locks its account, so the reads below cannot see stale balances,
+            // ranges or serial numbers left by another session.
+            $voucher = DisbursementVoucher::query()->lockForUpdate()->findOrFail($voucher->getKey());
 
             if ($voucher->current_step_id != 17000 || filled($voucher->cheque_number) || $voucher->for_cancellation || filled($voucher->pending_return_step_id)) {
                 throw ValidationException::withMessages([
@@ -461,7 +413,7 @@ class DisbursementVoucherWorkflowService
                 ]);
             }
 
-            $bankAccount = BankAccount::query()->lockForUpdate()->find($bankAccountId);
+            $bankAccount = BankAccount::query()->lockForUpdate()->find($options['bank_account_id'] ?? null);
 
             if (! $bankAccount) {
                 throw ValidationException::withMessages([
@@ -469,33 +421,64 @@ class DisbursementVoucherWorkflowService
                 ]);
             }
 
-            if ($fundClusterGroup && ! $bankAccount->fund_cluster_groups()->whereKey($fundClusterGroup->getKey())->exists()) {
+            $mop = Mop::find($mopId);
+            $isCheck = $mop && $this->isCheckMop($mop);
+
+            if (! $isCheck && ! ($mop && $this->isAdaMop($mop))) {
+                throw ValidationException::withMessages([
+                    'mop_id' => 'Select a check or ADA mode of payment.',
+                ]);
+            }
+
+            $amount = $this->voucherPaymentAmount($voucher);
+            if ($amount <= 0) {
+                throw ValidationException::withMessages([
+                    'voucher' => 'This disbursement voucher has no payable amount.',
+                ]);
+            }
+
+            $fundCluster = $voucher->fund_cluster;
+            $fundClusterGroup = $fundCluster?->fund_cluster_group;
+
+            if (! $fundClusterGroup || ! $bankAccount->fund_cluster_groups()->whereKey($fundClusterGroup->getKey())->exists()) {
                 throw ValidationException::withMessages([
                     'bank_account_id' => 'The selected bank account is not enrolled for this fund cluster.',
                 ]);
             }
 
+            $noticeOfCashAllocationId = $options['notice_of_cash_allocation_id'] ?? null;
+
+            if (blank($noticeOfCashAllocationId) && in_array('101', [$fundCluster->name, $fundClusterGroup->name], true)) {
+                throw ValidationException::withMessages([
+                    'notice_of_cash_allocation_id' => 'Select a Notice of Cash Allocation for Fund Cluster 101.',
+                ]);
+            }
+
+            $issuedAt = today();
             $nca = null;
             if (filled($noticeOfCashAllocationId)) {
                 $nca = NoticeOfCashAllocation::query()->lockForUpdate()->find($noticeOfCashAllocationId);
 
                 if (! $nca
                     || (int) $nca->bank_account_id !== (int) $bankAccount->getKey()
-                    || ($fundClusterGroup && (int) $nca->fund_cluster_group_id !== (int) $fundClusterGroup->getKey())
+                    || (int) $nca->fund_cluster_group_id !== (int) $fundClusterGroup->getKey()
                     || ! $nca->hasAvailableBalance($amount)) {
                     throw ValidationException::withMessages([
                         'notice_of_cash_allocation_id' => 'The selected Notice of Cash Allocation is not valid or has insufficient balance.',
                     ]);
                 }
+
+                if ($nca->expiry_date?->lt($issuedAt)) {
+                    throw ValidationException::withMessages([
+                        'notice_of_cash_allocation_id' => 'The selected Notice of Cash Allocation has expired.',
+                    ]);
+                }
             }
 
-            $mop = Mop::query()->findOrFail($mopId);
             $serialNumber = trim($chequeNumber);
             $checkStub = null;
-            $isCheck = $this->isCheckMop($mop);
-            $isAda = $this->isAdaMop($mop);
 
-            if (blank($serialNumber) && $isCheck) {
+            if ($isCheck) {
                 $checkStub = CheckStub::query()
                     ->forBankAccount($bankAccount)
                     ->active()
@@ -510,18 +493,18 @@ class DisbursementVoucherWorkflowService
                     ]);
                 }
 
+                if (filled($serialNumber) && $serialNumber !== $checkStub->nextSerialNumber()) {
+                    throw ValidationException::withMessages([
+                        'cheque_number' => 'The next check number for this bank account is '.$checkStub->nextSerialNumber().'.',
+                    ]);
+                }
+
                 $serialNumber = $checkStub->consumeNextNumber();
                 $checkStub->save();
-            } elseif (blank($serialNumber) && $isAda) {
+            } elseif (blank($serialNumber)) {
                 // ADA numbers are not drawn from a check range. The DV tracking
                 // number is unique and gives the payment a stable ledger serial.
                 $serialNumber = 'ADA-'.$voucher->tracking_number;
-            }
-
-            if (blank($serialNumber)) {
-                throw ValidationException::withMessages([
-                    'cheque_number' => 'Enter a cheque or ADA number.',
-                ]);
             }
 
             if (IssuedPayment::query()
@@ -534,15 +517,6 @@ class DisbursementVoucherWorkflowService
             }
 
             $actorId = auth()->id();
-            $issuedAt = today();
-            $bankBalance = round((float) $bankAccount->balance, 2);
-            if ($bankBalance < $amount) {
-                throw ValidationException::withMessages([
-                    'bank_account_id' => 'The selected bank account has insufficient balance.',
-                ]);
-            }
-
-            $resultingBankBalance = round($bankBalance - $amount, 2);
             $issuedPayment = IssuedPayment::create([
                 'disbursement_voucher_id' => $voucher->getKey(),
                 'mop_id' => $mop->getKey(),
@@ -564,40 +538,19 @@ class DisbursementVoucherWorkflowService
                 'issued_by_id' => $actorId,
             ]);
 
-            $bankTransactionData = [
-                'transacted_at' => $issuedAt,
-                'amount' => $amount,
-                'operator' => BankAccountTransaction::OPERATOR_DECREASE,
-                'bank_account_id' => $bankAccount->getKey(),
-                'category' => BankAccountTransaction::CATEGORY_ISSUED_PAYMENT,
-                'resulting_balance' => $resultingBankBalance,
-                'posted_by_id' => $actorId,
-                'remarks' => 'Issued payment '.$serialNumber.' for DV '.($voucher->dv_number ?: $voucher->tracking_number).'.',
-            ];
-            $this->addLegacyBankOperation($bankTransactionData);
-
-            $bankTransaction = $issuedPayment->bank_account_transactions()->create($bankTransactionData);
+            $bankTransaction = PostBankAccountTransaction::handle(
+                bankAccountId: $bankAccount->getKey(),
+                amount: $amount,
+                operator: BankAccountTransaction::OPERATOR_DECREASE,
+                category: BankAccountTransaction::CATEGORY_ISSUED_PAYMENT,
+                transactedAt: $issuedAt,
+                remarks: 'Issued payment '.$serialNumber.' for DV '.($voucher->dv_number ?: $voucher->tracking_number).'.',
+                source: $issuedPayment,
+            );
             $issuedPayment->update(['bank_account_transaction_id' => $bankTransaction->getKey()]);
-            $bankAccount->update(['balance' => $resultingBankBalance]);
 
             if ($nca) {
-                $resultingNcaBalance = round((float) $nca->remaining_amount - $amount, 2);
-                $nca->update([
-                    'remaining_amount' => $resultingNcaBalance,
-                    'status' => $resultingNcaBalance <= 0 ? NoticeOfCashAllocation::STATUS_EXHAUSTED : NoticeOfCashAllocation::STATUS_ACTIVE,
-                ]);
-
-                $nca->transactions()->create([
-                    'bank_account_transaction_id' => $bankTransaction->getKey(),
-                    'issued_payment_id' => $issuedPayment->getKey(),
-                    'transacted_at' => $issuedAt,
-                    'type' => NoticeOfCashAllocationTransaction::TYPE_ISSUED_PAYMENT,
-                    'amount' => $amount,
-                    'operator' => BankAccountTransaction::OPERATOR_DECREASE,
-                    'resulting_balance' => $resultingNcaBalance,
-                    'posted_by_id' => $actorId,
-                    'remarks' => 'Issued payment '.$serialNumber.' for DV '.($voucher->dv_number ?: $voucher->tracking_number).'.',
-                ]);
+                PostNoticeOfCashAllocationTransaction::handle($nca->getKey(), $bankTransaction, NoticeOfCashAllocationTransaction::TYPE_ISSUED_PAYMENT, $issuedPayment);
             }
 
             $voucher->update([
@@ -667,49 +620,25 @@ class DisbursementVoucherWorkflowService
             if (! $payment) {
                 throw ValidationException::withMessages(['voucher' => 'No open cashier payment matches this voucher.']);
             }
-            $actorId = auth()->id();
 
-            $bankAccount = BankAccount::query()->lockForUpdate()->findOrFail($payment->bank_account_id);
-            $resultingBankBalance = round((float) $bankAccount->balance + (float) $payment->amount, 2);
-            $bankTransactionData = [
-                'transacted_at' => today(),
-                'amount' => $payment->amount,
-                'operator' => BankAccountTransaction::OPERATOR_INCREASE,
-                'bank_account_id' => $bankAccount->getKey(),
-                'category' => BankAccountTransaction::CATEGORY_REVERSION,
-                'resulting_balance' => $resultingBankBalance,
-                'posted_by_id' => $actorId,
-                'remarks' => 'Reversion of cancelled payment '.$payment->serial_number.'.',
-            ];
-            $this->addLegacyBankOperation($bankTransactionData);
-
-            $bankTransaction = $payment->bank_account_transactions()->create($bankTransactionData);
-            $bankAccount->update(['balance' => $resultingBankBalance]);
+            $bankTransaction = PostBankAccountTransaction::handle(
+                bankAccountId: $payment->bank_account_id,
+                amount: $payment->amount,
+                operator: BankAccountTransaction::OPERATOR_INCREASE,
+                category: BankAccountTransaction::CATEGORY_REVERSION,
+                transactedAt: today(),
+                remarks: 'Reversion of cancelled payment '.$payment->serial_number.'.',
+                source: $payment,
+            );
 
             if ($payment->notice_of_cash_allocation_id) {
-                $nca = NoticeOfCashAllocation::query()->lockForUpdate()->findOrFail($payment->notice_of_cash_allocation_id);
-                $resultingNcaBalance = round((float) $nca->remaining_amount + (float) $payment->amount, 2);
-                $nca->update([
-                    'remaining_amount' => $resultingNcaBalance,
-                    'status' => NoticeOfCashAllocation::STATUS_ACTIVE,
-                ]);
-                $nca->transactions()->create([
-                    'bank_account_transaction_id' => $bankTransaction->getKey(),
-                    'issued_payment_id' => $payment->getKey(),
-                    'transacted_at' => today(),
-                    'type' => NoticeOfCashAllocationTransaction::TYPE_REVERSION,
-                    'amount' => $payment->amount,
-                    'operator' => BankAccountTransaction::OPERATOR_INCREASE,
-                    'resulting_balance' => $resultingNcaBalance,
-                    'posted_by_id' => $actorId,
-                    'remarks' => 'Reversion of cancelled payment '.$payment->serial_number.'.',
-                ]);
+                PostNoticeOfCashAllocationTransaction::handle($payment->notice_of_cash_allocation_id, $bankTransaction, NoticeOfCashAllocationTransaction::TYPE_REVERSION, $payment);
             }
 
             $payment->update([
                 'status' => IssuedPayment::STATUS_CANCELLED,
                 'cancelled_at' => now(),
-                'cancelled_by_id' => $actorId,
+                'cancelled_by_id' => auth()->id(),
                 'cancellation_remarks' => $remarks,
             ]);
 
@@ -761,17 +690,6 @@ class DisbursementVoucherWorkflowService
         return filled($name)
             ? str_contains($name, 'ada')
             : (int) $mop->getKey() === ModeOfPayments::ADA->value;
-    }
-
-    private function addLegacyBankOperation(array &$data): void
-    {
-        // The operation column was removed by the cashier ledger migration. Keep
-        // compatibility with installations that have not applied that migration.
-        if (Schema::hasColumn('bank_account_transactions', 'operation')) {
-            $data['operation'] = ($data['operator'] ?? 0) === BankAccountTransaction::OPERATOR_DECREASE
-                ? BankAccountTransaction::OPERATION_DEBIT
-                : BankAccountTransaction::OPERATION_CREDIT;
-        }
     }
 
     public function canBeForwarded(DisbursementVoucher $voucher): bool
