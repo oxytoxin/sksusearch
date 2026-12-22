@@ -1152,7 +1152,7 @@
         public function render()
         {
             if ($this->shouldItineraryBeVisible()) {
-                $overall_itinerary_expenses = 0;
+                $overall_itinerary_expenses = TravelOrder::find($this->travel_order_id)->registration_amount;
                 foreach ($this->itinerary_entries as $key => $entry) {
                     $original_per_diem = $entry['data']['original_per_diem'];
                     $per_diem = $original_per_diem;
