@@ -26,8 +26,9 @@ class ArchiveLegacyDocumentTest extends TestCase
     {
         $this->create('101-26-12-1234', 'DV-1')->assertHasNoErrors();
         $this->create('101-26-12-1234-0825', 'DV-2')->assertHasNoErrors();
+        $this->create('101-26-12', 'DV-3')->assertHasNoErrors();
 
-        $this->assertSame(['10126121234', '10126121234-0825'], LegacyDocument::orderBy('id')->pluck('document_code')->all());
+        $this->assertSame(['10126121234', '10126121234-0825', '1012612'], LegacyDocument::orderBy('id')->pluck('document_code')->all());
         $this->assertEquals(1234567.89, LegacyDocument::first()->cheque_amount);
     }
 

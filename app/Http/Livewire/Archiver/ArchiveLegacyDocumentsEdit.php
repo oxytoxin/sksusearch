@@ -18,8 +18,10 @@ use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Support\RawJs;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Js;
 use Livewire\Component;
 
 class ArchiveLegacyDocumentsEdit extends Component implements HasForms, HasActions
@@ -109,7 +111,7 @@ class ArchiveLegacyDocumentsEdit extends Component implements HasForms, HasActio
                             TextInput::make("document_code")
                                 ->label("Document Code")
                                 ->columnSpan(2)
-                                ->mask('999-99-99-9999a')
+                                ->mask(fn () => $this->documentCodeMask())
                                 // ->exists('App\Models\LegacyDocument')
                                 ->required(fn () => in_array($this->document_category, ['1', '2']))
                                 ->visible(fn () => in_array($this->document_category, ['1', '2']))
@@ -196,6 +198,16 @@ class ArchiveLegacyDocumentsEdit extends Component implements HasForms, HasActio
 
         ];
     }
+
+    private function documentCodeMask(): string|RawJs
+    {
+        $mask = '999-99-99-9999a';
+        $archivedCode = $this->ldc->document_code;
+        $fitsMask = preg_match('/^(\d{0,11}|\d{11}[a-zA-Z])$/', $archivedCode);
+
+        return $fitsMask ? $mask : RawJs::make('$input === '.Js::from($archivedCode)." ? false : '{$mask}'");
+    }
+
     public function mount(LegacyDocument $legacy_document)
     {
         $this->ldc = $legacy_document;

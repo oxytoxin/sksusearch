@@ -85,7 +85,7 @@ class ArchiveLegacyDocumentsCreate extends Component implements HasForms, HasAct
                     TextInput::make("document_code")
                     ->label("Document Code")
                     ->columnSpan(2)
-                    ->mask('999-99-99-9999****************')
+                    ->mask(RawJs::make("'999-99-99-9999' + (\$input.match(/^\\d{3}-?\\d{2}-?\\d{2}-?\\d{4}(.{1,16})/)?.[1] ?? '')"))
                     ->unique('App\Models\LegacyDocument')
                     ->required(fn () => in_array($this->document_category,['1','2']))
                     ->visible(fn () => in_array($this->document_category,['1','2']))
