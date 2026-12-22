@@ -3,19 +3,21 @@
 namespace App\Http\Livewire\Motorpool\Requests;
 
 use App\Models\RequestSchedule;
-use Filament\Tables;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Tables;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Actions\ActionGroup;
-use Filament\Tables\Actions\ViewAction;
 use Livewire\Component;
-use Filament\Tables\Columns\ViewColumn;
 
-class RequestIndex extends Component implements HasForms, HasTable
+class RequestIndex extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
 
     protected function getTableQuery()

@@ -2,35 +2,28 @@
 
     namespace App\Http\Livewire\Requisitioner\Itinerary;
 
-    use App\Forms\Components\Flatpickr;
     use App\Forms\Components\ItineraryCreateEntriesBuilder;
     use App\Models\Itinerary;
-    use App\Models\Mot;
     use App\Models\TravelOrder;
     use App\Models\TravelOrderType;
-    use Awcodes\FilamentTableRepeater\Components\TableRepeater;
     use Carbon\Carbon;
     use Carbon\CarbonPeriod;
-    use Carbon\CarbonTimeZone;
-    use Filament\Forms\Components\Builder;
-    use Filament\Forms\Components\Builder\Block;
-    use Filament\Forms\Components\Card;
-    use Filament\Forms\Components\Fieldset;
-    use Filament\Forms\Components\Grid;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
     use Filament\Forms\Components\Placeholder;
-    use Filament\Forms\Components\Repeater;
     use Filament\Forms\Components\Select;
-    use Filament\Forms\Components\TextInput;
-    use Filament\Forms\Components\Toggle;
     use Filament\Forms\Concerns\InteractsWithForms;
     use Filament\Forms\Contracts\HasForms;
     use Filament\Notifications\Notification;
+    use Filament\Schemas\Components\Section;
     use Illuminate\Support\Facades\DB;
     use Illuminate\Support\Str;
     use Livewire\Component;
+    use Throwable;
 
-    class ItineraryCreate extends Component implements HasForms
+    class ItineraryCreate extends Component implements HasForms, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms;
 
         public $travel_order_id;
@@ -82,7 +75,7 @@
                     ->content(fn() => view('components.travel_orders.itinerary-template-selector',
                         ['itineraries' => $this->travel_order->itineraries]))
                     ->visible(fn() => filled($this->travel_order)),
-                Card::make([
+                Section::make([
                     Placeholder::make('travel_order_details')
                         ->content(fn() => view('components.travel_orders.travel-order-details', [
                             'travel_order' => $this->travel_order,
@@ -263,7 +256,7 @@
 
             try {
                 $date = Carbon::make($date)?->toDateString();
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 return 0;
             }
 
@@ -291,7 +284,7 @@
 
                     try {
                         return Carbon::make($date)?->toDateString();
-                    } catch (\Throwable) {
+                    } catch (Throwable) {
                         return null;
                     }
                 })

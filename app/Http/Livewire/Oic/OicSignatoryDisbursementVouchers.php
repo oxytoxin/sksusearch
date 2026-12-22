@@ -2,29 +2,33 @@
 
 namespace App\Http\Livewire\Oic;
 
-use Livewire\Component;
-use Illuminate\Support\Facades\DB;
+use App\Http\Livewire\Offices\Traits\OfficeDashboardActions;
+use App\Jobs\SendSmsJob;
 use App\Models\DisbursementVoucher;
-use App\Models\EmployeeInformation;
-use Filament\Tables\Actions\Action;
-use Filament\Forms\Components\Select;
 use App\Models\DisbursementVoucherStep;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Notifications\Notification;
+use App\Models\EmployeeInformation;
+use App\Models\OicUser;
+use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\RichEditor;
-use Filament\Tables\Filters\SelectFilter;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
-use App\Http\Livewire\Offices\Traits\OfficeDashboardActions;
-use App\Models\OicUser;
-use App\Http\Controllers\NotificationController;
-use App\Jobs\SendSmsJob;
-use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Support\Facades\DB;
+use Livewire\Component;
 
-class OicSignatoryDisbursementVouchers extends Component implements HasForms, HasTable
+class OicSignatoryDisbursementVouchers extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, OfficeDashboardActions;
     use InteractsWithTable {
         table as baseTable;
@@ -88,7 +92,7 @@ class OicSignatoryDisbursementVouchers extends Component implements HasForms, Ha
                ]);
                Notification::make()->title('Document Forwarded')->success()->send();
            })
-                ->form(function () {
+                ->schema(function () {
                     return [
                         RichEditor::make('remarks')
                             ->label('Remarks (Optional)')
@@ -160,7 +164,7 @@ class OicSignatoryDisbursementVouchers extends Component implements HasForms, Ha
                     }
                     return $record->current_step_id == 4000 && $record->for_cancellation == false && blank($record->pending_return_step_id);
                 })
-                ->form(function () {
+                ->schema(function () {
                     return [
                         Select::make('return_step_id')
                             ->label('Return to')
@@ -199,11 +203,11 @@ class OicSignatoryDisbursementVouchers extends Component implements HasForms, Ha
         ];
     }
 
-    public function table(\Filament\Tables\Table $table): \Filament\Tables\Table
+    public function table(Table $table): Table
     {
         return $this->baseTable($table)
             ->filtersFormColumns(2)
-            ->filtersLayout(\Filament\Tables\Enums\FiltersLayout::AboveContent);
+            ->filtersLayout(FiltersLayout::AboveContent);
     }
 
 

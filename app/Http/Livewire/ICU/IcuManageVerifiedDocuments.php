@@ -4,15 +4,17 @@ namespace App\Http\Livewire\ICU;
 
 use App\Forms\Components\Flatpickr;
 use App\Models\DisbursementVoucher;
-use Filament\Forms\Components\Card;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Livewire\Component;
 
-class IcuManageVerifiedDocuments extends Component implements HasForms
+class IcuManageVerifiedDocuments extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
 
     public DisbursementVoucher $disbursement_voucher;

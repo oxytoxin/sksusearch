@@ -2,23 +2,19 @@
 
     namespace App\Filament\Resources;
 
-    use Filament\Forms;
-    use Filament\Tables;
-    use App\Models\MfoFee;
-    use App\Models\FundCluster;
-    use App\Models\Office;
-    use App\Models\CostCenter;
-    use Filament\Forms\Form;
-    use Filament\Tables\Table;
-    use Filament\Resources\Resource;
-    use Filament\Forms\Components\Grid;
-    use Filament\Forms\Components\Select;
-    use Filament\Tables\Columns\TextColumn;
-    use Filament\Forms\Components\TextInput;
-    use Illuminate\Database\Eloquent\Builder;
-    use Illuminate\Database\Eloquent\SoftDeletingScope;
     use App\Filament\Resources\CostCenterResource\Pages;
-    use App\Filament\Resources\CostCenterResource\RelationManagers;
+    use App\Models\CostCenter;
+    use App\Models\FundCluster;
+    use App\Models\MfoFee;
+    use Filament\Actions\EditAction;
+    use Filament\Forms\Components\Select;
+    use Filament\Forms\Components\TextInput;
+    use Filament\Resources\Resource;
+    use Filament\Schemas\Components\Grid;
+    use Filament\Schemas\Schema;
+    use Filament\Tables;
+    use Filament\Tables\Columns\TextColumn;
+    use Filament\Tables\Table;
 
     class CostCenterResource extends Resource
     {
@@ -26,18 +22,18 @@
 
         protected static ?string $modelLabel = 'Cost Center';
 
-        protected static ?string $navigationIcon = 'heroicon-o-building-library';
+        protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-building-library';
 
         protected static ?int $navigationSort = 36;
 
         protected static ?string $navigationLabel = 'Cost Centers';
 
-        protected static ?string $navigationGroup = 'Work & Financial Plan';
+        protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
-        public static function form(Form $form): Form
+        public static function form(Schema $schema): Schema
         {
-            return $form
-                ->schema([
+            return $schema
+                ->components([
                     Grid::make(3)
                         ->schema([
                             Select::make('fund_cluster_id')
@@ -90,11 +86,11 @@
                 ->filters([
                     //
                 ])
-                ->actions([
-                    Tables\Actions\EditAction::make()
+                ->recordActions([
+                    EditAction::make()
                         ->color('success'),
                 ])
-                ->bulkActions([
+                ->toolbarActions([
                     //Tables\Actions\DeleteBulkAction::make(),
                 ]);
         }

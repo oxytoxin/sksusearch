@@ -7,32 +7,32 @@ use App\Models\EmployeeInformation;
 use App\Models\PhilippineCity;
 use App\Models\PhilippineProvince;
 use App\Models\PhilippineRegion;
-use App\Models\Position;
 use App\Models\RequestSchedule;
 use App\Models\RequestScheduleTimeAndDate;
 use App\Models\TravelOrder;
 use App\Models\TravelOrderType;
-use Illuminate\Support\Facades\DB;
-use Filament\Forms\Components\Fieldset;
-use Filament\Forms\Components\Grid;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\MultiSelect;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
-use Filament\Forms\Components\Toggle;
-use Filament\Forms\Components\Repeater;
-use Illuminate\Validation\ValidationException;
-use Illuminate\Validation\Rule;
-use Livewire\Component;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Grid;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Livewire\Component;
 use WireUi\Traits\Actions;
 
-class RequestVehicleCreate extends Component implements HasForms
+class RequestVehicleCreate extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
     use Actions;
 

@@ -3,13 +3,16 @@
 namespace App\Http\Livewire\Signatory\TravelOrders;
 
 use App\Models\TravelOrder;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms;
 use Filament\Tables;
-use Filament\Tables\Actions\Action;
 use Livewire\Component;
 
-class TravelOrdersIndex extends Component implements Forms\Contracts\HasForms, Tables\Contracts\HasTable
+class TravelOrdersIndex extends Component implements Forms\Contracts\HasForms, Tables\Contracts\HasTable, HasActions
 {
+    use InteractsWithActions;
     use Forms\Concerns\InteractsWithForms;
     use Tables\Concerns\InteractsWithTable;
 

@@ -4,30 +4,32 @@
 
     use App\Models\CategoryItemBudget;
     use App\Models\DisbursementVoucher;
-    use App\Models\DisbursementVoucherStep;
     use App\Models\FundCluster;
     use App\Models\Mop;
     use App\Models\User;
     use App\Models\VoucherSubType;
     use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
-    use Awcodes\FilamentTableRepeater\Components\TableRepeater;
+    use Filament\Facades\Filament;
     use Filament\Forms\Components\DatePicker;
-    use Filament\Forms\Components\Grid;
     use Filament\Forms\Components\Repeater;
+    use Filament\Forms\Components\Repeater\TableColumn;
     use Filament\Forms\Components\RichEditor;
     use Filament\Forms\Components\Select;
     use Filament\Forms\Components\Textarea;
     use Filament\Forms\Components\TextInput;
-    use Filament\Facades\Filament;
     use Filament\Notifications\Notification;
     use Filament\Pages\Page;
+    use Filament\Schemas\Components\Grid;
+    use Filament\Schemas\Schema;
+    use Filament\Support\Enums\Width;
     use Illuminate\Validation\ValidationException;
+    use Throwable;
 
     class DisbursementVoucherFlowSimulator extends Page
     {
-        protected static ?string $navigationGroup = 'Testing Tools and Settings';
+        protected static string | \UnitEnum | null $navigationGroup = 'Testing Tools and Settings';
 
-        protected static ?string $navigationIcon = 'heroicon-o-arrows-right-left';
+        protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-arrows-right-left';
 
         protected static ?string $navigationLabel = 'DV Flow Simulator';
 
@@ -37,9 +39,9 @@
 
         protected static ?string $title = 'Disbursement Voucher Flow Simulator';
 
-        protected static string $view = 'filament.pages.disbursement-voucher-flow-simulator';
+        protected string $view = 'filament.pages.disbursement-voucher-flow-simulator';
 
-        protected ?string $maxContentWidth = 'full';
+        protected Width|string|null $maxContentWidth = 'full';
 
         public ?int $selectedVoucherId = null;
 
@@ -63,7 +65,7 @@
 
         public function mount(): void
         {
-            $panel = Filament::getCurrentPanel() ?? Filament::getDefaultPanel();
+            $panel = Filament::getCurrentOrDefaultPanel() ?? Filament::getDefaultPanel();
 
             abort_unless(auth()->user()?->canAccessPanel($panel), 403);
 
@@ -72,42 +74,72 @@
             $this->resetActionForms();
         }
 
-        protected function getForms(): array
+        public function selectVoucherForm(Schema $schema): Schema
         {
-            return [
-                'selectVoucherForm' => $this->makeForm()
-                    ->schema($this->selectVoucherFormSchema())
-                    ->statePath('selectVoucherData'),
-                'quickCreateForm' => $this->makeForm()
-                    ->schema($this->quickCreateFormSchema())
-                    ->statePath('quickCreateData'),
-                'returnForm' => $this->makeForm()
-                    ->schema($this->returnFormSchema())
-                    ->statePath('returnData'),
-                'releaseForm' => $this->makeForm()
-                    ->schema($this->releaseFormSchema())
-                    ->statePath('releaseData'),
-                'relatedDocumentsForm' => $this->makeForm()
-                    ->schema($this->relatedDocumentsFormSchema())
-                    ->statePath('relatedDocumentsData'),
-                'orsBursForm' => $this->makeForm()
-                    ->schema($this->orsBursFormSchema())
-                    ->statePath('orsBursData'),
-                'accountingForm' => $this->makeForm()
-                    ->schema($this->accountingFormSchema())
-                    ->statePath('accountingData'),
-                'chequeAdaForm' => $this->makeForm()
-                    ->schema($this->chequeAdaFormSchema())
-                    ->statePath('chequeAdaData'),
-                'forwardForm' => $this->makeForm()
-                    ->schema($this->forwardFormSchema())
-                    ->statePath('forwardData'),
-            ];
+            return $schema
+                ->components($this->selectVoucherFormSchema())
+                ->statePath('selectVoucherData');
+        }
+
+        public function quickCreateForm(Schema $schema): Schema
+        {
+            return $schema
+                ->components($this->quickCreateFormSchema())
+                ->statePath('quickCreateData');
+        }
+
+        public function returnForm(Schema $schema): Schema
+        {
+            return $schema
+                ->components($this->returnFormSchema())
+                ->statePath('returnData');
+        }
+
+        public function releaseForm(Schema $schema): Schema
+        {
+            return $schema
+                ->components($this->releaseFormSchema())
+                ->statePath('releaseData');
+        }
+
+        public function relatedDocumentsForm(Schema $schema): Schema
+        {
+            return $schema
+                ->components($this->relatedDocumentsFormSchema())
+                ->statePath('relatedDocumentsData');
+        }
+
+        public function orsBursForm(Schema $schema): Schema
+        {
+            return $schema
+                ->components($this->orsBursFormSchema())
+                ->statePath('orsBursData');
+        }
+
+        public function accountingForm(Schema $schema): Schema
+        {
+            return $schema
+                ->components($this->accountingFormSchema())
+                ->statePath('accountingData');
+        }
+
+        public function chequeAdaForm(Schema $schema): Schema
+        {
+            return $schema
+                ->components($this->chequeAdaFormSchema())
+                ->statePath('chequeAdaData');
+        }
+
+        public function forwardForm(Schema $schema): Schema
+        {
+            return $schema
+                ->components($this->forwardFormSchema())
+                ->statePath('forwardData');
         }
 
         public static function shouldRegisterNavigation(): bool
         {
-            $panel = Filament::getCurrentPanel() ?? Filament::getDefaultPanel();
+            $panel = Filament::getCurrentOrDefaultPanel() ?? Filament::getDefaultPanel();
 
             return auth()->user()?->canAccessPanel($panel) ?? false;
         }
@@ -149,7 +181,7 @@
                 Notification::make()->title('Test disbursement voucher created.')->success()->send();
             } catch (ValidationException $exception) {
                 throw $exception;
-            } catch (\Throwable $exception) {
+            } catch (Throwable $exception) {
                 report($exception);
                 Notification::make()->title('Unable to create test DV.')->body($exception->getMessage())->danger()->send();
             }
@@ -478,15 +510,12 @@
                     TextInput::make('responsibility_center')
                         ->required(),
                 ]),
-                TableRepeater::make('uacs_allocations')
-                    ->label('UACS Allocations')
-                    ->hideLabels()
-                    ->columnWidths([
-                        0 => '70%',
-                        1 => '30%',
-                        'category_item_budget_id' => '70%',
-                        'amount' => '30%',
+                Repeater::make('uacs_allocations')
+                    ->table([
+                        TableColumn::make('UACS Code')->width('70%'),
+                        TableColumn::make('Amount')->width('30%'),
                     ])
+                    ->label('UACS Allocations')
                     ->schema([
                         Select::make('category_item_budget_id')
                             ->label('UACS Code')
@@ -568,7 +597,7 @@
                 }
 
                 throw $exception;
-            } catch (\Throwable $exception) {
+            } catch (Throwable $exception) {
                 report($exception);
                 Notification::make()->title('Workflow action failed.')->body($exception->getMessage())->danger()->send();
             }

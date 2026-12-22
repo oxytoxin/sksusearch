@@ -3,26 +3,25 @@
 namespace App\Http\Livewire\Oic;
 
 use App\Http\Livewire\Offices\Traits\OfficeDashboardActions;
-use Livewire\Component;
-use Illuminate\Support\Facades\DB;
-use App\Models\DisbursementVoucher;
 use App\Models\EmployeeInformation;
-use Filament\Tables\Actions\Action;
-use Filament\Forms\Components\Select;
-use App\Models\DisbursementVoucherStep;
 use App\Models\OicUser;
 use App\Models\TravelOrder;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Notifications\Notification;
-use Filament\Forms\Components\RichEditor;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Livewire\Component;
 
-class OicSignatoryTravelOrders extends Component implements HasForms, HasTable
+class OicSignatoryTravelOrders extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, OfficeDashboardActions;
     use InteractsWithTable {
         table as baseTable;
@@ -77,11 +76,11 @@ class OicSignatoryTravelOrders extends Component implements HasForms, HasTable
         ];
     }
 
-    public function table(\Filament\Tables\Table $table): \Filament\Tables\Table
+    public function table(Table $table): Table
     {
         return $this->baseTable($table)
             ->filtersFormColumns(1)
-            ->filtersLayout(\Filament\Tables\Enums\FiltersLayout::AboveContent);
+            ->filtersLayout(FiltersLayout::AboveContent);
     }
 
     public function render()

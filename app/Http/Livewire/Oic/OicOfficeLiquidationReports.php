@@ -10,25 +10,31 @@
     use App\Models\LiquidationReportStep;
     use App\Models\OicUser;
     use App\Models\User;
+    use Closure;
+    use Filament\Actions\Action;
+    use Filament\Actions\ActionGroup;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
+    use Filament\Actions\ViewAction;
     use Filament\Forms\Components\Placeholder;
     use Filament\Forms\Components\RichEditor;
     use Filament\Forms\Components\Select;
     use Filament\Forms\Components\TextInput;
-    use Filament\Notifications\Notification;
-    use Filament\Tables\Actions\Action;
-    use Filament\Tables\Actions\ActionGroup;
-    use Filament\Tables\Actions\ViewAction;
-    use Filament\Tables\Columns\TextColumn;
     use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Concerns\InteractsWithTable;
+    use Filament\Forms\Contracts\HasForms;
+    use Filament\Notifications\Notification;
+    use Filament\Tables\Columns\TextColumn;
+    use Filament\Tables\Concerns\InteractsWithTable;
     use Filament\Tables\Contracts\HasTable;
+    use Filament\Tables\Enums\FiltersLayout;
     use Filament\Tables\Filters\SelectFilter;
+    use Filament\Tables\Table;
     use Illuminate\Support\Facades\DB;
     use Livewire\Component;
 
-    class OicOfficeLiquidationReports extends Component implements HasForms, HasTable
+    class OicOfficeLiquidationReports extends Component implements HasForms, HasTable, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms;
         use InteractsWithTable {
             table as baseTable;
@@ -70,11 +76,11 @@ use Filament\Tables\Concerns\InteractsWithTable;
             ];
         }
 
-        public function table(\Filament\Tables\Table $table): \Filament\Tables\Table
+        public function table(Table $table): Table
         {
             return $this->baseTable($table)
                 ->filtersFormColumns(2)
-                ->filtersLayout(\Filament\Tables\Enums\FiltersLayout::AboveContent);
+                ->filtersLayout(FiltersLayout::AboveContent);
         }
 
         public function getTableActions()
@@ -124,7 +130,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
                     DB::commit();
                     Notification::make()->title('Document Forwarded')->success()->send();
                 })
-                    ->form(function () {
+                    ->schema(function () {
                         return [
                             RichEditor::make('remarks')
                                 ->label('Remarks (Optional)')
@@ -173,7 +179,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
                         ]);
                     })
                     ->visible(fn($record) => filled($record) && $record->current_step_id == 7000 && blank($record->journal_date) && blank($record->lr_number) && !$record->for_cancellation)
-                    ->form(function () {
+                    ->schema(function () {
                         return [
                             Placeholder::make('lr_details')
                                 ->label('')
@@ -186,7 +192,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
                                 ->label('Documentary Requirements')
                                 ->documents(fn ($record) => $record?->disbursement_voucher?->voucher_subtype?->related_documents_list?->liquidation_report_documents ?? [])
                                 ->rule(function () {
-                                    return function (string $attribute, $value, \Closure $fail) {
+                                    return function (string $attribute, $value, Closure $fail) {
                                         if (! is_array($value)) {
                                             return;
                                         }
@@ -240,7 +246,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
                 })
                     ->color('danger')
                     ->visible(fn($record) => filled($record) && $record->current_step_id == 4000 && $record->for_cancellation == false)
-                    ->form(function () {
+                    ->schema(function () {
                         return [
                             Select::make('return_step_id')
                                 ->label('Return to')

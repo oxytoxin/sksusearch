@@ -3,21 +3,26 @@
 namespace App\Http\Livewire\Archiver;
 
 use App\Models\ArchivedCheque;
-use Filament\Tables\Actions\ActionGroup;
-use Filament\Tables\Actions\ViewAction;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Contracts\HasTable;
-use Livewire\Component;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\ViewAction;
+use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
-use Filament\Tables\Filters\MultiSelectFilter;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\Filter;
-use Filament\Forms;
+use Filament\Tables\Filters\MultiSelectFilter;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Component;
 
-class ViewStaleCheques extends Component implements HasForms, HasTable
+class ViewStaleCheques extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
     use InteractsWithTable {
         table as baseTable;
@@ -127,10 +132,10 @@ class ViewStaleCheques extends Component implements HasForms, HasTable
 
         ];
     }
-    public function table(\Filament\Tables\Table $table): \Filament\Tables\Table
+    public function table(Table $table): Table
     {
         return $this->baseTable($table)
-            ->actionsPosition(\Filament\Tables\Enums\ActionsPosition::AfterCells);
+            ->recordActionsPosition(RecordActionsPosition::AfterCells);
     }
     public function render()
     {

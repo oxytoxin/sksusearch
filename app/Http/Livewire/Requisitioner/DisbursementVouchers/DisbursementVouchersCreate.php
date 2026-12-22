@@ -3,55 +3,55 @@
     namespace App\Http\Livewire\Requisitioner\DisbursementVouchers;
 
     use App\Enums\ActivityDesignStatus;
-    use App\Forms\Components\ItineraryBuilder;
-    use App\Http\Livewire\Requisitioner\Itinerary\PreparesItineraryOfficialForm;
-    use Str;
-    use App\Models\Mop;
-    use App\Models\Mot;
-    use App\Models\Vehicle;
-    use Livewire\Component;
-    use App\Models\WaterMeter;
-    use App\Models\TravelOrder;
-    use App\Models\VoucherSubType;
-    use Illuminate\Support\Carbon;
-    use App\Models\TravelOrderType;
-    use App\Models\ElectricityMeter;
-    use Illuminate\Support\Facades\DB;
-    use Illuminate\Support\HtmlString;
     use App\Forms\Components\Flatpickr;
+    use App\Forms\Components\ItineraryBuilder;
+    use App\Http\Controllers\NotificationController;
+    use App\Http\Livewire\Requisitioner\Itinerary\PreparesItineraryOfficialForm;
+    use App\Jobs\SendSmsJob;
     use App\Models\ActivityDesign;
     use App\Models\DisbursementVoucher;
+    use App\Models\ElectricityMeter;
     use App\Models\EmployeeInformation;
-    use Filament\Forms\Components\Card;
-    use Filament\Forms\Components\FileUpload;
-    use Filament\Forms\Components\Grid;
-    use Filament\Forms\Components\Radio;
     use App\Models\InternetAccountNumber;
     use App\Models\Itinerary;
     use App\Models\ItineraryEntry;
-    use Filament\Forms\Components\Select;
-    use Filament\Forms\Components\Toggle;
-    use Filament\Forms\Components\Wizard;
+    use App\Models\Mop;
     use App\Models\TelephoneAccountNumber;
     use App\Models\TravelCompletedCertificate;
-    use Filament\Forms\Components\Builder;
-    use Filament\Forms\Components\Section;
-    use Filament\Forms\Contracts\HasForms;
-    use Filament\Forms\Components\Fieldset;
+    use App\Models\TravelOrder;
+    use App\Models\TravelOrderType;
+    use App\Models\Vehicle;
+    use App\Models\VoucherSubType;
+    use App\Models\WaterMeter;
+    use Exception;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
+    use Filament\Forms\Components\FileUpload;
+    use Filament\Forms\Components\Placeholder;
+    use Filament\Forms\Components\Radio;
     use Filament\Forms\Components\Repeater;
+    use Filament\Forms\Components\Select;
     use Filament\Forms\Components\Textarea;
     use Filament\Forms\Components\TextInput;
     use Filament\Forms\Components\ViewField;
-    use Filament\Notifications\Notification;
-    use Filament\Forms\Components\Placeholder;
-    use Filament\Forms\Components\Wizard\Step;
-    use Filament\Forms\Components\Builder\Block;
     use Filament\Forms\Concerns\InteractsWithForms;
-    use App\Http\Controllers\NotificationController;
-    use App\Jobs\SendSmsJob;
+    use Filament\Forms\Contracts\HasForms;
+    use Filament\Notifications\Notification;
+    use Filament\Schemas\Components\Fieldset;
+    use Filament\Schemas\Components\Grid;
+    use Filament\Schemas\Components\Section;
+    use Filament\Schemas\Components\Wizard;
+    use Filament\Schemas\Components\Wizard\Step;
+    use Illuminate\Support\Carbon;
+    use Illuminate\Support\Facades\DB;
+    use Illuminate\Support\HtmlString;
+    use Livewire\Component;
+    use Log;
+    use Str;
 
-    class DisbursementVouchersCreate extends Component implements HasForms
+    class DisbursementVouchersCreate extends Component implements HasForms, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms;
         use PreparesItineraryOfficialForm;
 
@@ -139,7 +139,7 @@
                     Step::make('DV Main Information Form')
                         ->description('Fill up the form for the disbursement voucher.')
                         ->schema([
-                            Card::make()->schema([
+                            Section::make()->schema([
                                 Select::make('voucher_subtype_id')
                                     ->label('Disbursement Voucher for')
                                     ->options(VoucherSubType::with('voucher_type')->get()->map(fn($v) => [
@@ -767,7 +767,7 @@
                             Section::make('Actual Itinerary')
                                 ->visible(fn() => $this->shouldItineraryBeVisible())
                                 ->schema([
-                                    Card::make([
+                                    Section::make([
                                         Placeholder::make('travel_order_details')
                                             ->content(fn() => view('components.travel_orders.travel-order-details', [
                                                 'travel_order' => TravelOrder::find($this->travel_order_id),
@@ -784,7 +784,7 @@
                     Step::make('Review Related Documents')
                         ->description('Ensure all the required documents are complete before proceeding.')
                         ->schema([
-                            Card::make()
+                            Section::make()
                                 ->schema([
                                     Placeholder::make('related_documents_list')->disableLabel()->content(fn() => view('components.disbursement_vouchers.related_documents', [
                                         'voucher_subtype' => $this->voucher_subtype,
@@ -797,7 +797,7 @@
                     Step::make('Supporting Documents')
                         ->description('Optionally attach supporting documents (not required).')
                         ->schema([
-                            Card::make()
+                            Section::make()
                                 ->schema([
                                     FileUpload::make('attachment')
                                         ->label('Attachments')
@@ -818,7 +818,7 @@
                     Step::make('DV Signatory')
                         ->description('Select the appropriate signatory for the disbursement voucher.')
                         ->schema([
-                            Card::make()
+                            Section::make()
                                 ->schema([
                                     Select::make('signatory_id')
                                         ->label('Signatory')
@@ -833,7 +833,7 @@
                     Step::make('Preview DV')
                         ->description('Review and confirm information for submission.')
                         ->schema([
-                            Card::make()
+                            Section::make()
                                 ->schema([
                                     ViewField::make('voucher_preview')->label('Voucher Preview')->view('components.forms.voucher-preview'),
                                 ]),
@@ -1049,8 +1049,8 @@
                             route('signatory.disbursement-vouchers.index')
                         );
                     }
-                } catch (\Exception $e) {
-                    \Log::error('Realtime notification failed: '.$e->getMessage());
+                } catch (Exception $e) {
+                    Log::error('Realtime notification failed: '.$e->getMessage());
                 }
                 // ========== REALTIME NOTIFICATION END ==========
 
@@ -1058,9 +1058,9 @@
 
                 return redirect()->route('requisitioner.disbursement-vouchers.index');
 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollBack();
-                \Log::error('DV creation failed: '.$e->getMessage(), ['trace' => $e->getTraceAsString()]);
+                Log::error('DV creation failed: '.$e->getMessage(), ['trace' => $e->getTraceAsString()]);
                 Notification::make()
                     ->title('Submission Failed')
                     ->body('Something went wrong while creating the disbursement voucher. Please check your inputs and try again.')
@@ -1078,7 +1078,7 @@
                 return [
                     Step::make('Certificate of Travel Completed')
                         ->schema([
-                            Card::make([
+                            Section::make([
                                 Radio::make('condition')->options([
                                     '1' => 'Strictly in accordance with the approved itinerary.',
                                     '2' => 'Cut short as explained below.',
@@ -1123,7 +1123,7 @@
                     Step::make(in_array($this->voucher_subtype->id,
                         [6, 7]) ? 'Print Actual Itinerary' : 'Print Itinerary')
                         ->schema([
-                            Card::make()
+                            Section::make()
                                 ->schema([
                                     Placeholder::make('actual_itinerary')
                                         ->content(

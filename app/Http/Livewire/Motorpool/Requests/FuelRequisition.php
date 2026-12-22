@@ -2,22 +2,24 @@
 
 namespace App\Http\Livewire\Motorpool\Requests;
 
-use App\Models\Campus;
-use Livewire\Component;
-use App\Models\Supplier;
-use App\Models\RequestSchedule;
 use App\Models\EmployeeInformation;
 use App\Models\FuelRequisition as ModelsFuelRequisition;
-use Filament\Forms\Components\Grid;
+use App\Models\RequestSchedule;
+use App\Models\Supplier;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use WireUi\Traits\Actions;
 use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Schemas\Components\Grid;
+use Livewire\Component;
+use WireUi\Traits\Actions;
 
-class FuelRequisition extends Component implements HasForms
+class FuelRequisition extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
     use Actions;
 

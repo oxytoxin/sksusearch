@@ -2,28 +2,26 @@
 
 namespace App\Http\Livewire\WFP;
 
-use Carbon\Carbon;
-use App\Models\Wfp;
-use Filament\Forms;
-use Filament\Tables;
-use Livewire\Component;
 use App\Models\ErrorQuery;
-use WireUi\Traits\Actions;
 use App\Models\ReportedSupply;
-use App\Models\WfpRequestedSupply;
-use Filament\Tables\Actions\Action;
-use Illuminate\Support\Facades\Auth;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Notifications\Notification;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Schemas\Schema;
+use Filament\Tables;
 use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
+use WireUi\Traits\Actions;
 
-class SupplyReportList extends Component implements HasForms, HasTable
+class SupplyReportList extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
     use Actions;
 
@@ -53,11 +51,11 @@ class SupplyReportList extends Component implements HasForms, HasTable
                 ->color('warning')
                 ->button()
                 ->icon('heroicon-s-pencil')
-                ->mountUsing(fn (Forms\ComponentContainer $form, $record) => $form->fill([
+                ->mountUsing(fn (Schema $schema, $record) => $schema->fill([
                     'error_query_id' => $record->error_query_id,
                     'note' => $record->note,
                 ]))
-                ->form([
+                ->schema([
                     Select::make('error_query_id')
                     ->label('Error Type')
                     ->options(ErrorQuery::pluck('description', 'id')->toArray())

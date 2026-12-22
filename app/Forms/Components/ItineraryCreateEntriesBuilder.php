@@ -3,15 +3,16 @@
     namespace App\Forms\Components;
 
     use App\Models\Mot;
-    use Awcodes\FilamentTableRepeater\Components\TableRepeater;
     use Filament\Forms\Components\Builder;
     use Filament\Forms\Components\Builder\Block;
-    use Filament\Forms\Components\Fieldset;
-    use Filament\Forms\Components\Grid;
     use Filament\Forms\Components\Hidden;
+    use Filament\Forms\Components\Repeater;
+    use Filament\Forms\Components\Repeater\TableColumn;
     use Filament\Forms\Components\Select;
     use Filament\Forms\Components\TextInput;
     use Filament\Forms\Components\Toggle;
+    use Filament\Schemas\Components\Fieldset;
+    use Filament\Schemas\Components\Grid;
 
     class ItineraryCreateEntriesBuilder
     {
@@ -65,8 +66,15 @@
                                 TextInput::make('total_expenses')->disabled()->default(0),
                             ])->columns(1)->columnSpan(1),
                         ]),
-                        TableRepeater::make('itinerary_entries')
-                            ->hideLabels()
+                        Repeater::make('itinerary_entries')
+                            ->table([
+                                TableColumn::make('Mode of Transport'),
+                                TableColumn::make('Place'),
+                                TableColumn::make('Departure Time'),
+                                TableColumn::make('Arrival Time'),
+                                TableColumn::make('Transportation'),
+                                TableColumn::make('Others'),
+                            ])
                             ->defaultItems(1)
                             ->minItems(1)
                             ->createItemButtonLabel('Add itinerary row')

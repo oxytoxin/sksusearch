@@ -2,21 +2,23 @@
 
 namespace App\Http\Livewire\PettyCashVouchers;
 
-use App\Forms\Components\Flatpickr;
 use App\Models\FundCluster;
 use App\Models\PettyCashFund;
 use App\Models\PettyCashVoucher;
 use Carbon\Carbon;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Schemas\Components\Grid;
 use Livewire\Component;
 
-class PcvReportIndex extends Component implements HasForms
+class PcvReportIndex extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
 
     public $data;

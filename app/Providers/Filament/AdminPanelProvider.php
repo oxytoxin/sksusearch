@@ -12,7 +12,7 @@ use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Support\Enums\MaxWidth;
+use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets;
 use Illuminate\Contracts\View\View;
@@ -40,12 +40,13 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->authGuard(config('filament.panel.auth_guard', 'web'))
             ->darkMode(false)
+            ->viteTheme('resources/css/admin.css')
             ->font(
                 'DM Sans',
                 url: 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap',
                 provider: GoogleFontProvider::class,
             )
-            ->maxContentWidth(MaxWidth::Full)
+            ->maxContentWidth(Width::Full)
             ->sidebarCollapsibleOnDesktop(false)
             ->collapsibleNavigationGroups()
             ->databaseNotifications(false)

@@ -2,32 +2,33 @@
 
     namespace App\Http\Livewire\WFP;
 
+    use App\Models\CategoryGroup;
+    use App\Models\CostCenter;
     use App\Models\MFO;
-    use Filament\Forms;
-    use Filament\Tables;
     use App\Models\MfoFee;
     use App\Models\WpfType;
-    use Livewire\Component;
-    use App\Models\CostCenter;
-    use App\Models\CategoryGroup;
-    use App\Models\FundCluster;
-    use Filament\Tables\Actions\Action;
-    use Filament\Tables\Filters\Filter;
-    use Filament\Forms\Components\Select;
-    use Filament\Tables\Contracts\HasTable;
-    use Filament\Forms\Components\TextInput;
-    use Filament\Notifications\Notification;
-    use Filament\Tables\Actions\ActionGroup;
-    use Filament\Tables\Filters\SelectFilter;
-    use Illuminate\Database\Eloquent\Builder;
+    use Filament\Actions\Action;
+    use Filament\Actions\ActionGroup;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
+    use Filament\Actions\ViewAction;
+    use Filament\Forms;
     use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Concerns\InteractsWithTable;
-    use Filament\Tables\Actions\ViewAction;
+    use Filament\Forms\Contracts\HasForms;
+    use Filament\Notifications\Notification;
+    use Filament\Tables;
     use Filament\Tables\Columns\ViewColumn;
+    use Filament\Tables\Concerns\InteractsWithTable;
+    use Filament\Tables\Contracts\HasTable;
+    use Filament\Tables\Enums\FiltersLayout;
+    use Filament\Tables\Filters\Filter;
+    use Filament\Tables\Table;
+    use Illuminate\Database\Eloquent\Builder;
+    use Livewire\Component;
 
-    class FundAllocationQ1 extends Component implements HasForms, HasTable
+    class FundAllocationQ1 extends Component implements HasForms, HasTable, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms;
         use InteractsWithTable {
             table as baseTable;
@@ -208,10 +209,10 @@ use Filament\Tables\Concerns\InteractsWithTable;
             ];
         }
 
-        public function table(\Filament\Tables\Table $table): \Filament\Tables\Table
+        public function table(Table $table): Table
         {
             return $this->baseTable($table)
-                ->filtersLayout(\Filament\Tables\Enums\FiltersLayout::AboveContent);
+                ->filtersLayout(FiltersLayout::AboveContent);
         }
 
         protected function getTableFilters(): array

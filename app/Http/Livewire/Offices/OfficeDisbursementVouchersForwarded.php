@@ -2,21 +2,24 @@
 
     namespace App\Http\Livewire\Offices;
 
-    use Livewire\Component;
+    use App\Http\Livewire\Offices\Traits\OfficeDashboardActions;
     use App\Models\DisbursementVoucher;
-    use Filament\Tables\Columns\TextColumn;
-    use Filament\Tables\Contracts\HasTable;
-    use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Concerns\InteractsWithTable;
+    use App\Models\DisbursementVoucherStep;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
     use Filament\Forms;
+    use Filament\Forms\Concerns\InteractsWithForms;
+    use Filament\Forms\Contracts\HasForms;
+    use Filament\Tables\Columns\TextColumn;
+    use Filament\Tables\Concerns\InteractsWithTable;
+    use Filament\Tables\Contracts\HasTable;
     use Filament\Tables\Filters\Filter;
     use Illuminate\Database\Eloquent\Builder;
-    use Filament\Forms\Components\Grid;
-    use App\Http\Livewire\Offices\Traits\OfficeDashboardActions;
+    use Livewire\Component;
 
-    class OfficeDisbursementVouchersForwarded extends Component implements HasForms, HasTable
+    class OfficeDisbursementVouchersForwarded extends Component implements HasForms, HasTable, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms, InteractsWithTable, OfficeDashboardActions;
 
         protected $listeners = ['refresh' => '$refresh'];
@@ -24,7 +27,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
         protected function getTableQuery()
         {
             $officeGroupId = auth()->user()->employee_information->office->office_group_id;
-            $officeStepIds = \App\Models\DisbursementVoucherStep::where('office_group_id', $officeGroupId)
+            $officeStepIds = DisbursementVoucherStep::where('office_group_id', $officeGroupId)
                 ->whereEnabled(true)
                 ->pluck('id')
                 ->toArray();

@@ -2,21 +2,25 @@
 
 namespace App\Http\Livewire\WFP;
 
-use Carbon\Carbon;
 use App\Models\Wfp;
-use Filament\Tables;
-use Livewire\Component;
-use Filament\Tables\Actions\Action;
-use Illuminate\Support\Facades\Auth;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Actions\ViewAction;
 use App\Models\WpfPersonnel;
+use Carbon\Carbon;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Tables;
 use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
 
-class WFPHistory extends Component implements HasForms, HasTable
+class WFPHistory extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
     public $cost_centers;
 
@@ -76,7 +80,7 @@ class WFPHistory extends Component implements HasForms, HasTable
     public function getTableActions()
     {
         return [
-            Tables\Actions\ActionGroup::make([
+            ActionGroup::make([
                 Action::make('view wfp')
                 ->label('View WFP')
                 ->button()

@@ -2,33 +2,38 @@
 
     namespace App\Http\Livewire\Requisitioner\TravelOrders;
 
-    use App\Models\User;
-    use Livewire\Component;
-    use App\Jobs\SendSmsJob;
     use App\Http\Controllers\NotificationController;
-    use App\Models\TravelOrder;
-    use App\Models\PhilippineCity;
-    use App\Models\TravelOrderType;
-    use App\Models\PhilippineRegion;
-    use App\Models\PhilippineProvince;
-    use Illuminate\Support\Facades\DB;
+    use App\Jobs\SendSmsJob;
     use App\Models\EmployeeInformation;
-    use Filament\Forms\Components\Grid;
-    use Filament\Forms\Components\Select;
-    use Filament\Forms\Components\Toggle;
-    use Filament\Forms\Components\Section;
-    use Filament\Forms\Contracts\HasForms;
-    use Filament\Forms\Components\Fieldset;
-    use Filament\Forms\Components\Textarea;
-    use Filament\Forms\Components\TextInput;
-    use Filament\Notifications\Notification;
+    use App\Models\PhilippineCity;
+    use App\Models\PhilippineProvince;
+    use App\Models\PhilippineRegion;
+    use App\Models\TravelOrder;
+    use App\Models\TravelOrderType;
+    use App\Models\User;
+    use Exception;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
     use Filament\Forms\Components\DatePicker;
     use Filament\Forms\Components\FileUpload;
+    use Filament\Forms\Components\Repeater;
+    use Filament\Forms\Components\Repeater\TableColumn;
+    use Filament\Forms\Components\Select;
+    use Filament\Forms\Components\Textarea;
+    use Filament\Forms\Components\TextInput;
+    use Filament\Forms\Components\Toggle;
     use Filament\Forms\Concerns\InteractsWithForms;
-    use Awcodes\FilamentTableRepeater\Components\TableRepeater;
+    use Filament\Forms\Contracts\HasForms;
+    use Filament\Notifications\Notification;
+    use Filament\Schemas\Components\Fieldset;
+    use Filament\Schemas\Components\Grid;
+    use Illuminate\Support\Facades\DB;
+    use Livewire\Component;
+    use Log;
 
-    class TravelOrdersCreate extends Component implements HasForms
+    class TravelOrdersCreate extends Component implements HasForms, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms;
 
         public $data;
@@ -54,8 +59,12 @@
                     ->multiple()
                     ->required()
                     ->options(EmployeeInformation::pluck('full_name', 'user_id')),
-                TableRepeater::make('signatories')
-                    ->hideLabels()
+                Repeater::make('signatories')
+                    ->table([
+                        TableColumn::make('Signatory'),
+                        TableColumn::make('Heading'),
+                        TableColumn::make('Designation'),
+                    ])
                     ->schema([
                         Select::make('user_id')
                             ->label('Signatory')
@@ -109,8 +118,11 @@
                         TextInput::make('other_details')->nullable(),
                     ]),
                 ]),
-                TableRepeater::make('attachments')
-                    ->hideLabels()
+                Repeater::make('attachments')
+                    ->table([
+                        TableColumn::make('File'),
+                        TableColumn::make('Description'),
+                    ])
                     ->schema([
                         FileUpload::make('path')
                             ->required()
@@ -198,8 +210,8 @@
                     try {
                         $filename = $filePath->getClientOriginalName();
                         $path = $filePath->store('travel_order_attachments', 'public');
-                    } catch (\Exception $e) {
-                        \Log::error('File upload error: '.$e->getMessage());
+                    } catch (Exception $e) {
+                        Log::error('File upload error: '.$e->getMessage());
                         continue;
                     }
                 } // Handle string path (already stored)
@@ -282,8 +294,8 @@
                                 route('signatory.travel-orders.view', $to)
                             );
                         }
-                    } catch (\Exception $e) {
-                        \Log::error('Realtime notification failed: '.$e->getMessage());
+                    } catch (Exception $e) {
+                        Log::error('Realtime notification failed: '.$e->getMessage());
                     }
                     // ========== REALTIME NOTIFICATION END ==========
 
@@ -310,9 +322,9 @@
                     }
 
                     return redirect()->route('requisitioner.travel-orders.view', $to);
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                     DB::rollBack();
-                    \Log::error('Travel Order creation failed: '.$e->getMessage());
+                    Log::error('Travel Order creation failed: '.$e->getMessage());
                     Notification::make()->title('Operation Failed')->body('Failed to create travel order: '.$e->getMessage())->danger()->send();
                 }
             } else {

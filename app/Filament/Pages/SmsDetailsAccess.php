@@ -2,28 +2,25 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\EmployeeInformation;
 use App\Models\Office;
 use App\Models\SmsDetailAccess;
 use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Tables\Actions\Action;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 
-class SmsDetailsAccess extends Page implements HasTable, HasForms
+class SmsDetailsAccess extends Page implements HasTable
 {
     use InteractsWithTable;
-    use InteractsWithForms;
 
-    protected static ?string $navigationGroup = 'Testing Tools and Settings';
+    protected static string | \UnitEnum | null $navigationGroup = 'Testing Tools and Settings';
 
-    protected static ?string $navigationIcon = 'heroicon-o-chat-alt-2';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
     protected static ?string $navigationLabel = 'SMS Details Access';
 
@@ -31,16 +28,11 @@ class SmsDetailsAccess extends Page implements HasTable, HasForms
 
     protected static ?string $slug = 'sms-details-access';
 
-    protected static string $view = 'filament.pages.sms-details-access';
+    protected string $view = 'filament.pages.sms-details-access';
 
     public $selectedUsers = [];
     public $selectedOffice = null;
     public $excludedUsers = [];
-
-    protected function getFormSchema(): array
-    {
-        return [];
-    }
 
     protected function getEmployeeFormSchema(): array
     {
@@ -90,12 +82,14 @@ class SmsDetailsAccess extends Page implements HasTable, HasForms
         ];
     }
 
-    protected function getForms(): array
+    public function employeeForm(Schema $schema): Schema
     {
-        return [
-            'employeeForm' => $this->makeForm()->schema($this->getEmployeeFormSchema()),
-            'officeForm' => $this->makeForm()->schema($this->getOfficeFormSchema()),
-        ];
+        return $schema->components($this->getEmployeeFormSchema());
+    }
+
+    public function officeForm(Schema $schema): Schema
+    {
+        return $schema->components($this->getOfficeFormSchema());
     }
 
     public function addUsers()

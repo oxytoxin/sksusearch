@@ -3,25 +3,27 @@
 namespace App\Filament\Resources\VoucherTypeResource\RelationManagers;
 
 use App\Forms\Components\ArrayField;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Illuminate\Database\Eloquent\Builder;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class VoucherSubtypesRelationManager extends RelationManager
 {
     protected static string $relationship = 'voucher_subtypes';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Forms\Components\TextInput::make('name')
                     ->required()
                     ->maxLength(255),
@@ -39,7 +41,7 @@ class VoucherSubtypesRelationManager extends RelationManager
                 //
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make()
+                CreateAction::make()
                     ->modalHeading('Add Voucher Subtype')
                     ->label('Add Voucher Subtype')
                     ->using(function (RelationManager $livewire, array $data): Model {
@@ -54,7 +56,7 @@ class VoucherSubtypesRelationManager extends RelationManager
                         ]);
                         return $record;
                     })
-                    ->form([
+                    ->schema([
                         TextInput::make('name')
                             ->required()
                             ->maxLength(191),
@@ -63,8 +65,8 @@ class VoucherSubtypesRelationManager extends RelationManager
                             ->label('Required Documents')
                     ]),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->mutateRecordDataUsing(function (array $data, $record) {
                         $data['documents'] = $record->related_documents_list?->documents ?? [];
                         return $data;
@@ -83,7 +85,7 @@ class VoucherSubtypesRelationManager extends RelationManager
                         ]);
                         Notification::make()->title('Saved.')->success()->send();
                     })
-                    ->form([
+                    ->schema([
                         TextInput::make('name')
                             ->required()
                             ->maxLength(191),
@@ -91,10 +93,10 @@ class VoucherSubtypesRelationManager extends RelationManager
                             ->placeholder('Add document (Press Enter)')
                             ->label('Required Documents')
                     ]),
-                Tables\Actions\DeleteAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                DeleteBulkAction::make(),
             ])
             ->reorderable('order_column')
             ->defaultSort('order_column');

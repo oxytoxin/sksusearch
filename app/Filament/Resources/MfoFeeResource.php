@@ -2,19 +2,16 @@
 
     namespace App\Filament\Resources;
 
-    use Filament\Forms;
-    use Filament\Tables;
-    use App\Models\MfoFee;
-    use Filament\Forms\Form;
-    use Filament\Tables\Table;
-    use Filament\Resources\Resource;
-    use Filament\Forms\Components\Select;
-    use Filament\Tables\Columns\TextColumn;
-    use Filament\Forms\Components\TextInput;
-    use Illuminate\Database\Eloquent\Builder;
     use App\Filament\Resources\MfoFeeResource\Pages;
-    use Illuminate\Database\Eloquent\SoftDeletingScope;
-    use App\Filament\Resources\MfoFeeResource\RelationManagers;
+    use App\Models\MfoFee;
+    use Filament\Actions\EditAction;
+    use Filament\Forms\Components\Select;
+    use Filament\Forms\Components\TextInput;
+    use Filament\Resources\Resource;
+    use Filament\Schemas\Schema;
+    use Filament\Tables;
+    use Filament\Tables\Columns\TextColumn;
+    use Filament\Tables\Table;
 
     class MfoFeeResource extends Resource
     {
@@ -22,18 +19,18 @@
 
         protected static ?string $modelLabel = 'MFO Fees';
 
-        protected static ?string $navigationIcon = 'heroicon-o-archive-box';
+        protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-archive-box';
 
         protected static ?int $navigationSort = 31;
 
         protected static ?string $navigationLabel = 'MFO Fees';
 
-        protected static ?string $navigationGroup = 'Work & Financial Plan';
+        protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
-        public static function form(Form $form): Form
+        public static function form(Schema $schema): Schema
         {
-            return $form
-                ->schema([
+            return $schema
+                ->components([
                     Select::make('m_f_o_s_id')
                         ->label('MFO')
                         ->relationship('mfo', 'name')
@@ -61,12 +58,12 @@
                 ->filters([
                     //
                 ])
-                ->actions([
-                    Tables\Actions\EditAction::make()
+                ->recordActions([
+                    EditAction::make()
                         ->color('success'),
                     // Tables\Actions\DeleteAction::make()
                 ])
-                ->bulkActions([
+                ->toolbarActions([
                     //Tables\Actions\DeleteBulkAction::make(),
                 ]);
         }

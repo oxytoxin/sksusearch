@@ -3,35 +3,32 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\CampusResource\Pages;
-use App\Filament\Resources\CampusResource\RelationManagers;
 use App\Models\Campus;
 use App\Models\EmployeeInformation;
-use Filament\Forms;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class CampusResource extends Resource
 {
     protected static ?string $model = Campus::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-building-library';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-building-library';
 
     protected static ?int $navigationSort = 5;
 
-    protected static ?string $navigationGroup = 'Assignments';
+    protected static string | \UnitEnum | null $navigationGroup = 'Assignments';
 
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('name')->required(),
                 TextInput::make('campus_code')->label(__('Code'))->minLength(4)->maxLength(6)->required(),
                 TextInput::make('address')->required(),
@@ -67,11 +64,11 @@ class CampusResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

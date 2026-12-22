@@ -2,33 +2,30 @@
 
 namespace App\Http\Livewire\WFP;
 
-use App\Models\Wfp;
-use Filament\Forms;
-use App\Models\Supply;
-use App\Models\WpfType;
-use Livewire\Component;
-use App\Models\FundDraft;
-use App\Models\WfpDetail;
-use App\Models\CostCenter;
-use WireUi\Traits\Actions;
-use App\Models\CategoryGroup;
-use App\Models\CategoryItems;
-use App\Models\FundDraftItem;
 use App\Models\BudgetCategory;
+use App\Models\CategoryItems;
+use App\Models\CostCenter;
+use App\Models\FundDraft;
 use App\Models\FundDraftAmount;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\HtmlString;
-use Illuminate\Contracts\View\View;
+use App\Models\FundDraftItem;
+use App\Models\Supply;
+use App\Models\Wfp;
+use App\Models\WfpDetail;
+use App\Models\WpfType;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Forms;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Toggle;
-use Filament\Forms\Components\Wizard;
-use Filament\Notifications\Notification;
-use Filament\Forms\Components\Actions\Action;
-use Awcodes\FilamentTableRepeater\Components\TableRepeater;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Livewire\Component;
+use WireUi\Traits\Actions;
 
 
-class CreateWFP extends Component implements Forms\Contracts\HasForms
+class CreateWFP extends Component implements Forms\Contracts\HasForms, HasActions
 {
+    use InteractsWithActions;
     use Forms\Concerns\InteractsWithForms;
     use Actions;
 
@@ -1770,7 +1767,7 @@ class CreateWFP extends Component implements Forms\Contracts\HasForms
                     'supplies_total_quantity.gt' => 'Total quantity must be greater than 0',
                 ]
             );
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             dd($e->errors(), $this->supplies_particular_id);
         }
 

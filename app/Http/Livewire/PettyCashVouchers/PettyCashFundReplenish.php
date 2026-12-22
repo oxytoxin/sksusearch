@@ -2,25 +2,27 @@
 
 namespace App\Http\Livewire\PettyCashVouchers;
 
-use DB;
-use Livewire\Component;
-use App\Models\PettyCashFund;
 use App\Models\DisbursementVoucher;
 use App\Models\PettyCashFundRecord;
-use Filament\Forms\Components\Card;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Notifications\Notification;
-use Illuminate\Database\Eloquent\Builder;
+use DB;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Section;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Livewire\Component;
 
-class PettyCashFundReplenish extends Component implements HasForms, HasTable
+class PettyCashFundReplenish extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
 
     public $disbursement_voucher_id;
@@ -49,7 +51,7 @@ class PettyCashFundReplenish extends Component implements HasForms, HasTable
             ->pluck('recordable_id')
             ->toArray();
         return [
-            Card::make([
+            Section::make([
                 Placeholder::make('dv')->content(fn ($get) => view('livewire.petty-cash-vouchers.views.pcf-replenish-dv-details', [
                     'dv' => DisbursementVoucher::find($get('disbursement_voucher_id')),
                 ]))->disableLabel()->visible(fn ($get) => $get('disbursement_voucher_id')),

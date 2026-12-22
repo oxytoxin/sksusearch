@@ -2,28 +2,33 @@
 
     namespace App\Http\Livewire\WFP;
 
+    use App\Jobs\SendSmsJob;
     use App\Models\MFO;
-    use Livewire\Component;
-    use Carbon\Carbon;
-    use App\Models\WpfType;
-    use Filament\Tables\Actions\Action;
-    use Filament\Forms;
     use App\Models\Wfp;
     use App\Models\WfpApprovalRemark;
-    use Filament\Tables;
-    use Filament\Tables\Contracts\HasTable;
-    use Filament\Tables\Filters\SelectFilter;
-    use Illuminate\Database\Eloquent\Builder;
+    use App\Models\WpfType;
+    use Carbon\Carbon;
+    use Filament\Actions\Action;
+    use Filament\Actions\ActionGroup;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
+    use Filament\Forms;
     use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Concerns\InteractsWithTable;
+    use Filament\Forms\Contracts\HasForms;
+    use Filament\Tables;
+    use Filament\Tables\Concerns\InteractsWithTable;
+    use Filament\Tables\Contracts\HasTable;
+    use Filament\Tables\Enums\FiltersLayout;
     use Filament\Tables\Filters\Filter;
-    use App\Jobs\SendSmsJob;
+    use Filament\Tables\Table;
+    use Illuminate\Database\Eloquent\Builder;
     use Illuminate\Support\Facades\Auth;
     use Illuminate\Support\Facades\Log;
+    use Livewire\Component;
 
-    class WfpSubmissions extends Component implements HasForms, HasTable
+    class WfpSubmissions extends Component implements HasForms, HasTable, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms;
         use InteractsWithTable {
             table as baseTable;
@@ -95,7 +100,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
         public function getTableActions()
         {
             return [
-                Tables\Actions\ActionGroup::make([
+                ActionGroup::make([
                     Action::make('view wfp')
                         ->label('View WFP')
                         ->button()
@@ -258,7 +263,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
                     ->color('danger')
                     ->button()
                     ->icon('heroicon-o-pencil-square')
-                    ->form([
+                    ->schema([
                         Forms\Components\Textarea::make('reason')
                             ->label('Reason for Modification')
                             ->required()
@@ -400,10 +405,10 @@ use Filament\Tables\Concerns\InteractsWithTable;
             ];
         }
 
-        public function table(\Filament\Tables\Table $table): \Filament\Tables\Table
+        public function table(Table $table): Table
         {
             return $this->baseTable($table)
-                ->filtersLayout(\Filament\Tables\Enums\FiltersLayout::AboveContent);
+                ->filtersLayout(FiltersLayout::AboveContent);
         }
 
         protected function getTableFilters(): array

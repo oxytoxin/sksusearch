@@ -5,32 +5,26 @@ namespace App\Filament\Resources\OfficeResource\RelationManagers;
 use App\Filament\Resources\EmployeeInformationResource;
 use App\Models\EmployeeInformation;
 use App\Models\Position;
-use Filament\Forms;
-use Filament\Forms\Components\Grid;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables\Table;
-use Filament\Tables;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Actions\AttachAction;
-use Filament\Tables\Actions\CreateAction;
-use Filament\Tables\Actions\DeleteAction;
-use Filament\Tables\Actions\EditAction;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class EmployeeInformationRelationManager extends RelationManager
 {
     protected static string $relationship = 'employee_information';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Select::make('position_id')
                     ->label('Position')
                     ->relationship('position', 'description')
@@ -52,7 +46,7 @@ class EmployeeInformationRelationManager extends RelationManager
             ])
             ->headerActions([
                 Action::make('assign')
-                    ->form([
+                    ->schema([
                         Grid::make(2)
                             ->schema([
                                 Select::make('employee_information_id')
@@ -80,7 +74,7 @@ class EmployeeInformationRelationManager extends RelationManager
                     })
                     ->button()
             ])
-            ->actions([
+            ->recordActions([
                 EditAction::make(),
                 DeleteAction::make()
                     ->label('Unassign')
@@ -97,6 +91,6 @@ class EmployeeInformationRelationManager extends RelationManager
                             ->send();
                     })
             ])
-            ->bulkActions([]);
+            ->toolbarActions([]);
     }
 }

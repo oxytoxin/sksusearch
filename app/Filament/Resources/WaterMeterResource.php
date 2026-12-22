@@ -3,34 +3,31 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\WaterMeterResource\Pages;
-use App\Filament\Resources\WaterMeterResource\RelationManagers;
-use App\Models\WaterMeter;
 use App\Models\Campus;
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Forms\Components\TextInput;
+use App\Models\WaterMeter;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class WaterMeterResource extends Resource
 {
     protected static ?string $model = WaterMeter::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-newspaper';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-newspaper';
 
     protected static ?int $navigationSort = 12;
 
-    protected static ?string $navigationGroup = 'Vouchers';
+    protected static string | \UnitEnum | null $navigationGroup = 'Vouchers';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Select::make('campus_id')
                 ->label('Campus')
                 ->options(Campus::all()->pluck('name', 'id'))
@@ -61,11 +58,11 @@ class WaterMeterResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                 ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 //Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

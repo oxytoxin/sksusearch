@@ -2,30 +2,34 @@
 
 namespace App\Http\Livewire\PettyCashVouchers;
 
-use DB;
-use Livewire\Component;
-use App\Models\PettyCashFund;
-use App\Models\PettyCashVoucher;
-use App\Models\PettyCashFundRecord;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Filters\Filter;
-use Filament\Tables\Actions\EditAction;
-use Filament\Tables\Actions\ViewAction;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
-use Illuminate\Database\Eloquent\Builder;
-use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Concerns\InteractsWithTable;
-use Filament\Tables\Filters\SelectFilter;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use App\Http\Controllers\NotificationController;
 use App\Jobs\SendSmsJob;
+use App\Models\PettyCashFundRecord;
+use App\Models\PettyCashVoucher;
+use DB;
+use Exception;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Livewire\Component;
+use Log;
 
-class PettyCashVouchersIndex extends Component implements HasForms, HasTable
+class PettyCashVouchersIndex extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
     use InteractsWithTable {
         table as baseTable;
@@ -137,15 +141,15 @@ class PettyCashVouchersIndex extends Component implements HasForms, HasTable
                                 $requisitioner
                             );
                         }
-                    } catch (\Exception $e) {
-                        \Log::error('Realtime notification failed: ' . $e->getMessage());
+                    } catch (Exception $e) {
+                        Log::error('Realtime notification failed: ' . $e->getMessage());
                     }
                     // ========== REALTIME NOTIFICATION END ==========
 
                     Notification::make()->title('Petty Cash Voucher liquidated.')->success()->send();
                 })
                 ->icon('heroicon-o-banknotes')
-                ->form(function ($record) {
+                ->schema(function ($record) {
                     return [
                         TextInput::make('amount_paid')->minValue(0)->label('Amount Paid')->numeric()->required(),
                     ];
@@ -170,11 +174,11 @@ class PettyCashVouchersIndex extends Component implements HasForms, HasTable
         ];
     }
 
-    public function table(\Filament\Tables\Table $table): \Filament\Tables\Table
+    public function table(Table $table): Table
     {
         return $this->baseTable($table)
             ->filtersFormColumns(1)
-            ->filtersLayout(\Filament\Tables\Enums\FiltersLayout::AboveContent);
+            ->filtersLayout(FiltersLayout::AboveContent);
     }
 
     public function mount()

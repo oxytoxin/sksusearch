@@ -3,21 +3,23 @@
 namespace App\Http\Livewire\PettyCashVouchers;
 
 use App\Models\Campus;
-use Livewire\Component;
 use App\Models\FundCluster;
 use App\Models\PettyCashFund;
-use App\Models\PettyCashFundRecord;
 use Carbon\Carbon;
-use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Components\TextInput;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
+use Livewire\Component;
 
-class PettyCashFundRecordIndex extends Component implements HasForms
+class PettyCashFundRecordIndex extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
 
     public $data;

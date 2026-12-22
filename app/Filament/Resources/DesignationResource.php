@@ -3,32 +3,29 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\DesignationResource\Pages;
-use App\Filament\Resources\DesignationResource\RelationManagers;
 use App\Models\Designation;
-use Filament\Forms;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
-use Filament\Tables;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class DesignationResource extends Resource
 {
     protected static ?string $model = Designation::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-briefcase';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-briefcase';
 
     protected static ?int $navigationSort = 4;
 
-    protected static ?string $navigationGroup = 'Assignments';
+    protected static string | \UnitEnum | null $navigationGroup = 'Assignments';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Select::make('employee_information_id')
                     ->label('Employee')
                     ->relationship('employee_information', 'full_name')
@@ -74,11 +71,11 @@ class DesignationResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                DeleteBulkAction::make(),
             ]);
     }
 

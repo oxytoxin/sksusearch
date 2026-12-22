@@ -6,23 +6,25 @@ use App\Forms\Components\Flatpickr;
 use App\Mail\VerificationCode;
 use App\Models\FundCluster;
 use App\Models\LegacyDocument;
-use Illuminate\Support\Facades\DB;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
-use Filament\Tables\Columns\TextColumn;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Component;
 
-class ArchiveLegacyDocumentsEdit extends Component implements HasForms
+class ArchiveLegacyDocumentsEdit extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
 
     public $fund_cluster;
@@ -107,7 +109,7 @@ class ArchiveLegacyDocumentsEdit extends Component implements HasForms
                             TextInput::make("document_code")
                                 ->label("Document Code")
                                 ->columnSpan(2)
-                                ->mask(fn (TextInput\Mask $mask) => $mask->pattern('000-00-00-0000a'))
+                                ->mask('999-99-99-9999a')
                                 // ->exists('App\Models\LegacyDocument')
                                 ->required(fn () => in_array($this->document_category, ['1', '2']))
                                 ->visible(fn () => in_array($this->document_category, ['1', '2']))

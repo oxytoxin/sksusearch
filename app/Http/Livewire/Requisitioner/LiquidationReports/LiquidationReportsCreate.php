@@ -3,49 +3,46 @@
     namespace App\Http\Livewire\Requisitioner\LiquidationReports;
 
     use App\Forms\Components\ItineraryBuilder;
-    use App\Http\Livewire\Requisitioner\Itinerary\PreparesItineraryOfficialForm;
-    use DB;
-    use Carbon\Carbon;
-    use App\Models\Mot;
-    use Livewire\Component;
-    use Carbon\CarbonPeriod;
-    use App\Models\Itinerary;
-    use App\Models\TravelOrder;
-    use App\Models\VoucherType;
-    use Illuminate\Support\Str;
-    use App\Models\ItineraryEntry;
-    use App\Models\TravelOrderType;
-    use App\Models\LiquidationReport;
     use App\Http\Controllers\NotificationController;
-    use Illuminate\Support\HtmlString;
-    use App\Forms\Components\Flatpickr;
+    use App\Http\Livewire\Requisitioner\Itinerary\PreparesItineraryOfficialForm;
     use App\Models\DisbursementVoucher;
     use App\Models\EmployeeInformation;
-    use Filament\Forms\Components\Card;
-    use Filament\Forms\Components\Grid;
+    use App\Models\Itinerary;
+    use App\Models\ItineraryEntry;
+    use App\Models\LiquidationReport;
+    use App\Models\TravelCompletedCertificate;
+    use App\Models\TravelOrderType;
+    use Carbon\Carbon;
+    use DB;
+    use Exception;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
+    use Filament\Forms\Components\DatePicker;
+    use Filament\Forms\Components\Placeholder;
     use Filament\Forms\Components\Radio;
-    use Filament\Forms\Components\Select;
-    use Filament\Forms\Components\Toggle;
-    use Filament\Forms\Components\Wizard;
-    use App\Forms\Components\SlimRepeater;
-    use Filament\Forms\Components\Builder;
-    use Filament\Forms\Components\Section;
-    use Filament\Forms\Contracts\HasForms;
-    use Filament\Forms\Components\Fieldset;
     use Filament\Forms\Components\Repeater;
+    use Filament\Forms\Components\Repeater\TableColumn;
+    use Filament\Forms\Components\Select;
     use Filament\Forms\Components\Textarea;
     use Filament\Forms\Components\TextInput;
-    use Filament\Notifications\Notification;
-    use Filament\Forms\Components\DatePicker;
-    use App\Models\TravelCompletedCertificate;
-    use Filament\Forms\Components\Placeholder;
-    use Filament\Forms\Components\Wizard\Step;
-    use Filament\Forms\Components\Builder\Block;
-    use Illuminate\Validation\ValidationException;
     use Filament\Forms\Concerns\InteractsWithForms;
+    use Filament\Forms\Contracts\HasForms;
+    use Filament\Notifications\Notification;
+    use Filament\Schemas\Components\Fieldset;
+    use Filament\Schemas\Components\Grid;
+    use Filament\Schemas\Components\Section;
+    use Filament\Schemas\Components\Wizard;
+    use Filament\Schemas\Components\Wizard\Step;
+    use Illuminate\Support\HtmlString;
+    use Illuminate\Support\Str;
+    use Illuminate\Validation\ValidationException;
+    use Livewire\Component;
+    use Log;
+    use Throwable;
 
-    class LiquidationReportsCreate extends Component implements HasForms
+    class LiquidationReportsCreate extends Component implements HasForms, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms;
         use PreparesItineraryOfficialForm;
 
@@ -116,7 +113,7 @@
                                                 } else {
                                                     $this->data['reimbursement_waived'] = true;
                                                 }
-                                            } catch (\Throwable $th) {
+                                            } catch (Throwable $th) {
                                             }
                                         }),
                                 ])
@@ -127,7 +124,7 @@
                             Section::make('Actual Itinerary')
                                 ->visible(fn() => $this->disbursement_voucher?->travel_order?->travel_order_type_id == TravelOrderType::OFFICIAL_BUSINESS)
                                 ->schema([
-                                    Card::make([
+                                    Section::make([
                                         Placeholder::make('travel_order_details')
                                             ->content(fn() => view('components.travel_orders.travel-order-details', [
                                                 'travel_order' => $this->disbursement_voucher?->travel_order,
@@ -146,7 +143,12 @@
                                 ->visible(fn($get) => $get('disbursement_voucher_id')),
                             Fieldset::make('Refund')
                                 ->schema([
-                                    SlimRepeater::make('refund_particulars')->schema([
+                                    Repeater::make('refund_particulars')
+                                        ->table([
+                                            TableColumn::make('OR Number'),
+                                            TableColumn::make('OR Date'),
+                                            TableColumn::make('Amount'),
+                                        ])->schema([
                                         TextInput::make('or_number')->required()->validationAttribute('OR Number')->label('OR Number')->disableLabel(),
                                         DatePicker::make('date')->required()->validationAttribute('Date')->withoutTime()->label('OR Date')->disableLabel(),
                                         TextInput::make('amount')->required()->validationAttribute('Amount')->numeric()->label('Amount')->reactive()->disableLabel(),
@@ -161,7 +163,7 @@
                                         }
                                         $particulars = collect($this->data['particulars']);
                                         return $this->disbursement_voucher && $particulars->sum('amount') < $this->disbursement_voucher->total_amount;
-                                    } catch (\Throwable $th) {
+                                    } catch (Throwable $th) {
                                         return false;
                                     }
                                 }),
@@ -183,7 +185,7 @@
                                         }
                                         $particulars = collect($this->data['particulars']);
                                         return $this->disbursement_voucher && $particulars->sum('amount') > $this->disbursement_voucher->total_amount;
-                                    } catch (\Throwable $th) {
+                                    } catch (Throwable $th) {
                                         return false;
                                     }
                                 }),
@@ -313,7 +315,7 @@
                 return [
                     Step::make('Certificate of Travel Completed')
                         ->schema(fn() => [
-                            Card::make([
+                            Section::make([
                                 Radio::make('condition')->options([
                                     '1' => 'Strictly in accordance with the approved itinerary.',
                                     '2' => "Cut short as explained below. Excess payment in the amount of P{$or_amount} was refunded under O. R. No. {$or_number} dated {$or_date}",
@@ -466,8 +468,8 @@
                         route('signatory.liquidation-reports.show', ['liquidation_report' => $lr])
                     );
                 }
-            } catch (\Exception $e) {
-                \Log::error('Realtime notification failed: '.$e->getMessage());
+            } catch (Exception $e) {
+                Log::error('Realtime notification failed: '.$e->getMessage());
             }
             // ========== REALTIME NOTIFICATION END ==========
 

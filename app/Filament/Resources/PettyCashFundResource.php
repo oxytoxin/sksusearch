@@ -3,28 +3,26 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\PettyCashFundResource\Pages;
-use App\Filament\Resources\PettyCashFundResource\RelationManagers;
 use App\Models\EmployeeInformation;
 use App\Models\PettyCashFund;
-use Filament\Forms;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class PettyCashFundResource extends Resource
 {
     protected static ?string $model = PettyCashFund::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     protected static ?int $navigationSort = 14;
 
-    protected static ?string $navigationGroup = 'Others';
+    protected static string | \UnitEnum | null $navigationGroup = 'Others';
 
     public static function getNavigationBadge(): ?string
     {
@@ -37,10 +35,10 @@ class PettyCashFundResource extends Resource
         return 'success';
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Select::make('custodian_id')
                     ->required()
                     ->searchable()
@@ -70,12 +68,12 @@ class PettyCashFundResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->color('success'),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                DeleteBulkAction::make(),
             ]);
     }
 

@@ -16,25 +16,27 @@ use App\Models\Mop;
 use App\Models\NoticeOfCashAllocation;
 use App\Models\TravelOrderType;
 use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
-use Awcodes\FilamentTableRepeater\Components\TableRepeater;
-use Filament\Forms\Components\Grid;
+use Closure;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
 use Filament\Support\Exceptions\Halt;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Actions\ActionGroup;
-use Filament\Tables\Actions\EditAction;
-use Filament\Tables\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 trait OfficeDashboardActions
 {
@@ -50,9 +52,9 @@ trait OfficeDashboardActions
         $errors = [];
 
         foreach ($exception->errors() as $field => $messages) {
-            $mountedField = str_starts_with($field, 'mountedTableActionData.')
+            $mountedField = str_starts_with($field, 'mountedActions.')
                 ? $field
-                : 'mountedTableActionData.'.$field;
+                : 'mountedActions.0.data.'.$field;
             $errors[$mountedField] = (array) $messages;
         }
 
@@ -95,40 +97,20 @@ trait OfficeDashboardActions
      * back to the verify modal so they can keep marking documents. If they
      * got here via the row's red Return Document button, close the modal.
      */
-    public function handleIcuReturnCancel($recordId = null)
+    public function handleIcuReturnCancel()
     {
         if ($this->icuReturnCameFromVerify) {
             $this->icuReturnCameFromVerify = false;
-            $record = $recordId ? DisbursementVoucher::find($recordId) : null;
+            $record = $this->getMountedAction()?->getRecord();
             if ($record) {
-                $this->swapMountedTableAction('edit', (string) $record->getKey());
+                $this->replaceMountedAction('edit', context: ['table' => true, 'recordKey' => $record->getKey()]);
 
                 return;
             }
         }
 
         $this->icuReturnCameFromVerify = false;
-        $this->mountedTableAction = null;
-        $this->mountedTableActionRecord = null;
-        $this->dispatch('close-modal', id: "{$this->getId()}-table-action");
-    }
-
-    /**
-     * Swap the currently mounted table action to a different one, forcing
-     * Filament to rebuild the cached form so the new action's schema is used
-     * instead of the previous action's stale schema. Plain mountTableAction()
-     * does not invalidate the cached mountedTableActionForm, which causes the
-     * old form fields to render with the new action's heading.
-     */
-    protected function swapMountedTableAction(string $actionName, string $recordId)
-    {
-        // Drop the cached form so the next render rebuilds with the new schema.
-        if (property_exists($this, 'cachedForms') && is_array($this->cachedForms)) {
-            unset($this->cachedForms['mountedTableActionForm']);
-        }
-        $this->mountedTableActionData = [];
-
-        $this->mountTableAction($actionName, $recordId);
+        $this->unmountAction();
     }
 
     /**
@@ -156,7 +138,7 @@ trait OfficeDashboardActions
         $this->icuReturnCameFromVerify = true;
 
         // Swap the same modal element from the verify action to the return action.
-        $this->swapMountedTableAction('returnFromIcu', (string) $recordId);
+        $this->replaceMountedAction('returnFromIcu', context: ['table' => true, 'recordKey' => $recordId]);
     }
 
     private function officeTableColumns()
@@ -295,7 +277,7 @@ trait OfficeDashboardActions
                     ]);
                     Notification::make()->title('Related documents have been verified.')->success()->send();
                 })
-                ->form([
+                ->schema([
                     Placeholder::make('dv_details')
                         ->label('')
                         ->content(fn ($record) => view('components.disbursement_vouchers.dv-details-card', [
@@ -307,7 +289,7 @@ trait OfficeDashboardActions
                         ->documents(fn ($record) => $record?->voucher_subtype?->related_documents_list?->documents ?? [])
                         ->required(fn ($record) => filled($record?->voucher_subtype?->related_documents_list?->documents ?? []))
                         ->rule(function () {
-                            return function (string $attribute, $value, \Closure $fail) {
+                            return function (string $attribute, $value, Closure $fail) {
                                 if (! is_array($value)) {
                                     $fail('Invalid checklist data.');
 
@@ -358,15 +340,8 @@ trait OfficeDashboardActions
                 ->modalHeading('Return Disbursement Voucher')
                 ->modalSubheading('Select which previous office should receive this DV and explain what needs to be fixed. The requisitioner will be notified by SMS.')
                 ->modalWidth('4xl')
-                ->modalCancelAction(function ($action) {
-                    $recordId = $action->getRecord()?->getKey();
-
-                    return $action->makeModalAction('cancel')
-                        ->label(__('filament-actions::modal.actions.cancel.label'))
-                        ->action('handleIcuReturnCancel', $recordId ? [(string) $recordId] : [])
-                        ->color('gray');
-                })
-                ->form(function () {
+                ->modalCancelAction(fn (Action $action) => $action->close(false)->action('handleIcuReturnCancel'))
+                ->schema(function () {
                     return [
                         Select::make('return_step_id')
                             ->label('Return to')
@@ -430,7 +405,7 @@ trait OfficeDashboardActions
                 ->modalHeading('Release Disbursement Voucher')
                 ->modalButton('Confirm Release')
                 ->requiresConfirmation()
-                ->form([
+                ->schema([
                     Placeholder::make('release_destination')
                         ->label('Return Destination')
                         ->content(fn ($record) => $record->pending_return_step?->recipient ?? 'Unknown'),
@@ -462,7 +437,7 @@ trait OfficeDashboardActions
                 ->modalHeading('Resolve Return')
                 ->modalButton('Confirm Resolve')
                 ->requiresConfirmation()
-                ->form([
+                ->schema([
                     Textarea::make('resolve_note')
                         ->label('Remarks (Optional)'),
                 ])
@@ -526,7 +501,7 @@ trait OfficeDashboardActions
 
                     return $record->current_step_id == 17000 && blank($record->cheque_number) && $record->for_cancellation == false && blank($record->pending_return_step_id);
                 })
-                ->form(function ($record) {
+                ->schema(function ($record) {
                     $fundCluster = $record?->fund_cluster;
                     $fundClusterGroupId = $fundCluster?->fund_cluster_group_id;
                     $requiresNca = $fundCluster?->name === '101'
@@ -588,7 +563,7 @@ trait OfficeDashboardActions
                     ]);
                     Notification::make()->title('Cheque/ADA cancelled.')->success()->send();
                 })
-                ->form([
+                ->schema([
                     Textarea::make('cancellation_remarks'),
                 ])
                 ->button()
@@ -616,7 +591,7 @@ trait OfficeDashboardActions
 
                     return $record->current_step_id == 12000 && blank($record->journal_date) && blank($record->dv_number) && $record->for_cancellation == false && blank($record->pending_return_step_id);
                 })
-                ->form(function () {
+                ->schema(function () {
                     return [
                         TextInput::make('dv_number')
                             ->label('DV Number')
@@ -648,7 +623,7 @@ trait OfficeDashboardActions
                     }
                     Notification::make()->title('Please check the highlighted fields.')->danger()->send();
                     throw $exception;
-                } catch (\Throwable $exception) {
+                } catch (Throwable $exception) {
                     report($exception);
                     Notification::make()->title('Workflow action failed.')->body($exception->getMessage())->danger()->send();
                 }
@@ -663,7 +638,7 @@ trait OfficeDashboardActions
 
                     return $record->current_step_id == 9000 && (blank($record->ors_burs) || blank($record->fund_cluster_id) || ! $record->hasValidUacsAllocations()) && $record->for_cancellation == false && blank($record->pending_return_step_id);
                 })
-                ->form(function ($record) {
+                ->schema(function ($record) {
                     $uacsAllocationDefaults = $record->uacs_allocations->isNotEmpty()
                         ? $record->uacs_allocations->map(fn ($allocation) => [
                             'category_item_budget_id' => $allocation->category_item_budget_id,
@@ -692,15 +667,12 @@ trait OfficeDashboardActions
                         TextInput::make('responsibility_center')
                             ->default($record->responsibility_center)
                             ->required(),
-                        TableRepeater::make('uacs_allocations')
-                            ->label('UACS Allocations')
-                            ->hideLabels()
-                            ->columnWidths([
-                                0 => '70%',
-                                1 => '30%',
-                                'category_item_budget_id' => '70%',
-                                'amount' => '30%',
+                        Repeater::make('uacs_allocations')
+                            ->table([
+                                TableColumn::make('UACS Code')->width('70%'),
+                                TableColumn::make('Amount')->width('30%'),
                             ])
+                            ->label('UACS Allocations')
                             ->schema([
                                 Select::make('category_item_budget_id')
                                     ->label('UACS Code')
@@ -787,7 +759,7 @@ trait OfficeDashboardActions
                     Notification::make()->title('Document cannot be forwarded.')->body('Document may have been updated. Please refresh this page.')->success()->send();
                 }
             })
-                ->form(function () {
+                ->schema(function () {
                     return [
                         RichEditor::make('remarks')
                             ->label('Remarks (Optional)')
@@ -938,7 +910,7 @@ trait OfficeDashboardActions
                         Notification::make()->title('No changes detected.')->warning()->send();
                     }
                 })
-                ->form([
+                ->schema([
                     TextInput::make('payee')
                         ->label('Payee')
                         ->required(),

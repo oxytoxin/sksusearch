@@ -1,4 +1,4 @@
-<x-filament::page>
+<x-filament-panels::page>
     <div class="space-y-6">
         <div class="grid gap-6 xl:grid-cols-2">
             {{-- Add Individual Employees --}}
@@ -44,4 +44,4 @@
             </div>
         </x-filament::card>
     </div>
-</x-filament::page>
+</x-filament-panels::page>

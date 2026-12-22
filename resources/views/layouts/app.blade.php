@@ -48,7 +48,7 @@
             <div class="flex flex-1 flex-col md:pl-64">
                 @auth
                     <div class="relative z-40 flex flex-row sm:pl-3 sm:pt-3 md:hidden" x-data="{ opensidebar: false }" x-cloak>
-                        <div class="fixed inset-0 bg-primary-500 bg-opacity-75" x-show='opensidebar' x-transition:enter='' x-transition:enter-start='' x-transition:enter-end='' x-transition:leave='' x-transition:leave-start='' x-transition:leave-end=''></div>
+                        <div class="fixed inset-0 bg-primary-500/75" x-show='opensidebar' x-transition:enter='' x-transition:enter-start='' x-transition:enter-end='' x-transition:leave='' x-transition:leave-start='' x-transition:leave-end=''></div>
                         <div class="fixed inset-0 z-40 flex" x-show='opensidebar' x-transition:enter='' x-transition:enter-start='' x-transition:enter-end='' x-transition:leave='' x-transition:leave-start='' x-transition:leave-end=''>
                             <div class="relative flex w-full max-w-xs flex-1 flex-col bg-white pb-4 pt-5" x-show='opensidebar' x-transition:enter='' x-transition:enter-start='' x-transition:enter-end='' x-transition:leave='' x-transition:leave-start='' x-transition:leave-end=''>
                                 <div class="absolute right-0 top-0 -mr-12 pt-2">

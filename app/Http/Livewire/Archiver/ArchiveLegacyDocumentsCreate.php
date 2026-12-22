@@ -5,22 +5,25 @@ namespace App\Http\Livewire\Archiver;
 use App\Forms\Components\Flatpickr;
 use App\Models\FundCluster;
 use App\Models\LegacyDocument;
-use Illuminate\Support\Facades\DB;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
-use Filament\Tables\Columns\TextColumn;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Support\RawJs;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
-class ArchiveLegacyDocumentsCreate extends Component implements HasForms
+class ArchiveLegacyDocumentsCreate extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
 
     public $fund_cluster;
@@ -82,7 +85,7 @@ class ArchiveLegacyDocumentsCreate extends Component implements HasForms
                     TextInput::make("document_code")
                     ->label("Document Code")
                     ->columnSpan(2)
-                    ->mask(fn (TextInput\Mask $mask) => $mask->pattern('000-00-00-0000****************'))
+                    ->mask('999-99-99-9999****************')
                     ->unique('App\Models\LegacyDocument')
                     ->required(fn () => in_array($this->document_category,['1','2']))
                     ->visible(fn () => in_array($this->document_category,['1','2']))
@@ -103,11 +106,10 @@ class ArchiveLegacyDocumentsCreate extends Component implements HasForms
                     TextInput::make("cheque_amt")
                     ->label("Cheque Amount")
                     ->placeholder("00000.00")
-                    ->mask(fn (TextInput\Mask $mask) => $mask
+                    ->mask(RawJs::make('$money($input)'))
+                    ->stripCharacters(',')
                     ->numeric()
-
-                    ->thousandsSeparator(','), // Add a separator for thousands.
-                )
+                    ->type('text')
                     ->required()
                     ->visible()
                     ->columnSpan(1),

@@ -3,16 +3,19 @@
 namespace App\Http\Livewire\Motorpool\Vehicle;
 
 use App\Models\Vehicle;
-use Filament\Tables;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Tables;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Actions\Action;
 use Livewire\Component;
 
-class VehicleIndex extends Component implements HasForms, HasTable
+class VehicleIndex extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
 
     protected function getTableQuery()

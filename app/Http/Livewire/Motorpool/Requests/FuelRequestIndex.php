@@ -3,19 +3,27 @@
 namespace App\Http\Livewire\Motorpool\Requests;
 
 use App\Models\FuelRequisition;
-use Livewire\Component;
-use Filament\Tables;
+use App\Models\Supplier;
+use Carbon\Carbon;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\ViewAction;
+use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Tables;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Actions\ViewAction;
-use Filament\Tables\Actions\Action;
-use Filament\Forms;
-use Filament\Notifications\Notification;
+use Illuminate\Support\HtmlString;
+use Livewire\Component;
 
-class FuelRequestIndex extends Component implements HasForms, HasTable
+class FuelRequestIndex extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
 
     protected function getTableQuery()
@@ -97,8 +105,8 @@ class FuelRequestIndex extends Component implements HasForms, HasTable
                 ->color('primary')
                 ->modalHeading('Edit Requested Values')
                 ->modalWidth('2xl')
-                ->form([
-                    Forms\Components\Grid::make(2)
+                ->schema([
+                    Grid::make(2)
                         ->schema([
                             Forms\Components\TextInput::make('quantity')
                                 ->label('Quantity')
@@ -166,8 +174,8 @@ class FuelRequestIndex extends Component implements HasForms, HasTable
             ->color('primary')
                 ->modalHeading('Add Actual Values')
                 ->modalWidth('5xl')
-                ->form([
-                    Forms\Components\Grid::make(2)
+                ->schema([
+                    Grid::make(2)
                         ->schema([
                             Forms\Components\Placeholder::make('requested_info')
                                 ->label('REQUESTED VALUES')
@@ -191,7 +199,7 @@ class FuelRequestIndex extends Component implements HasForms, HasTable
 
                                     $previousOdometer = null;
                                     if ($vehicle) {
-                                        $previousOdometer = \App\Models\FuelRequisition::query()
+                                        $previousOdometer = FuelRequisition::query()
                                             ->whereHas('request_schedule', fn ($q) => $q->where('vehicle_id', $vehicle->id))
                                             ->whereNotNull('odometer_reading')
                                             ->where('id', '!=', $record->id)
@@ -202,7 +210,7 @@ class FuelRequestIndex extends Component implements HasForms, HasTable
                                         ? number_format($previousOdometer) . ' km'
                                         : 'No prior reading';
 
-                                    return new \Illuminate\Support\HtmlString("
+                                    return new HtmlString("
                                         <div class='text-sm space-y-1 bg-gray-50 dark:bg-gray-800 p-3 rounded'>
                                             <div><strong>Vehicle:</strong> {$vehicleLabel}</div>
                                             <div><strong>Previous Odometer:</strong> {$prevOdoLabel}</div>
@@ -215,9 +223,9 @@ class FuelRequestIndex extends Component implements HasForms, HasTable
                                     ");
                                 }),
                         ]),
-                    Forms\Components\Section::make('Actual Values')
+                    Section::make('Actual Values')
                         ->schema([
-                            Forms\Components\Grid::make(2)
+                            Grid::make(2)
                                 ->schema([
                                     Forms\Components\TextInput::make('actual_quantity')
                                         ->label('Actual Quantity')
@@ -267,7 +275,7 @@ class FuelRequestIndex extends Component implements HasForms, HasTable
                                         ->default(now()),
                                     Forms\Components\Select::make('actual_supplier_id')
                                         ->label('Supplier')
-                                        ->options(\App\Models\Supplier::pluck('name', 'id'))
+                                        ->options(Supplier::pluck('name', 'id'))
                                         ->searchable()
                                         ->required()
                                         ->default(fn ($record) => $record->supplier_id)
@@ -283,7 +291,7 @@ class FuelRequestIndex extends Component implements HasForms, HasTable
                                             if (!$vehicle) {
                                                 return null;
                                             }
-                                            $prev = \App\Models\FuelRequisition::query()
+                                            $prev = FuelRequisition::query()
                                                 ->whereHas('request_schedule', fn ($q) => $q->where('vehicle_id', $vehicle->id))
                                                 ->whereNotNull('odometer_reading')
                                                 ->where('id', '!=', $record->id)
@@ -304,7 +312,7 @@ class FuelRequestIndex extends Component implements HasForms, HasTable
                     // Soft-warn if odometer went backwards
                     $vehicle = $record->request_schedule?->vehicle;
                     if ($vehicle && isset($data['odometer_reading'])) {
-                        $prev = \App\Models\FuelRequisition::query()
+                        $prev = FuelRequisition::query()
                             ->whereHas('request_schedule', fn ($q) => $q->where('vehicle_id', $vehicle->id))
                             ->whereNotNull('odometer_reading')
                             ->where('id', '!=', $record->id)
@@ -352,8 +360,8 @@ class FuelRequestIndex extends Component implements HasForms, HasTable
                     $actTotal = '₱' . $formatMoney($record->actual_total_amount);
 
                     // Format date and time to be human readable
-                    $actDate = \Carbon\Carbon::parse($record->actual_date)->format('F d, Y'); // November 27, 2025
-                    $actTime = \Carbon\Carbon::parse($record->actual_time)->format('g:i A'); // 2:30 PM
+                    $actDate = Carbon::parse($record->actual_date)->format('F d, Y'); // November 27, 2025
+                    $actTime = Carbon::parse($record->actual_time)->format('g:i A'); // 2:30 PM
 
                     $vehicle = $record->request_schedule?->vehicle;
                     $vehicleLabel = $vehicle
@@ -366,7 +374,7 @@ class FuelRequestIndex extends Component implements HasForms, HasTable
 
                     $supplierLabel = e($record->actual_supplier->name ?? $record->actual_supplier_attendant ?? '—');
 
-                    return new \Illuminate\Support\HtmlString("
+                    return new HtmlString("
                         <div class='p-6'>
                             <div class='mb-4 bg-blue-50 border border-blue-200 p-3 rounded text-sm grid grid-cols-2 gap-2'>
                                 <div><strong>Vehicle:</strong> {$vehicleLabel}</div>

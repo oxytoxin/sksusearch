@@ -4,16 +4,19 @@ namespace App\Http\Livewire\Motorpool\Vehicle;
 
 use App\Models\Campus;
 use App\Models\Vehicle;
-use Illuminate\Support\Facades\DB;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
-class VehicleCreate extends Component implements HasForms
+class VehicleCreate extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
 
     public $model;

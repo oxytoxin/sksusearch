@@ -3,17 +3,14 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\MFOResource\Pages;
-use App\Filament\Resources\MFOResource\RelationManagers;
 use App\Models\MFO;
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Resources\Resource;
-use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
-use Filament\Tables\Table;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 
 class MFOResource extends Resource
 {
@@ -21,18 +18,18 @@ class MFOResource extends Resource
 
     protected static ?string $modelLabel = 'MFO';
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
 
     protected static ?int $navigationSort = 30;
 
     protected static ?string $navigationLabel = 'MFO';
 
-    protected static ?string $navigationGroup = 'Work & Financial Plan';
+    protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('code'),
                 TextInput::make('name'),
             ]);
@@ -48,11 +45,11 @@ class MFOResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                 ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 //Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

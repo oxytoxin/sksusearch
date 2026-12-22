@@ -2,30 +2,33 @@
 
 namespace App\Http\Livewire\Archiver;
 
-use Filament\Forms;
-use Livewire\Component;
-use App\Models\FundCluster;
 use App\Models\EmployeeInformation;
-use Livewire\WithPagination;
+use App\Models\FundCluster;
 use App\Models\LegacyDocument;
-use App\Models\DisbursementVoucher;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Filters\Filter;
-use Filament\Tables\Actions\EditAction;
-use Filament\Tables\Actions\ViewAction;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ViewColumn;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Actions\ActionGroup;
-use Filament\Tables\Filters\SelectFilter;
-use Illuminate\Database\Eloquent\Builder;
-use Filament\Tables\Filters\MultiSelectFilter;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\ViewAction;
+use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\RecordActionsPosition;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\MultiSelectFilter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Livewire\Component;
+use Livewire\WithPagination;
 
-class ViewLegacyDocuments extends Component implements HasForms, HasTable
+class ViewLegacyDocuments extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
     use InteractsWithTable {
         table as baseTable;
@@ -203,10 +206,10 @@ class ViewLegacyDocuments extends Component implements HasForms, HasTable
 
         ];
     }
-    public function table(\Filament\Tables\Table $table): \Filament\Tables\Table
+    public function table(Table $table): Table
     {
         return $this->baseTable($table)
-            ->actionsPosition(\Filament\Tables\Enums\ActionsPosition::AfterCells);
+            ->recordActionsPosition(RecordActionsPosition::AfterCells);
     }
     public function render()
     {

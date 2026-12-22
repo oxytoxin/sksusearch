@@ -28,7 +28,7 @@
     <div
         x-show="open"
         x-transition
-        class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50"
+        class="fixed inset-0 flex items-center justify-center bg-black/70 z-50"
     >
         <div class="bg-black w-full h-full relative flex items-center justify-center">
             <!-- Close Button -->
@@ -83,7 +83,7 @@
         <div
             x-show="open"
             x-transition
-            class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50"
+            class="fixed inset-0 flex items-center justify-center bg-black/70 z-50"
         >
             <div class="bg-black w-full h-full relative flex items-center justify-center">
                 <!-- Close Button -->
@@ -132,7 +132,7 @@
     <div
         x-show="open"
         x-transition
-        class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50"
+        class="fixed inset-0 flex items-center justify-center bg-black/70 z-50"
     >
         <div class="bg-black w-full h-full relative flex items-center justify-center">
             <!-- Close Button -->
@@ -181,7 +181,7 @@
     <div
         x-show="open"
         x-transition
-        class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50"
+        class="fixed inset-0 flex items-center justify-center bg-black/70 z-50"
     >
         <div class="bg-black w-full h-full relative flex items-center justify-center">
             <!-- Close Button -->
@@ -237,7 +237,7 @@
         <div
             x-show="open"
             x-transition
-            class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50"
+            class="fixed inset-0 flex items-center justify-center bg-black/70 z-50"
         >
             <div class="bg-black w-full h-full relative flex items-center justify-center">
                 <!-- Close Button -->
@@ -291,7 +291,7 @@
             <div
                 x-show="open"
                 x-transition
-                class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50"
+                class="fixed inset-0 flex items-center justify-center bg-black/70 z-50"
             >
                 <div class="bg-black w-full h-full relative flex items-center justify-center">
                     <!-- Close Button -->
@@ -340,7 +340,7 @@
             <div
                 x-show="open"
                 x-transition
-                class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50"
+                class="fixed inset-0 flex items-center justify-center bg-black/70 z-50"
             >
                 <div class="bg-black w-full h-full relative flex items-center justify-center">
                     <!-- Close Button -->
@@ -389,7 +389,7 @@
     <div
         x-show="open"
         x-transition
-        class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50"
+        class="fixed inset-0 flex items-center justify-center bg-black/70 z-50"
     >
         <div class="bg-black w-full h-full relative flex items-center justify-center">
             <!-- Close Button -->

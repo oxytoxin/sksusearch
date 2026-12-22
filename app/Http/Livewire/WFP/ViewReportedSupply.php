@@ -2,28 +2,21 @@
 
 namespace App\Http\Livewire\WFP;
 
-use Carbon\Carbon;
-use App\Models\Wfp;
-use Filament\Forms;
-use Filament\Tables;
-use Livewire\Component;
-use App\Models\ErrorQuery;
-use WireUi\Traits\Actions;
 use App\Models\ReportedSupply;
-use App\Models\WfpRequestedSupply;
-use Filament\Tables\Actions\Action;
-use Illuminate\Support\Facades\Auth;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Notifications\Notification;
-use Filament\Tables\Columns\BadgeColumn;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Tables;
 use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Livewire\Component;
+use WireUi\Traits\Actions;
 
-class ViewReportedSupply extends Component implements HasForms, HasTable
+class ViewReportedSupply extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
     use Actions;
     public $record;

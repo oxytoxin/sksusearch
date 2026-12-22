@@ -3,18 +3,15 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\SupplierResource\Pages;
-use App\Filament\Resources\SupplierResource\RelationManagers;
 use App\Models\Supplier;
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Resources\Resource;
-use Filament\Tables\Table;
-use Filament\Forms\Components\TextInput;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class SupplierResource extends Resource
 {
@@ -22,18 +19,18 @@ class SupplierResource extends Resource
 
     protected static ?string $modelLabel = 'Suppliers';
 
-    protected static ?string $navigationIcon = 'heroicon-o-truck';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-truck';
 
     protected static ?int $navigationSort = 19;
 
     protected static ?string $navigationLabel = 'Supplier (Motorpool)';
 
-    protected static ?string $navigationGroup = 'Others';
+    protected static string | \UnitEnum | null $navigationGroup = 'Others';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('name')->required(),
                 Textarea::make('address')->required(),
             ]);
@@ -59,11 +56,11 @@ class SupplierResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                 ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 //Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

@@ -3,30 +3,29 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\LiquidationReportStepResource\Pages;
-use App\Filament\Resources\LiquidationReportStepResource\RelationManagers;
 use App\Models\LiquidationReportStep;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class LiquidationReportStepResource extends Resource
 {
     protected static ?string $model = LiquidationReportStep::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     protected static ?int $navigationSort = 20;
-    protected static ?string $navigationGroup = 'Miscellaneous';
+    protected static string | \UnitEnum | null $navigationGroup = 'Miscellaneous';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Forms\Components\TextInput::make('id'),
                 Forms\Components\Toggle::make('enabled')
                     ->required(),
@@ -57,11 +56,11 @@ class LiquidationReportStepResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                DeleteBulkAction::make(),
             ]);
     }
 

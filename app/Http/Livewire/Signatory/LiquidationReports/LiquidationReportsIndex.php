@@ -8,24 +8,29 @@
     use App\Models\LiquidationReport;
     use App\Models\LiquidationReportStep;
     use App\Models\TravelOrderType;
+    use Exception;
+    use Filament\Actions\Action;
+    use Filament\Actions\ActionGroup;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
+    use Filament\Actions\ViewAction;
     use Filament\Forms\Components\Placeholder;
     use Filament\Forms\Components\RichEditor;
     use Filament\Forms\Components\Select;
-    use Filament\Notifications\Notification;
-    use Filament\Tables\Actions\Action;
-    use Filament\Tables\Actions\ActionGroup;
-    use Filament\Tables\Actions\ViewAction;
-    use Filament\Tables\Columns\TextColumn;
     use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Concerns\InteractsWithTable;
+    use Filament\Forms\Contracts\HasForms;
+    use Filament\Notifications\Notification;
+    use Filament\Tables\Columns\TextColumn;
+    use Filament\Tables\Concerns\InteractsWithTable;
     use Filament\Tables\Contracts\HasTable;
     use Illuminate\Support\Facades\DB;
     use Illuminate\Support\HtmlString;
     use Livewire\Component;
+    use Log;
 
-    class LiquidationReportsIndex extends Component implements HasForms, HasTable
+    class LiquidationReportsIndex extends Component implements HasForms, HasTable, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms, InteractsWithTable;
 
         protected function getTableQuery()
@@ -108,7 +113,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
                     DB::commit();
                     Notification::make()->title('Document Forwarded')->success()->send();
                 })
-                    ->form(function () {
+                    ->schema(function () {
                         return [
                             Placeholder::make('confirmation')
                                 ->label('Important!')
@@ -188,8 +193,8 @@ use Filament\Tables\Concerns\InteractsWithTable;
                                 route('requisitioner.liquidation-reports.show', ['liquidation_report' => $record])
                             );
                         }
-                    } catch (\Exception $e) {
-                        \Log::error('Realtime notification failed: '.$e->getMessage());
+                    } catch (Exception $e) {
+                        Log::error('Realtime notification failed: '.$e->getMessage());
                     }
                     // ========== REALTIME NOTIFICATION END ==========
 
@@ -205,7 +210,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 
                         return $record->current_step_id == 4000 && $record->for_cancellation == false;
                     })
-                    ->form(function () {
+                    ->schema(function () {
                         return [
                             Select::make('return_step_id')
                                 ->label('Return to')

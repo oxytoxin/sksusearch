@@ -1,10 +1,36 @@
 @import url('https://fonts.googleapis.com/css2?family=Rubik&display=swap');
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss' source(none);
+@import '../../vendor/filament/support/resources/css/index.css';
+@import '../../vendor/filament/actions/resources/css/index.css';
+@import '../../vendor/filament/forms/resources/css/index.css';
+@import '../../vendor/filament/infolists/resources/css/index.css';
+@import '../../vendor/filament/notifications/resources/css/index.css';
+@import '../../vendor/filament/schemas/resources/css/index.css';
+@import '../../vendor/filament/tables/resources/css/index.css';
+@config '../../tailwind.config.js';
+@source '../js';
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --color-primary-100: #cee0cc;
+    --color-primary-200: #9ec299;
+    --color-primary-300: #6da366;
+    --color-primary-400: #3d8533;
+    --color-primary-500: #0c6600;
+    --color-primary-600: #0a5200;
+    --color-primary-700: #073d00;
+    --color-primary-800: #052900;
+    --color-primary-900: #021400;
+}
+
+@layer base {
+    *, ::before, ::after {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
 
 /* Force text wrapping in Filament admin table columns */
-.filament-tables-text-column {
+.fi-ta-text {
     word-break: break-word;
 }
 

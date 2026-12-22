@@ -142,7 +142,7 @@
     </script>
 
     <div class="relative z-10" role="dialog" aria-labelledby="modal-title" aria-modal="true">
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+        <div class="fixed inset-0 bg-gray-500/75 transition-opacity"></div>
 
         <div class="fixed inset-0 z-10 overflow-y-auto">
             <div class="flex min-h-full items-center justify-center p-4 text-center sm:items-center sm:p-0">
@@ -151,7 +151,7 @@
 
                         {{-- Saving overlay --}}
                         <div wire:loading wire:target="saveSignature,saveUploadedSignature"
-                            class="absolute inset-0 bg-white bg-opacity-95 flex items-center justify-center z-50 rounded-lg">
+                            class="absolute inset-0 bg-white/95 flex items-center justify-center z-50 rounded-lg">
                             <div class="flex flex-col items-center gap-3">
                                 <svg class="animate-spin h-10 w-10 text-primary-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

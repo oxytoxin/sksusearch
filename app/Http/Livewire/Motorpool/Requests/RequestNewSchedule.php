@@ -7,15 +7,13 @@ use App\Models\EmployeeInformation;
 use App\Models\PhilippineCity;
 use App\Models\PhilippineProvince;
 use App\Models\PhilippineRegion;
-use App\Models\Position;
 use App\Models\RequestSchedule;
 use App\Models\RequestScheduleTimeAndDate;
 use App\Models\TravelOrder;
 use App\Models\TravelOrderType;
 use App\Models\Vehicle;
-use Illuminate\Support\Facades\DB;
-use Filament\Forms\Components\Fieldset;
-use Filament\Forms\Components\Grid;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\MultiSelect;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -23,10 +21,14 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Grid;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
-class RequestNewSchedule extends Component implements HasForms
+class RequestNewSchedule extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
 
     public $request_type;

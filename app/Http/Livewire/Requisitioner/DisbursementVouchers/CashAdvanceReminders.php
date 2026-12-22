@@ -6,16 +6,20 @@ use App\Http\Controllers\NotificationController;
 use App\Jobs\SendSmsJob;
 use App\Models\CaReminderStep;
 use App\Models\EmployeeInformation;
+use Carbon\Carbon;
+use Exception;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Actions\ActionGroup;
-use Filament\Tables\Actions\ViewAction;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,8 +29,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 
-class CashAdvanceReminders extends Component implements HasForms, HasTable
+class CashAdvanceReminders extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
 
     public $accounting;
@@ -97,7 +102,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
         return [
             Action::make('sendFMR')->label('Send FMR')->icon('ri-send-plane-fill')
                 ->button()
-                ->form([
+                ->schema([
                     TextInput::make('fmr_number')
                         ->label('FMR Number')
                         ->required(),
@@ -171,7 +176,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                                 $amount = $dv->total_sum ? number_format($dv->total_sum, 2) : '0.00';
                                 $checkNumber = $dv->cheque_number ?? 'N/A';
                                 $liquidationDeadline = $record->liquidation_period_end_date
-                                    ? \Carbon\Carbon::parse($record->liquidation_period_end_date)->format('M d, Y')
+                                    ? Carbon::parse($record->liquidation_period_end_date)->format('M d, Y')
                                     : 'N/A';
 
                                 // Get purposes with empty check
@@ -207,7 +212,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                                 ]);
                             }
                         }
-                    } catch (\Exception $e) {
+                    } catch (Exception $e) {
                         Log::error("SMS notification failed", [
                             'error' => $e->getMessage(),
                             'line' => $e->getLine(),
@@ -221,7 +226,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                 })->requiresConfirmation()->visible(fn ($record) => $record->step == 2 && $record->is_sent == 0),
             Action::make('sendFMD')->label('Send FMD')->icon('ri-send-plane-fill')
                 ->button()
-                ->form([
+                ->schema([
                     TextInput::make('fmd_number')
                         ->label('FMD Number')
                         ->required(),
@@ -299,7 +304,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                                 $checkNumber = $dv->cheque_number ?? 'N/A';
 
                                 // Get liquidation deadline - for FMD it's "was on" (past tense)
-                                $liquidationDeadline = $record->liquidation_period_end_date ? \Carbon\Carbon::parse($record->liquidation_period_end_date)->format('M d, Y') : 'N/A';
+                                $liquidationDeadline = $record->liquidation_period_end_date ? Carbon::parse($record->liquidation_period_end_date)->format('M d, Y') : 'N/A';
 
                                 // Get FMR number (earlier reminder)
                                 $fmrNumber = $record->fmr_number ?? 'N/A';
@@ -338,7 +343,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                                 ]);
                             }
                         }
-                    } catch (\Exception $e) {
+                    } catch (Exception $e) {
                         Log::error("SMS notification failed", [
                             'error' => $e->getMessage(),
                             'line' => $e->getLine(),
@@ -352,7 +357,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                 })->requiresConfirmation()->visible(fn ($record) => $record->step == 3 && $record->is_sent == 0),
             Action::make('sendSOC')->label('Send SCO')->icon('ri-send-plane-fill')
                 ->button()
-                ->form([
+                ->schema([
                     TextInput::make('memorandum_number')
                         ->label('Memorandum Number')
                         ->required(),
@@ -430,7 +435,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                                 $checkNumber = $dv->cheque_number ?? 'N/A';
 
                                 // Get liquidation deadline - for SCO it's "was on" (past tense)
-                                $liquidationDeadline = $record->liquidation_period_end_date   ? \Carbon\Carbon::parse($record->liquidation_period_end_date)->format('M d, Y')  : 'N/A';
+                                $liquidationDeadline = $record->liquidation_period_end_date   ? Carbon::parse($record->liquidation_period_end_date)->format('M d, Y')  : 'N/A';
 
                                 // Get FMR and FMD numbers (earlier notices)
                                 $fmrNumber = $record->fmr_number ?? 'N/A';
@@ -471,7 +476,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                                 ]);
                             }
                         }
-                    } catch (\Exception $e) {
+                    } catch (Exception $e) {
                         Log::error("SMS notification failed", [
                             'error' => $e->getMessage(),
                             'line' => $e->getLine(),
@@ -623,7 +628,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                                 }
                             }
                         }
-                    } catch (\Exception $e) {
+                    } catch (Exception $e) {
                         Log::error("SMS notification failed for endorsement", [
                             'error' => $e->getMessage(),
                             'line' => $e->getLine(),
@@ -658,7 +663,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                                 $record->disbursement_voucher
                             );
                         }
-                    } catch (\Exception $e) {
+                    } catch (Exception $e) {
                         Log::error('Realtime notification failed for endorsement payee: '.$e->getMessage());
                     }
                     // ========== REALTIME NOTIFICATION END ==========
@@ -668,7 +673,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                 ->icon('ri-send-plane-fill')
                 ->color('primary')
                 ->button()
-                ->form([
+                ->schema([
                     FileUpload::make('auditor_attachment')
                         ->label('Upload FD')
                         ->required()
@@ -800,7 +805,7 @@ class CashAdvanceReminders extends Component implements HasForms, HasTable
                                 ]);
                             }
                         }
-                    } catch (\Exception $e) {
+                    } catch (Exception $e) {
                         Log::error("SMS notification failed for FD", [
                             'error' => $e->getMessage(),
                             'line' => $e->getLine(),

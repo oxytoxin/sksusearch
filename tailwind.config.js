@@ -1,19 +1,14 @@
-const { info } = require('autoprefixer')
 const colors = require('tailwindcss/colors')
 const defaultTheme = require('tailwindcss/defaultTheme')
 module.exports = {
     presets: [
-        require('./vendor/filament/support/tailwind.config.preset.js').default,
         require('./vendor/wireui/wireui/tailwind.config.js')
     ],
     content: [
         './app/**/*.php',
         './resources/**/*.blade.php',
-        './vendor/filament/**/*.blade.php',
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './vendor/laravel/jetstream/**/*.blade.php',
-        './storage/framework/views/*.php',
-        './resources/views/**/*.blade.php',
         './vendor/wireui/wireui/resources/**/*.blade.php',
         './vendor/wireui/wireui/ts/**/*.ts',
         './vendor/wireui/wireui/src/View/**/*.php'
@@ -35,9 +30,6 @@ module.exports = {
                 '10':'10px',
                 '8':'8px',
             },
-            screens: {
-                'print': { 'raw': 'print' },
-            },
             fontFamily: {
                 sans: ['Rubik', ...defaultTheme.fontFamily.sans],
             },
@@ -58,17 +50,6 @@ module.exports = {
                 "main-bg": "#cee0cc",
 
 
-                'primary': {
-                    100: "#cee0cc",
-                    200: "#9ec299",
-                    300: "#6da366",
-                    400: "#3d8533",
-                    500: "#0c6600",
-                    600: "#0a5200",
-                    700: "#073d00",
-                    800: "#052900",
-                    900: "#021400"
-                },
                 'primary-alt': {
                     100: "#dfe2d7",
                     200: "#bfc4af",
@@ -106,7 +87,6 @@ module.exports = {
         },
     },
     plugins: [
-        require('@tailwindcss/line-clamp'),
         require('@tailwindcss/forms'),
         require('@tailwindcss/typography'),
     ],

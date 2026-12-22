@@ -6,24 +6,29 @@
     use App\Models\LiquidationReport;
     use App\Models\LiquidationReportStep;
     use App\Models\OicUser;
+    use Filament\Actions\Action;
+    use Filament\Actions\ActionGroup;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
+    use Filament\Actions\ViewAction;
     use Filament\Forms\Components\Placeholder;
     use Filament\Forms\Components\RichEditor;
-    use Filament\Notifications\Notification;
-    use Filament\Tables\Actions\Action;
-    use Filament\Tables\Actions\ActionGroup;
-    use Filament\Tables\Actions\ViewAction;
-    use Filament\Tables\Columns\TextColumn;
     use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Concerns\InteractsWithTable;
+    use Filament\Forms\Contracts\HasForms;
+    use Filament\Notifications\Notification;
+    use Filament\Tables\Columns\TextColumn;
+    use Filament\Tables\Concerns\InteractsWithTable;
     use Filament\Tables\Contracts\HasTable;
+    use Filament\Tables\Enums\FiltersLayout;
     use Filament\Tables\Filters\SelectFilter;
+    use Filament\Tables\Table;
     use Illuminate\Support\Facades\DB;
     use Illuminate\Support\HtmlString;
     use Livewire\Component;
 
-    class OicSignatoryLiquidationReports extends Component implements HasForms, HasTable
+    class OicSignatoryLiquidationReports extends Component implements HasForms, HasTable, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms;
         use InteractsWithTable {
             table as baseTable;
@@ -61,11 +66,11 @@ use Filament\Tables\Concerns\InteractsWithTable;
             ];
         }
 
-        public function table(\Filament\Tables\Table $table): \Filament\Tables\Table
+        public function table(Table $table): Table
         {
             return $this->baseTable($table)
                 ->filtersFormColumns(2)
-                ->filtersLayout(\Filament\Tables\Enums\FiltersLayout::AboveContent);
+                ->filtersLayout(FiltersLayout::AboveContent);
         }
 
         public function getTableActions()
@@ -122,7 +127,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
                     DB::commit();
                     Notification::make()->title('Document Forwarded')->success()->send();
                 })
-                    ->form(function () {
+                    ->schema(function () {
                         return [
                             Placeholder::make('confirmation')
                                 ->label('Important!')

@@ -3,17 +3,14 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\VoucherCategoryResource\Pages;
-use App\Filament\Resources\VoucherCategoryResource\RelationManagers;
 use App\Models\VoucherCategory;
-use Filament\Forms;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class VoucherCategoryResource extends Resource
 {
@@ -21,18 +18,18 @@ class VoucherCategoryResource extends Resource
 
     protected static ?string $modelLabel = 'Voucher Categories';
 
-    protected static ?string $navigationIcon = 'heroicon-o-folder';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-folder';
 
     protected static ?int $navigationSort = 8;
 
     protected static ?string $navigationLabel = 'Category';
 
-    protected static ?string $navigationGroup = 'Vouchers';
+    protected static string | \UnitEnum | null $navigationGroup = 'Vouchers';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('name')->required(),
             ]);
     }
@@ -56,11 +53,11 @@ class VoucherCategoryResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

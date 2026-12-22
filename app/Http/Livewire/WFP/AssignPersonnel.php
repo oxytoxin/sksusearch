@@ -7,22 +7,22 @@
     use App\Models\FundCluster;
     use App\Models\Office;
     use App\Models\WpfPersonnel;
+    use Filament\Actions\Action;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
+    use Filament\Actions\DeleteAction;
     use Filament\Forms\Components\Select;
-    use Filament\Forms\Components\TextInput;
-    use Livewire\Component;
-    use Filament\Tables;
     use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Concerns\InteractsWithTable;
-    use Filament\Tables\Contracts\HasTable;
-    use Filament\Tables\Actions\Action;
-    use Filament\Tables\Filters\SelectFilter;
-    use Filament\Tables\Actions\BulkAction;
+    use Filament\Forms\Contracts\HasForms;
     use Filament\Notifications\Notification;
-    use Filament\Tables\Actions\DeleteAction;
+    use Filament\Tables;
+    use Filament\Tables\Concerns\InteractsWithTable;
+    use Filament\Tables\Contracts\HasTable;
+    use Livewire\Component;
 
-    class AssignPersonnel extends Component implements HasForms, HasTable
+    class AssignPersonnel extends Component implements HasForms, HasTable, HasActions
     {
+        use InteractsWithActions;
         public $fund_cluster;
         use InteractsWithForms, InteractsWithTable;
 
@@ -56,7 +56,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
                 Action::make('assign_personnel')
                     ->icon('heroicon-o-plus-circle')
                     ->button()
-                    ->form([
+                    ->schema([
                         Select::make('fund_cluster_id')
                             ->label('Fund Cluster')
                             ->required()

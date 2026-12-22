@@ -3,34 +3,31 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ArchiveDocumentResource\Pages;
-use App\Filament\Resources\ArchiveDocumentResource\RelationManagers;
 use App\Models\ArchiveDocument;
-use Filament\Forms;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class ArchiveDocumentResource extends Resource
 {
     protected static ?string $model = ArchiveDocument::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-folder';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-folder';
 
     protected static ?string $navigationLabel = 'Archive Documents';
 
     protected static ?int $navigationSort = 21;
 
-    protected static ?string $navigationGroup = 'Archives';
+    protected static string | \UnitEnum | null $navigationGroup = 'Archives';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('name')
             ]);
     }
@@ -55,12 +52,12 @@ class ArchiveDocumentResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->label('Edit')
                     ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 //Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

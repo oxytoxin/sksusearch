@@ -3,20 +3,16 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\CityResource\Pages;
-use App\Filament\Resources\CityResource\RelationManagers;
-use App\Models\City;
 use App\Models\PhilippineCity;
 use App\Models\PhilippineProvince;
-use Filament\Forms;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class CityResource extends Resource
 {
@@ -24,18 +20,18 @@ class CityResource extends Resource
 
     protected static ?string $modelLabel = 'Cities / Municipalities';
 
-    protected static ?string $navigationIcon = 'heroicon-o-hashtag';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-hashtag';
 
     protected static ?int $navigationSort = 13;
 
     protected static ?string $navigationLabel = 'Cities / Municipalities';
 
-    protected static ?string $navigationGroup = 'Places';
+    protected static string | \UnitEnum | null $navigationGroup = 'Places';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Select::make('province_code')
                     ->label('Province')
                     ->options(PhilippineProvince::pluck('province_description', 'province_code'))
@@ -69,11 +65,11 @@ class CityResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 //Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

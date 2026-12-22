@@ -5,19 +5,24 @@ namespace App\Http\Livewire\Requisitioner\DisbursementVouchers;
 use App\Http\Controllers\NotificationController;
 use App\Http\Livewire\Offices\Traits\OfficeDashboardActions;
 use App\Models\DisbursementVoucher;
+use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
+use Exception;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\RichEditor;
-use Filament\Notifications\Notification;
-use Filament\Tables\Actions\Action;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
-use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
+use Log;
 
-class DisbursementVouchersIndex extends Component implements HasForms, HasTable
+class DisbursementVouchersIndex extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable, OfficeDashboardActions;
 
     protected function getTableQuery()
@@ -54,7 +59,7 @@ class DisbursementVouchersIndex extends Component implements HasForms, HasTable
                 app(DisbursementVoucherWorkflowService::class)->forward($record, auth()->user(), $data['remarks'] ?? null);
                 Notification::make()->title('Document Forwarded')->success()->send();
             })
-                ->form(function () {
+                ->schema(function () {
                     return [
                         RichEditor::make('remarks')
                             ->label('Remarks (Optional)')
@@ -106,8 +111,8 @@ class DisbursementVouchersIndex extends Component implements HasForms, HasTable
                             route('disbursement-vouchers.show', $record->id)
                         );
                     }
-                } catch (\Exception $e) {
-                    \Log::error('Realtime notification failed: ' . $e->getMessage());
+                } catch (Exception $e) {
+                    Log::error('Realtime notification failed: ' . $e->getMessage());
                 }
                 // ========== REALTIME NOTIFICATION END ==========
 

@@ -23,7 +23,7 @@ class CreateAdvisory extends CreateRecord
         return $this->getResource()::getUrl('index');
     }
 
-    public static function canCreateAnother(): bool
+    public function canCreateAnother(): bool
     {
         return false;
     }

@@ -2,28 +2,30 @@
 
 namespace App\Http\Livewire\PettyCashVouchers;
 
-use App\Forms\Components\Flatpickr;
-use App\Forms\Components\SlimRepeater;
+use App\Http\Controllers\NotificationController;
+use App\Jobs\SendSmsJob;
 use App\Models\EmployeeInformation;
 use App\Models\FundCluster;
-use App\Models\PettyCashFund;
 use App\Models\PettyCashFundRecord;
 use App\Models\PettyCashVoucher;
-use App\Models\User;
 use DB;
-use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Hidden;
+use Exception;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
 use Livewire\Component;
-use App\Http\Controllers\NotificationController;
-use App\Jobs\SendSmsJob;
+use Log;
 
-class PettyCashVouchersCreate extends Component implements HasForms
+class PettyCashVouchersCreate extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
 
     public $data;
@@ -61,7 +63,11 @@ class PettyCashVouchersCreate extends Component implements HasForms
                 TextInput::make('responsibility_center'),
             ]),
             TextInput::make('grand_total')->maxValue($balance)->disabled()->default(0)->extraInputAttributes(['class' => 'text-right'])->numeric(),
-            SlimRepeater::make('particulars')->schema([
+            Repeater::make('particulars')
+                ->table([
+                    TableColumn::make('Name'),
+                    TableColumn::make('Amount'),
+                ])->schema([
                 TextInput::make('name')->required()->disableLabel(),
                 TextInput::make('amount')->numeric()->required()->disableLabel(),
             ])->default([
@@ -153,8 +159,8 @@ class PettyCashVouchersCreate extends Component implements HasForms
                     $requisitioner
                 );
             }
-        } catch (\Exception $e) {
-            \Log::error('Realtime notification failed: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Realtime notification failed: ' . $e->getMessage());
         }
         // ========== REALTIME NOTIFICATION END ==========
 

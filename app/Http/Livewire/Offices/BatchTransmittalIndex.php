@@ -4,19 +4,22 @@ namespace App\Http\Livewire\Offices;
 
 use App\Models\BatchTransmittal;
 use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
-use Filament\Notifications\Notification;
-use Filament\Tables;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Columns\TextColumn;
+use Carbon\Carbon;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
-class BatchTransmittalIndex extends Component implements HasForms, HasTable
+class BatchTransmittalIndex extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
 
     public $tab = 'incoming';
@@ -67,10 +70,10 @@ class BatchTransmittalIndex extends Component implements HasForms, HasTable
             TextColumn::make('items_count')->counts('items')->label('Items'),
             TextColumn::make('created_by_user.employee_information.full_name')->label('Created By')->wrap(),
             TextColumn::make('forwarded_at')->label('Forwarded')
-                ->formatStateUsing(fn ($state) => $state ? \Carbon\Carbon::parse($state)->format('M d, Y g:i A') : '—')
+                ->formatStateUsing(fn ($state) => $state ? Carbon::parse($state)->format('M d, Y g:i A') : '—')
                 ->sortable(),
             TextColumn::make('received_at')->label('Received')
-                ->formatStateUsing(fn ($state) => $state ? \Carbon\Carbon::parse($state)->format('M d, Y g:i A') : '—'),
+                ->formatStateUsing(fn ($state) => $state ? Carbon::parse($state)->format('M d, Y g:i A') : '—'),
             TextColumn::make('status')->label('Status')
                 ->getStateUsing(function ($record) {
                     if ($record->received_at) return 'Received';

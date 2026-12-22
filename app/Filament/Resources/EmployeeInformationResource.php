@@ -3,48 +3,42 @@
     namespace App\Filament\Resources;
 
     use App\Filament\Resources\EmployeeInformationResource\Pages;
-    use App\Filament\Resources\EmployeeInformationResource\RelationManagers;
     use App\Filament\Resources\EmployeeInformationResource\RelationManagers\DesignationsRelationManager;
     use App\Models\Campus;
     use App\Models\EmployeeInformation;
     use App\Models\Office;
     use App\Models\Position;
-    use App\Models\Role;
-    use Closure;
-    use Filament\Forms;
+    use Filament\Actions\EditAction;
     use Filament\Forms\Components\DatePicker;
-    use Filament\Forms\Components\Fieldset;
-    use Filament\Forms\Components\Grid;
     use Filament\Forms\Components\Select;
     use Filament\Forms\Components\TextInput;
-    use Filament\Forms\Form;
     use Filament\Resources\Resource;
-    use Filament\Tables\Table;
+    use Filament\Schemas\Components\Fieldset;
+    use Filament\Schemas\Components\Grid;
+    use Filament\Schemas\Schema;
     use Filament\Tables;
-    use Illuminate\Support\Str;
     use Filament\Tables\Columns\TextColumn;
     use Filament\Tables\Columns\ToggleColumn;
-    use Illuminate\Database\Eloquent\Builder;
-    use Illuminate\Database\Eloquent\SoftDeletingScope;
+    use Filament\Tables\Table;
 
     class EmployeeInformationResource extends Resource
     {
         protected static ?string $model = EmployeeInformation::class;
 
-        protected static ?string $navigationIcon = 'heroicon-o-identification';
+        protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-identification';
 
         protected static ?string $navigationLabel = 'Information';
 
         protected static ?int $navigationSort = 6;
 
-        protected static ?string $navigationGroup = 'Employees';
+        protected static string | \UnitEnum | null $navigationGroup = 'Employees';
 
 
-        public static function form(Form $form): Form
+        public static function form(Schema $schema): Schema
         {
 
-            return $form
-                ->schema([
+            return $schema
+                ->components([
                     Fieldset::make('Employee Information')
                         ->schema([
                             TextInput::make('first_name')->required(),
@@ -122,11 +116,11 @@
                 ->filters([
                     //
                 ])
-                ->actions([
-                    Tables\Actions\EditAction::make()
+                ->recordActions([
+                    EditAction::make()
                         ->color('success'),
                 ])
-                ->bulkActions([
+                ->toolbarActions([
                     //Tables\Actions\DeleteBulkAction::make(),
                 ]);
         }

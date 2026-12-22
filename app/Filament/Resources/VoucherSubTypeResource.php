@@ -3,37 +3,37 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\VoucherSubTypeResource\Pages;
-use App\Forms\Components\ArrayField;
-use App\Forms\Components\SlimRepeater;
 use App\Models\VoucherSubType;
 use App\Models\VoucherType;
-use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\KeyValue;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
 
 class VoucherSubTypeResource extends Resource
 {
     protected static ?string $model = VoucherSubType::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-duplicate';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-duplicate';
 
     protected static ?int $navigationSort = 10;
 
     protected static ?string $navigationLabel = 'Sub Type';
 
-    protected static ?string $navigationGroup = 'Vouchers';
+    protected static string | \UnitEnum | null $navigationGroup = 'Vouchers';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Select::make('voucher_type_id')
                     ->label('Type')
                     ->options(VoucherType::pluck('name', 'id'))
@@ -42,14 +42,20 @@ class VoucherSubTypeResource extends Resource
                 TextInput::make('name')
                     ->required(),
                 Grid::make(1)->schema([
-                    SlimRepeater::make('documents')
+                    Repeater::make('documents')
+                        ->table([
+                            TableColumn::make('Name'),
+                        ])
                         ->label('Required Documents')
                         ->schema([
                             TextInput::make('name')
                                 ->label('')
                                 ->required(),
                         ]),
-                    SlimRepeater::make('liquidation_report_documents')
+                    Repeater::make('liquidation_report_documents')
+                        ->table([
+                            TableColumn::make('Name'),
+                        ])
                         ->label('Liquidation Report Required Documents')
                         ->schema([
                             TextInput::make('name')
@@ -85,11 +91,11 @@ class VoucherSubTypeResource extends Resource
                     ->multiple()
                     ->options(VoucherType::pluck('name', 'id')),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\DeleteBulkAction::make(),
             ])
             ->reorderable('order_column');

@@ -2,22 +2,24 @@
 
 namespace App\Http\Livewire\Requisitioner\DisbursementVouchers;
 
-use Livewire\Component;
-use App\Models\DisbursementVoucher;
-use App\Models\EmployeeInformation;
-use Illuminate\Support\Facades\Auth;
 use App\Models\CaReminderStepHistory;
-use Filament\Tables\Actions\ViewAction;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Actions\ActionGroup;
-use Filament\Tables\Filters\SelectFilter;
+use App\Models\DisbursementVoucher;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Filters\SelectFilter;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
 
-class MyNotices extends Component implements HasForms, HasTable
+class MyNotices extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
 
 

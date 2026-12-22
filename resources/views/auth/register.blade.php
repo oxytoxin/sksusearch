@@ -129,7 +129,7 @@
                                     <x-label class="font-bold text-white drop-shadow" for="contact_number" value="Contact Number *" />
                                     <div class="flex mt-1">
                                         <span class="inline-flex items-center px-3 text-sm text-gray-700 bg-gray-200 border border-r-0 border-gray-300 rounded-l-md">09</span>
-                                        <input class="block w-full rounded-r-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" id="contact_number_suffix" type="text" value="{{ old('contact_number') ? substr(old('contact_number'), 2) : '' }}" maxlength="9" minlength="9" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+                                        <input class="block w-full rounded-r-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200/50" id="contact_number_suffix" type="text" value="{{ old('contact_number') ? substr(old('contact_number'), 2) : '' }}" maxlength="9" minlength="9" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
                                         <input type="hidden" id="contact_number" name="contact_number" value="{{ old('contact_number') }}" />
                                     </div>
                                     @error('contact_number') <span class="text-xs text-red-300">{{ $message }}</span> @enderror
@@ -148,7 +148,7 @@
                                 <div class="space-y-3">
                                     <div>
                                         <x-label class="font-bold text-white drop-shadow" for="campus_id" value="Campus *" />
-                                        <select class="block w-full mt-1 rounded-md border-gray-300 shadow-sm focus:border-primary-300 focus:ring focus:ring-primary-200 focus:ring-opacity-50"
+                                        <select class="block w-full mt-1 rounded-md border-gray-300 shadow-sm focus:border-primary-300 focus:ring focus:ring-primary-200/50"
                                                 id="campus_id" name="campus_id" onchange="loadOffices(this.value)">
                                             <option value="">-- Select Campus --</option>
                                             @foreach (\App\Models\Campus::orderBy('name')->get() as $campus)
@@ -160,7 +160,7 @@
 
                                     <div>
                                         <x-label class="font-bold text-white drop-shadow" for="office_id" value="Office *" />
-                                        <select class="block w-full mt-1 rounded-md border-gray-300 shadow-sm focus:border-primary-300 focus:ring focus:ring-primary-200 focus:ring-opacity-50 opacity-50"
+                                        <select class="block w-full mt-1 rounded-md border-gray-300 shadow-sm focus:border-primary-300 focus:ring focus:ring-primary-200/50 opacity-50"
                                                 id="office_id" name="office_id" disabled>
                                             <option value="">-- Select Campus first --</option>
                                         </select>
@@ -169,7 +169,7 @@
 
                                     <div>
                                         <x-label class="font-bold text-white drop-shadow" for="position_id" value="Position *" />
-                                        <select class="block w-full mt-1 rounded-md border-gray-300 shadow-sm focus:border-primary-300 focus:ring focus:ring-primary-200 focus:ring-opacity-50"
+                                        <select class="block w-full mt-1 rounded-md border-gray-300 shadow-sm focus:border-primary-300 focus:ring focus:ring-primary-200/50"
                                                 id="position_id" name="position_id">
                                             <option value="">-- Select Position --</option>
                                             @foreach (\App\Models\Position::orderBy('description')->get() as $position)

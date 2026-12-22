@@ -3,18 +3,14 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ModeOfTransportResource\Pages;
-use App\Filament\Resources\ModeOfTransportResource\RelationManagers;
-use App\Models\ModeOfTransport;
 use App\Models\Mot;
-use Filament\Forms;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class ModeOfTransportResource extends Resource
 {
@@ -22,18 +18,18 @@ class ModeOfTransportResource extends Resource
 
     protected static ?string $modelLabel = 'Mode Of Transport';
 
-    protected static ?string $navigationIcon = 'heroicon-o-truck';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-truck';
 
     protected static ?int $navigationSort = 16;
 
     protected static ?string $navigationLabel = 'Mode Of Transport';
 
-    protected static ?string $navigationGroup = 'Others';
+    protected static string | \UnitEnum | null $navigationGroup = 'Others';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('name')->required(),
             ]);
     }
@@ -57,11 +53,11 @@ class ModeOfTransportResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

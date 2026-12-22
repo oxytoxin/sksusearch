@@ -2,30 +2,28 @@
 
 namespace App\Http\Livewire\WFP;
 
-use DB;
-use App\Models\Supply;
-use Livewire\Component;
 use App\Models\ErrorQuery;
-use WireUi\Traits\Actions;
 use App\Models\ReportedSupply;
-use Faker\Provider\ar_EG\Text;
-use App\Models\WfpRequestedSupply;
-use App\Models\WfpRequestTimeline;
-use Filament\Forms\Components\Grid;
+use App\Models\Supply;
+use DB;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Section;
-use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
-use SebastianBergmann\CodeCoverage\Report\Xml\Report;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Livewire\Component;
+use WireUi\Traits\Actions;
 
-class ReportSupply extends Component implements HasForms
+class ReportSupply extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
     use Actions;
 

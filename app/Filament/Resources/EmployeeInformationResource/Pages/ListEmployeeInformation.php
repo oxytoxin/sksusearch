@@ -5,9 +5,9 @@ namespace App\Filament\Resources\EmployeeInformationResource\Pages;
 use App\Exports\EmployeeTemplateExport;
 use App\Filament\Resources\EmployeeInformationResource;
 use App\Imports\EmployeeInformationImport;
+use Filament\Actions;
 use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\Notification;
-use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -27,7 +27,7 @@ class ListEmployeeInformation extends ListRecords
                 ->label('Import Employees')
                 ->icon('heroicon-o-arrow-up-tray')
                 ->color('warning')
-                ->form([
+                ->schema([
                     FileUpload::make('file')
                         ->label('Excel File (.xlsx)')
                         ->disk('local')

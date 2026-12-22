@@ -2,22 +2,19 @@
 
 namespace App\Filament\Resources;
 
-use Carbon\Carbon;
-use Filament\Forms;
-use Filament\Tables;
-use Filament\Forms\Form;
-use Filament\Tables\Table;
-use Filament\Resources\Resource;
+use App\Filament\Resources\PriceListDocumentResource\Pages;
 use App\Models\PriceListDocument;
-use Filament\Forms\Components\Grid;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Forms\Components\TextInput;
+use Carbon\Carbon;
+use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use App\Filament\Resources\PriceListDocumentResource\Pages;
-use App\Filament\Resources\PriceListDocumentResource\RelationManagers;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
+use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 
 class PriceListDocumentResource extends Resource
 {
@@ -25,19 +22,19 @@ class PriceListDocumentResource extends Resource
 
     protected static ?string $modelLabel = 'Price List Document';
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
 
     protected static ?int $navigationSort = 38;
 
     protected static ?string $navigationLabel = 'Price List Document';
 
-    protected static ?string $navigationGroup = 'Work & Financial Plan';
+    protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Grid::make(1)
                 ->schema([
                     TextInput::make('description')->required(),
@@ -65,10 +62,10 @@ class PriceListDocumentResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\DeleteAction::make()->button(),
+            ->recordActions([
+                DeleteAction::make()->button(),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

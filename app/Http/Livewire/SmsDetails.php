@@ -4,6 +4,9 @@ namespace App\Http\Livewire;
 
 use App\Models\SmsDetailAccess;
 use App\Models\SmsLog;
+use Exception;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Tables;
@@ -15,8 +18,9 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 
-class SmsDetails extends Component implements HasForms, HasTable
+class SmsDetails extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
 
     public $account = null;
@@ -71,7 +75,7 @@ class SmsDetails extends Component implements HasForms, HasTable
             } else {
                 $this->accountError = 'Failed to fetch account details (HTTP '.$response->status().')';
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('SMS Details - Failed to load account: '.$e->getMessage());
             $this->accountError = 'Could not connect to Semaphore API.';
         }
@@ -136,12 +140,12 @@ class SmsDetails extends Component implements HasForms, HasTable
         ];
     }
 
-    protected function getTableDefaultSort(): ?string
+    protected function getDefaultTableSortColumn(): ?string
     {
         return 'created_at';
     }
 
-    protected function getTableDefaultSortDirection(): ?string
+    protected function getDefaultTableSortDirection(): ?string
     {
         return 'desc';
     }

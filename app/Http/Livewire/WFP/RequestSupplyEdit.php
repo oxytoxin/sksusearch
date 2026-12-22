@@ -3,18 +3,21 @@
 namespace App\Http\Livewire\WFP;
 
 use App\Models\WfpRequestedSupply;
-use Livewire\Component;
-use WireUi\Traits\Actions;
-use Filament\Forms\Components\Grid;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\Radio;
-use Filament\Forms\Contracts\HasForms;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Schemas\Components\Grid;
+use Livewire\Component;
+use WireUi\Traits\Actions;
 
-class RequestSupplyEdit extends Component implements HasForms
+class RequestSupplyEdit extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
     use Actions;
 

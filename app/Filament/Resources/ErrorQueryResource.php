@@ -2,18 +2,15 @@
 
 namespace App\Filament\Resources;
 
-use Filament\Forms;
-use Filament\Tables;
-use App\Models\ErrorQuery;
-use Filament\Forms\Form;
-use Filament\Tables\Table;
-use Filament\Resources\Resource;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Forms\Components\TextInput;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\ErrorQueryResource\Pages;
-use App\Filament\Resources\ErrorQueryResource\RelationManagers;
+use App\Models\ErrorQuery;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 
 class ErrorQueryResource extends Resource
 {
@@ -21,18 +18,18 @@ class ErrorQueryResource extends Resource
 
     protected static ?string $modelLabel = 'Error Queries';
 
-    protected static ?string $navigationIcon = 'heroicon-o-x-circle';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-x-circle';
 
     protected static ?int $navigationSort = 37;
 
     protected static ?string $navigationLabel = 'Error Queries';
 
-    protected static ?string $navigationGroup = 'Work & Financial Plan';
+    protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('description'),
             ]);
     }
@@ -46,11 +43,11 @@ class ErrorQueryResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                 ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

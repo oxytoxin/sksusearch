@@ -10,8 +10,14 @@ use App\Models\LiquidationReport;
 use App\Models\LiquidationReportStep;
 use App\Models\VoucherSubType;
 use Carbon\Carbon;
+use Closure;
+use Exception;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\ViewAction;
 use Filament\Forms;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -20,9 +26,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Actions\ActionGroup;
-use Filament\Tables\Actions\ViewAction;
+use Filament\Schemas\Components\Grid;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
@@ -34,30 +38,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Component;
+use Log;
 
-class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTable
+class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
     use InteractsWithTable {
         table as baseTable;
     }
 
     public bool $returnCameFromVerify = false;
-
-    /**
-     * Swap the currently mounted table action to a different one, forcing Filament to
-     * rebuild the cached form so the new action's schema is used (a plain
-     * mountTableAction() leaves the stale cached form in place).
-     */
-    protected function swapMountedTableAction(string $actionName, string $recordId)
-    {
-        if (property_exists($this, 'cachedForms') && is_array($this->cachedForms)) {
-            unset($this->cachedForms['mountedTableActionForm']);
-        }
-        $this->mountedTableActionData = [];
-
-        $this->mountTableAction($actionName, $recordId);
-    }
 
     /**
      * In-modal "Return Document" button on the verify pop-up: swap the same modal from
@@ -74,28 +65,27 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
         }
 
         $this->returnCameFromVerify = true;
-        $this->swapMountedTableAction('returnFromAccounting', (string) $recordId);
+        $this->replaceMountedAction('returnFromAccounting', context: ['table' => true, 'recordKey' => $recordId]);
     }
 
     /**
      * Smart Cancel for the Return modal: if the user reached it via the in-modal Return
      * button, send them back to the verify modal; otherwise just close.
      */
-    public function handleReturnCancel($recordId = null)
+    public function handleReturnCancel()
     {
         if ($this->returnCameFromVerify) {
             $this->returnCameFromVerify = false;
-            if ($recordId) {
-                $this->swapMountedTableAction('verify', (string) $recordId);
+            $record = $this->getMountedAction()?->getRecord();
+            if ($record) {
+                $this->replaceMountedAction('verify', context: ['table' => true, 'recordKey' => $record->getKey()]);
 
                 return;
             }
         }
 
         $this->returnCameFromVerify = false;
-        $this->mountedTableAction = null;
-        $this->mountedTableActionRecord = null;
-        $this->dispatch('close-modal', id: "{$this->getId()}-table-action");
+        $this->unmountAction();
     }
 
     protected function getTableQuery()
@@ -159,6 +149,7 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
     public function table(Table $table): Table
     {
         return $this->baseTable($table)
+            ->recordClasses(fn (LiquidationReport $record) => filled($record->pending_return_step_id) ? '!bg-rose-100' : '')
             ->filtersFormColumns(3)
             ->filtersLayout(FiltersLayout::AboveContent);
     }
@@ -246,7 +237,7 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
                 DB::commit();
                 Notification::make()->title('Document Forwarded')->success()->send();
             })
-                ->form(function () {
+                ->schema(function () {
                     return [
                         RichEditor::make('remarks')
                             ->label('Remarks (Optional)')
@@ -296,7 +287,7 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
 
                     return $record->current_step_id == 4000 && $record->for_cancellation == false;
                 })
-                ->form(function () {
+                ->schema(function () {
                     return [
                         Select::make('return_step_id')
                             ->label('Return to')
@@ -317,7 +308,7 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
                 ->modalHeading('Release Liquidation Report')
                 ->modalButton('Confirm Release')
                 ->requiresConfirmation()
-                ->form([
+                ->schema([
                     Placeholder::make('release_destination')
                         ->label('Return Destination')
                         ->content(fn ($record) => $record->pending_return_step?->recipient ?? 'Unknown'),
@@ -353,7 +344,7 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
                 ->modalHeading('Resolve Return')
                 ->modalButton('Confirm Resolve')
                 ->requiresConfirmation()
-                ->form([
+                ->schema([
                     Textarea::make('resolve_note')
                         ->label('Remarks (Optional)'),
                 ])
@@ -441,7 +432,7 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
 
                     return $record->current_step_id == 7000 && blank($record->journal_date) && blank($record->lr_number) && ! $record->for_cancellation && blank($record->pending_return_step_id);
                 })
-                ->form(function () {
+                ->schema(function () {
                     return [
                         Placeholder::make('lr_details')
                             ->label('')
@@ -458,7 +449,7 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
                             ->label('Documentary Requirements')
                             ->documents(fn ($record) => $record?->disbursement_voucher?->voucher_subtype?->related_documents_list?->liquidation_report_documents ?? [])
                             ->rule(function () {
-                                return function (string $attribute, $value, \Closure $fail) {
+                                return function (string $attribute, $value, Closure $fail) {
                                     if (! is_array($value)) {
                                         return;
                                     }
@@ -522,8 +513,8 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
                             route('requisitioner.liquidation-reports.show', ['liquidation_report' => $record])
                         );
                     }
-                } catch (\Exception $e) {
-                    \Log::error('Realtime notification failed: '.$e->getMessage());
+                } catch (Exception $e) {
+                    Log::error('Realtime notification failed: '.$e->getMessage());
                 }
                 // ========== REALTIME NOTIFICATION END ==========
 
@@ -540,15 +531,8 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
                 ->modalHeading('Return Liquidation Report')
                 ->modalSubheading('Select which previous office should receive this LR and explain what needs to be fixed. The requisitioner will be notified by SMS.')
                 ->modalWidth('4xl')
-                ->modalCancelAction(function ($action) {
-                    $recordId = $action->getRecord()?->getKey();
-
-                    return $action->makeModalAction('cancel')
-                        ->label(__('filament-support::actions/modal.actions.cancel.label'))
-                        ->action('handleReturnCancel', $recordId ? [(string) $recordId] : [])
-                        ->color('secondary');
-                })
-                ->form(function () {
+                ->modalCancelAction(fn (Action $action) => $action->close(false)->action('handleReturnCancel'))
+                ->schema(function () {
                     return [
                         Select::make('return_step_id')
                             ->label('Return to')
@@ -618,11 +602,6 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
         ];
     }
 
-    protected function getTableRecordClassesUsing(): ?\Closure
-    {
-        return fn (LiquidationReport $record): string => filled($record->pending_return_step_id) ? '!bg-rose-100' : '';
-    }
-
     /**
      * Send the SMS + realtime notification to the requisitioner when an LR is returned.
      */
@@ -659,8 +638,8 @@ class OfficeLiquidationReportsIndex extends Component implements HasForms, HasTa
                     route('requisitioner.liquidation-reports.show', ['liquidation_report' => $record])
                 );
             }
-        } catch (\Exception $e) {
-            \Log::error('Realtime notification failed: '.$e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Realtime notification failed: '.$e->getMessage());
         }
     }
 

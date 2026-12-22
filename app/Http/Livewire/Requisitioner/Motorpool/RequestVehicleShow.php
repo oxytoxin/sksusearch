@@ -12,18 +12,23 @@ use App\Models\RequestScheduleTimeAndDate;
 use App\Models\Vehicle;
 use Carbon\Carbon;
 use DB;
+use Exception;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Notifications\Actions\Action;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
 use Livewire\Component;
+use Log;
 use WireUi\Traits\Actions;
 
-class RequestVehicleShow extends Component implements HasForms
+class RequestVehicleShow extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use Actions;
     use InteractsWithForms;
 
@@ -522,8 +527,8 @@ class RequestVehicleShow extends Component implements HasForms
                             route('requisitioner.motorpool.show', ['request' => $this->request_schedule->id])
                         );
                     }
-                } catch (\Exception $e) {
-                    \Log::error('Realtime notification failed: '.$e->getMessage());
+                } catch (Exception $e) {
+                    Log::error('Realtime notification failed: '.$e->getMessage());
                 }
                 // ========== REALTIME NOTIFICATION END ==========
 
@@ -673,8 +678,8 @@ class RequestVehicleShow extends Component implements HasForms
                             route('requisitioner.motorpool.show', ['request' => $this->request_schedule->id])
                         );
                     }
-                } catch (\Exception $e) {
-                    \Log::error('Realtime notification failed: '.$e->getMessage());
+                } catch (Exception $e) {
+                    Log::error('Realtime notification failed: '.$e->getMessage());
                 }
                 // ========== REALTIME NOTIFICATION END ==========
 
@@ -856,8 +861,8 @@ class RequestVehicleShow extends Component implements HasForms
                     route('requisitioner.motorpool.show', ['request' => $this->request_schedule->id])
                 );
             }
-        } catch (\Exception $e) {
-            \Log::error('Realtime notification failed: '.$e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Realtime notification failed: '.$e->getMessage());
         }
         // ========== REALTIME NOTIFICATION END ==========
 

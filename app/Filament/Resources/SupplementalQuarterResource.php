@@ -3,19 +3,15 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\SupplementalQuarterResource\Pages;
-use App\Filament\Resources\SupplementalQuarterResource\RelationManagers;
 use App\Models\SupplementalQuarter;
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Resources\Resource;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
-use Filament\Tables;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class SupplementalQuarterResource extends Resource
 {
@@ -23,18 +19,18 @@ class SupplementalQuarterResource extends Resource
 
     protected static ?string $modelLabel = 'Supplementals';
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
 
     protected static ?int $navigationSort = 39;
 
     protected static ?string $navigationLabel = 'Supplementals';
 
-    protected static ?string $navigationGroup = 'Work & Financial Plan';
+    protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('name'),
                 Toggle::make('is_active')->default(false),
             ]);
@@ -50,10 +46,10 @@ class SupplementalQuarterResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
+            ->recordActions([
                 //Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 //Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

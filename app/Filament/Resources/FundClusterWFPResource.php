@@ -2,19 +2,16 @@
 
     namespace App\Filament\Resources;
 
-    use Filament\Forms;
-    use Filament\Tables;
-    use Filament\Forms\Form;
-    use Filament\Tables\Table;
-    use App\Models\FundCluster;
-    use Filament\Forms\Components\Select;
-    use Filament\Resources\Resource;
-    use Filament\Tables\Columns\TextColumn;
-    use Filament\Forms\Components\TextInput;
-    use Illuminate\Database\Eloquent\Builder;
-    use Illuminate\Database\Eloquent\SoftDeletingScope;
     use App\Filament\Resources\FundClusterWFPResource\Pages;
-    use App\Filament\Resources\FundClusterWFPResource\RelationManagers;
+    use App\Models\FundCluster;
+    use Filament\Actions\EditAction;
+    use Filament\Forms\Components\Select;
+    use Filament\Forms\Components\TextInput;
+    use Filament\Resources\Resource;
+    use Filament\Schemas\Schema;
+    use Filament\Tables;
+    use Filament\Tables\Columns\TextColumn;
+    use Filament\Tables\Table;
 
     class FundClusterWFPResource extends Resource
     {
@@ -22,18 +19,18 @@
 
         protected static ?string $modelLabel = 'Fund Clusters';
 
-        protected static ?string $navigationIcon = 'heroicon-o-chart-pie';
+        protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-chart-pie';
 
         protected static ?int $navigationSort = 28;
 
         protected static ?string $navigationLabel = 'Fund Clusters';
 
-        protected static ?string $navigationGroup = 'Work & Financial Plan';
+        protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
-        public static function form(Form $form): Form
+        public static function form(Schema $schema): Schema
         {
-            return $form
-                ->schema([
+            return $schema
+                ->components([
                     TextInput::make('name')->required(),
                     Select::make('fund_cluster_group_id')
                         ->relationship('fund_cluster_group', 'name')
@@ -53,11 +50,11 @@
                 ->filters([
                     //
                 ])
-                ->actions([
-                    Tables\Actions\EditAction::make()
+                ->recordActions([
+                    EditAction::make()
                         ->color('success'),
                 ])
-                ->bulkActions([
+                ->toolbarActions([
                     // Tables\Actions\DeleteBulkAction::make(),
                 ]);
         }

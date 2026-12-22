@@ -3,19 +3,14 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ModeOfPaymentResource\Pages;
-use App\Filament\Resources\ModeOfPaymentResource\RelationManagers;
-use App\Models\ModeOfPayment;
 use App\Models\Mop;
-use App\Models\Mot;
-use Filament\Forms;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class ModeOfPaymentResource extends Resource
 {
@@ -23,18 +18,18 @@ class ModeOfPaymentResource extends Resource
 
     protected static ?string $modelLabel = 'Mode Of Payments';
 
-    protected static ?string $navigationIcon = 'heroicon-o-credit-card';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-credit-card';
 
     protected static ?int $navigationSort = 15;
 
     protected static ?string $navigationLabel = 'Mode Of Payment';
 
-    protected static ?string $navigationGroup = 'Others';
+    protected static string | \UnitEnum | null $navigationGroup = 'Others';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('name')->required(),
             ]);
     }
@@ -58,11 +53,11 @@ class ModeOfPaymentResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

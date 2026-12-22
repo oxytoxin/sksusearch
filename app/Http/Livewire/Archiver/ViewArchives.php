@@ -4,22 +4,24 @@
 
     use App\Models\DisbursementVoucher;
     use App\Models\FundCluster;
-    use Filament\Tables\Actions\Action;
+    use Filament\Actions\Action;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
+    use Filament\Forms;
+    use Filament\Forms\Concerns\InteractsWithForms;
+    use Filament\Forms\Contracts\HasForms;
     use Filament\Tables\Columns\TextColumn;
     use Filament\Tables\Columns\ViewColumn;
-    use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Concerns\InteractsWithTable;
+    use Filament\Tables\Concerns\InteractsWithTable;
     use Filament\Tables\Contracts\HasTable;
+    use Filament\Tables\Filters\Filter;
     use Filament\Tables\Filters\MultiSelectFilter;
-    use Filament\Tables\Table;
     use Illuminate\Database\Eloquent\Builder;
     use Livewire\Component;
-    use Filament\Forms;
-    use Filament\Tables\Filters\Filter;
 
-    class ViewArchives extends Component implements HasForms, HasTable
+    class ViewArchives extends Component implements HasForms, HasTable, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms, InteractsWithTable;
 
         protected function getTableFilters(): array

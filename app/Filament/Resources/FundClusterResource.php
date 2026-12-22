@@ -3,18 +3,15 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\FundClusterResource\Pages;
-use App\Filament\Resources\FundClusterResource\RelationManagers;
 use App\Models\FundCluster;
-use Filament\Forms;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class FundClusterResource extends Resource
 {
@@ -22,18 +19,18 @@ class FundClusterResource extends Resource
 
     protected static ?string $modelLabel = 'Fund Cluster';
 
-    protected static ?string $navigationIcon = 'heroicon-o-chart-pie';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-chart-pie';
 
     protected static ?int $navigationSort = 17;
 
     protected static ?string $navigationLabel = 'Fund Clusters';
 
-    protected static ?string $navigationGroup = 'Others';
+    protected static string | \UnitEnum | null $navigationGroup = 'Others';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('name')->required(),
                 Select::make('fund_cluster_group_id')
                     ->relationship('fund_cluster_group', 'name')
@@ -62,11 +59,11 @@ class FundClusterResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

@@ -2,20 +2,22 @@
 
 namespace App\Filament\Resources;
 
-use Carbon\Carbon;
-use Filament\Tables;
-use Filament\Forms\Form;
-use Filament\Tables\Table;
-use Filament\Resources\Resource;
+use App\Filament\Resources\AdvisoryResource\Pages;
 use App\Models\Advisory;
-use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Textarea;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Forms\Components\TextInput;
+use Carbon\Carbon;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 use Illuminate\Support\Facades\Storage;
-use App\Filament\Resources\AdvisoryResource\Pages;
 
 class AdvisoryResource extends Resource
 {
@@ -25,16 +27,16 @@ class AdvisoryResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Advisories';
 
-    protected static ?string $navigationIcon = 'heroicon-o-megaphone';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-megaphone';
 
     protected static ?string $navigationLabel = 'Advisories';
 
-    protected static ?string $navigationGroup = 'Others';
+    protected static string | \UnitEnum | null $navigationGroup = 'Others';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Grid::make(1)
                     ->schema([
                         TextInput::make('title')->required()->maxLength(255),
@@ -76,15 +78,15 @@ class AdvisoryResource extends Resource
                 TextColumn::make('description')->label('Short Description')->limit(60)->wrap(),
             ])
             ->defaultSort('published_at', 'desc')
-            ->actions([
-                Tables\Actions\Action::make('view_pdf')
+            ->recordActions([
+                Action::make('view_pdf')
                     ->label('View PDF')
                     ->icon('heroicon-o-eye')
                     ->color('primary')
                     ->url(fn ($record) => Storage::disk('public')->url($record->file_path))
                     ->openUrlInNewTab(),
-                Tables\Actions\EditAction::make()->color('success'),
-                Tables\Actions\DeleteAction::make(),
+                EditAction::make()->color('success'),
+                DeleteAction::make(),
             ]);
     }
 

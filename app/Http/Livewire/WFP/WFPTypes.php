@@ -2,24 +2,24 @@
 
 namespace App\Http\Livewire\WFP;
 
-use Filament\Tables;
-use Livewire\Component;
 use App\Models\WpfType as WFPTypesModel;
 use Carbon\Carbon;
-use Filament\Forms;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
+use Filament\Tables;
 use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Livewire\Component;
 
-class WFPTypes extends Component implements HasForms, HasTable
+class WFPTypes extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
 
     protected function getTableQuery()
@@ -49,7 +49,7 @@ class WFPTypes extends Component implements HasForms, HasTable
             ->icon('ri-folder-add-line')
             ->label('Create New WFP Period')
             ->button()
-            ->form([
+            ->schema([
                 Select::make('type')
                 ->label('Period')
                 ->options([

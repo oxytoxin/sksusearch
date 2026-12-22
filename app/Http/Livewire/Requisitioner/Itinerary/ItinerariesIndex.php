@@ -3,17 +3,20 @@
 namespace App\Http\Livewire\Requisitioner\Itinerary;
 
 use App\Models\Itinerary;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms;
 use Filament\Forms\Components\DatePicker;
 use Filament\Tables;
-use Filament\Tables\Actions\Action;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
 
-class ItinerariesIndex extends Component implements Forms\Contracts\HasForms, Tables\Contracts\HasTable
+class ItinerariesIndex extends Component implements Forms\Contracts\HasForms, Tables\Contracts\HasTable, HasActions
 {
+    use InteractsWithActions;
     use Forms\Concerns\InteractsWithForms;
     use Tables\Concerns\InteractsWithTable;
 

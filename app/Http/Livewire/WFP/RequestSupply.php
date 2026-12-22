@@ -2,24 +2,24 @@
 
 namespace App\Http\Livewire\WFP;
 
-use DB;
-use App\Models\Wfp;
-use Livewire\Component;
-use WireUi\Traits\Actions;
-use Faker\Provider\ar_EG\Text;
 use App\Models\WfpRequestedSupply;
 use App\Models\WfpRequestTimeline;
-use Filament\Forms\Components\Grid;
+use DB;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\Radio;
-use Filament\Forms\Contracts\HasForms;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Schemas\Components\Grid;
+use Livewire\Component;
+use WireUi\Traits\Actions;
 
-class RequestSupply extends Component implements HasForms
+class RequestSupply extends Component implements HasForms, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
     use Actions;
 

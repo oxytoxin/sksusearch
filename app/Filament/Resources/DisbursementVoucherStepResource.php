@@ -3,29 +3,27 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\DisbursementVoucherStepResource\Pages;
-use App\Filament\Resources\DisbursementVoucherStepResource\RelationManagers;
 use App\Models\DisbursementVoucherStep;
+use Filament\Actions\EditAction;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class DisbursementVoucherStepResource extends Resource
 {
     protected static ?string $model = DisbursementVoucherStep::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     protected static ?int $navigationSort = 20;
-    protected static ?string $navigationGroup = 'Miscellaneous';
+    protected static string | \UnitEnum | null $navigationGroup = 'Miscellaneous';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Forms\Components\TextInput::make('id')
                     ->unique('disbursement_voucher_steps', 'id', fn ($record) => $record)
                     ->required(),
@@ -57,10 +55,10 @@ class DisbursementVoucherStepResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([]);
+            ->toolbarActions([]);
     }
 
     public static function getRelations(): array

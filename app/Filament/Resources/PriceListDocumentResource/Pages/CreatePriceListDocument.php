@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\PriceListDocumentResource\Pages;
 
 use App\Filament\Resources\PriceListDocumentResource;
-use Filament\Actions;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreatePriceListDocument extends CreateRecord
@@ -17,7 +16,7 @@ class CreatePriceListDocument extends CreateRecord
         return $this->getResource()::getUrl('index');
     }
 
-    public static function canCreateAnother(): bool
+    public function canCreateAnother(): bool
     {
         return false;
     }

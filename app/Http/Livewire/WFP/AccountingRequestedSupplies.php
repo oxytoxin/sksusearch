@@ -2,25 +2,27 @@
 
 namespace App\Http\Livewire\WFP;
 
-use App\Models\Wfp;
-use Carbon\Carbon;
 use App\Models\WfpRequestedSupply;
-use WireUi\Traits\Actions;
-use Filament\Tables\Actions\Action;
-use Livewire\Component;
-use Filament\Tables;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Columns\BadgeColumn;
+use Carbon\Carbon;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Tables;
+use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
-use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Auth;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Component;
+use WireUi\Traits\Actions;
 
-class AccountingRequestedSupplies extends Component implements HasForms, HasTable
+class AccountingRequestedSupplies extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms;
     use InteractsWithTable {
         table as baseTable;
@@ -77,10 +79,10 @@ class AccountingRequestedSupplies extends Component implements HasForms, HasTabl
             ];
     }
 
-    public function table(\Filament\Tables\Table $table): \Filament\Tables\Table
+    public function table(Table $table): Table
     {
         return $this->baseTable($table)
-            ->filtersLayout(\Filament\Tables\Enums\FiltersLayout::AboveContent);
+            ->filtersLayout(FiltersLayout::AboveContent);
     }
 
     protected function getTableFilters(): array

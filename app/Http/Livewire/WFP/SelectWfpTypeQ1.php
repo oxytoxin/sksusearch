@@ -2,30 +2,30 @@
 
     namespace App\Http\Livewire\WFP;
 
-    use Filament\Forms;
-    use App\Models\User;
-    use Filament\Tables;
-    use App\Models\Office;
-    use App\Models\WpfType;
-    use Livewire\Component;
     use App\Models\CostCenter;
-    use App\Models\WpfPersonnel;
-    use App\Models\FundAllocation;
-    use App\Models\FundCluster;
     use App\Models\Wfp;
-    use DB;
-    use Filament\Tables\Actions\Action;
-    use Filament\Tables\Filters\Filter;
-    use Illuminate\Support\Facades\Auth;
-    use Filament\Tables\Contracts\HasTable;
-    use Filament\Tables\Filters\SelectFilter;
-    use Illuminate\Database\Eloquent\Builder;
+    use App\Models\WpfPersonnel;
+    use App\Models\WpfType;
+    use Filament\Actions\Action;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
+    use Filament\Forms;
     use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Concerns\InteractsWithTable;
+    use Filament\Forms\Contracts\HasForms;
+    use Filament\Tables;
+    use Filament\Tables\Concerns\InteractsWithTable;
+    use Filament\Tables\Contracts\HasTable;
+    use Filament\Tables\Enums\FiltersLayout;
+    use Filament\Tables\Filters\Filter;
+    use Filament\Tables\Filters\SelectFilter;
+    use Filament\Tables\Table;
+    use Illuminate\Database\Eloquent\Builder;
+    use Illuminate\Support\Facades\Auth;
+    use Livewire\Component;
 
-    class SelectWfpTypeQ1 extends Component implements HasForms, HasTable
+    class SelectWfpTypeQ1 extends Component implements HasForms, HasTable, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms;
         use InteractsWithTable {
             table as baseTable;
@@ -212,10 +212,10 @@ use Filament\Tables\Concerns\InteractsWithTable;
             ];
         }
 
-        public function table(\Filament\Tables\Table $table): \Filament\Tables\Table
+        public function table(Table $table): Table
         {
             return $this->baseTable($table)
-                ->filtersLayout(\Filament\Tables\Enums\FiltersLayout::AboveContent);
+                ->filtersLayout(FiltersLayout::AboveContent);
         }
 
         protected function getTableFilters(): array

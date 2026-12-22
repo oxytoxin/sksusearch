@@ -2,23 +2,25 @@
 
 namespace App\Http\Livewire\WFP;
 
-use App\Models\Wfp;
-use Carbon\Carbon;
 use App\Models\WfpRequestedSupply;
-use WireUi\Traits\Actions;
-use Filament\Tables\Actions\Action;
-use Livewire\Component;
-use Filament\Tables;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Columns\BadgeColumn;
+use Carbon\Carbon;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Notifications\Notification;
+use Filament\Tables;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
+use WireUi\Traits\Actions;
 
-class SupplyRequestList extends Component implements HasForms, HasTable
+class SupplyRequestList extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable;
     use Actions;
 

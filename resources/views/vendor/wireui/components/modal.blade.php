@@ -19,8 +19,8 @@
     x-show="show"
     wireui-modal>
     <div @class([
-            'fixed inset-0 bg-primary-200 dark:bg-secondary-700 bg-opacity-60',
-            'dark:bg-opacity-60 transform transition-opacity',
+            'fixed inset-0 bg-primary-200/60 dark:bg-secondary-700/60',
+            'transform transition-opacity',
             $blur => (bool) $blur
         ])
         x-show="show"

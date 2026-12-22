@@ -5,6 +5,8 @@
     use App\Enums\OicType;
     use App\Models\OicUser;
     use Carbon\Carbon;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
     use Filament\Forms\Concerns\InteractsWithForms;
     use Filament\Forms\Contracts\HasForms;
     use Filament\Tables\Columns\TextColumn;
@@ -12,8 +14,9 @@
     use Filament\Tables\Contracts\HasTable;
     use Livewire\Component;
 
-    class OicDesignations extends Component implements HasForms, HasTable
+    class OicDesignations extends Component implements HasForms, HasTable, HasActions
     {
+        use InteractsWithActions;
         use InteractsWithForms, InteractsWithTable;
 
         public function getTableQuery()

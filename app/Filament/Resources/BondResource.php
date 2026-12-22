@@ -3,39 +3,37 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\BondResource\Pages;
-use App\Filament\Resources\BondResource\RelationManagers;
 use App\Models\Bond;
 use App\Models\EmployeeInformation;
-use Filament\Forms;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
+use Filament\Support\RawJs;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Filament\Forms\Components\Grid;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class BondResource extends Resource
 {
     protected static ?string $model = Bond::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-currency-dollar';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-currency-dollar';
 
     protected static ?string $navigationLabel = 'Bonds';
 
     protected static ?int $navigationSort = 8;
 
-    protected static ?string $navigationGroup = 'Employees';
+    protected static string | \UnitEnum | null $navigationGroup = 'Employees';
 
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Grid::make(3)
                 ->schema([
                     Select::make('employee')
@@ -49,16 +47,13 @@ class BondResource extends Resource
 
                 TextInput::make('amount')
                     ->label('Bond')
-                    ->mask(
-                        fn (TextInput\Mask $mask) => $mask
-                            ->numeric()
-                            ->decimalPlaces(2) // Set the number of digits after the decimal point.
-                            ->minValue(1) // Set the minimum value that the number can be.
-                            ->maxValue(99999999) // Set the maximum value that the number can be.
-                            ->normalizeZeros() // Append or remove zeros at the end of the number.
-                            ->padFractionalZeros() // Pad zeros at the end of the number to always maintain the maximum number of decimal places.
-                            ->thousandsSeparator(','), // Add a separator for thousands.->required(),
-                    )
+                    ->mask(RawJs::make('$money($input)'))
+                    ->stripCharacters(',')
+                    ->numeric()
+                    ->type('text')
+                    ->minValue(1)
+                    ->maxValue(99999999)
+                    ->rule('decimal:0,2')
                     ->helperText('Set amount of bond here')
                     ->required(),
                     ]),
@@ -95,12 +90,12 @@ class BondResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->label('Edit')
                     ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\DeleteBulkAction::make(),
             ]);
     }

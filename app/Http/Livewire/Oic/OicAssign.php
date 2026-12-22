@@ -9,26 +9,26 @@
     use App\Models\OicUser;
     use App\Models\User;
     use Carbon\Carbon;
-    use DB;
-    use Filament\Forms\Components\Grid;
+    use Exception;
+    use Filament\Actions\Concerns\InteractsWithActions;
+    use Filament\Actions\Contracts\HasActions;
+    use Filament\Actions\DeleteAction;
+    use Filament\Actions\EditAction;
     use Filament\Forms\Components\Select;
-    use Filament\Forms\Components\TextInput;
-    use Filament\Notifications\Notification;
     use Filament\Forms\Concerns\InteractsWithForms;
     use Filament\Forms\Contracts\HasForms;
-    use Filament\Tables\Actions\Action;
-    use Filament\Tables\Actions\DeleteAction;
-    use Filament\Tables\Actions\EditAction;
+    use Filament\Notifications\Notification;
+    use Filament\Schemas\Components\Grid;
     use Filament\Tables\Columns\TextColumn;
     use Filament\Tables\Concerns\InteractsWithTable;
     use Filament\Tables\Contracts\HasTable;
-    use Illuminate\Database\Eloquent\Model;
-    use Illuminate\Validation\Rule;
     use Livewire\Component;
+    use Log;
 
-    class OicAssign extends Component implements HasForms, HasTable
+    class OicAssign extends Component implements HasForms, HasTable, HasActions
     {
 
+        use InteractsWithActions;
         use InteractsWithForms, InteractsWithTable;
 
         public $oic_id;
@@ -94,7 +94,7 @@
                         $record->update($data);
                         Notification::make()->title('Saved.')->success()->send();
                     })
-                    ->form(function ($record) {
+                    ->schema(function ($record) {
                         return [
                             Grid::make(2)->schema([
                                 Select::make('type')
@@ -142,8 +142,8 @@
                 $oic = User::find($this->oic_id);
                 if ($oic) {
                     $assignerName = auth()->user()->employee_information->full_name ?? auth()->user()->name;
-                    $validFrom = \Carbon\Carbon::parse($this->valid_from)->format('F d, Y');
-                    $validTo = $this->valid_to ? \Carbon\Carbon::parse($this->valid_to)->format('F d, Y') : 'further notice';
+                    $validFrom = Carbon::parse($this->valid_from)->format('F d, Y');
+                    $validTo = $this->valid_to ? Carbon::parse($this->valid_to)->format('F d, Y') : 'further notice';
                     NotificationController::sendGeneralNotification(
                         'oic_assigned',
                         'You were assigned as OIC',
@@ -152,8 +152,8 @@
                         route('oic.dashboard')
                     );
                 }
-            } catch (\Exception $e) {
-                \Log::error('Realtime notification failed: '.$e->getMessage());
+            } catch (Exception $e) {
+                Log::error('Realtime notification failed: '.$e->getMessage());
             }
             // ========== REALTIME NOTIFICATION END ==========
 

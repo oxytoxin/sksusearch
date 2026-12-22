@@ -5,12 +5,12 @@
     use App\Models\Mot;
     use Filament\Forms\Components\Builder;
     use Filament\Forms\Components\Builder\Block;
-    use Filament\Forms\Components\Fieldset;
-    use Filament\Forms\Components\Grid;
     use Filament\Forms\Components\Repeater;
     use Filament\Forms\Components\Select;
     use Filament\Forms\Components\TextInput;
     use Filament\Forms\Components\Toggle;
+    use Filament\Schemas\Components\Fieldset;
+    use Filament\Schemas\Components\Grid;
 
     class ItineraryBuilder
     {

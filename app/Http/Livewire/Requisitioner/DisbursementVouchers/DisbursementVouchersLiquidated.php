@@ -2,21 +2,23 @@
 
 namespace App\Http\Livewire\Requisitioner\DisbursementVouchers;
 
-use Livewire\Component;
+use App\Http\Livewire\Offices\Traits\OfficeDashboardActions;
 use App\Models\DisbursementVoucher;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Tables\Concerns\InteractsWithTable;
-use App\Http\Livewire\Offices\Traits\OfficeDashboardActions;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Columns\TextColumn;
-
 use Filament\Tables\Contracts\HasTable;
+
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Livewire\Component;
 
-class DisbursementVouchersLiquidated extends Component implements HasForms, HasTable
+class DisbursementVouchersLiquidated extends Component implements HasForms, HasTable, HasActions
 {
+    use InteractsWithActions;
     use InteractsWithForms, InteractsWithTable, OfficeDashboardActions;
 
     protected function getTableQuery(): Builder|Relation

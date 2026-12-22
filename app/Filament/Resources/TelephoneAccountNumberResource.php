@@ -3,36 +3,33 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\TelephoneAccountNumberResource\Pages;
-use App\Filament\Resources\TelephoneAccountNumberResource\RelationManagers;
-use App\Models\TelephoneAccountNumber;
 use App\Models\Campus;
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Forms\Components\TextInput;
+use App\Models\TelephoneAccountNumber;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class TelephoneAccountNumberResource extends Resource
 {
     protected static ?string $model = TelephoneAccountNumber::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-phone';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-phone';
 
     protected static ?int $navigationSort = 13;
 
-    protected static ?string $navigationGroup = 'Vouchers';
+    protected static string | \UnitEnum | null $navigationGroup = 'Vouchers';
 
     protected static ?string $navigationLabel = 'Telephone Accounts';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Select::make('campus_id')
                 ->label('Campus')
                 ->options(Campus::all()->pluck('name', 'id'))
@@ -63,11 +60,11 @@ class TelephoneAccountNumberResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                 ->color('success'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\DeleteBulkAction::make(),
             ]);
     }
