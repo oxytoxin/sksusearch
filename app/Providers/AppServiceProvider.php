@@ -3,6 +3,7 @@
     namespace App\Providers;
 
     use Filament\Facades\Filament;
+    use Filament\Forms\Components\RichEditor;
     use Illuminate\Contracts\View\View;
     use Illuminate\Database\Eloquent\Model;
     use Illuminate\Database\Eloquent\Relations\Relation;
@@ -38,6 +39,10 @@
                 'body.end',
                 fn(): View => view('additional-scripts'),
             );
+            // Cloudflare R2 rejects the per-file visibility calls Filament makes by default.
+            RichEditor::configureUsing(fn(RichEditor $editor) => $editor
+                ->fileAttachmentsVisibility('private')
+                ->getUploadedAttachmentUrlUsing(fn($file) => $file ? $editor->getFileAttachmentsDisk()->url($file) : null));
 
         }
     }
