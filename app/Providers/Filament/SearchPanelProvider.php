@@ -48,6 +48,12 @@ abstract class SearchPanelProvider extends PanelProvider
                 PanelsRenderHook::BODY_END,
                 fn (): View => view('additional-scripts'),
             )
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_NAV_START,
+                fn (): View => view('filament.collapse-new-sidebar-groups', [
+                    'labels' => collect(filament()->getNavigation())->map->getLabel()->filter()->values(),
+                ]),
+            )
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
