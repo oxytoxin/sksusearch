@@ -969,13 +969,11 @@
 
                 // Optional supporting documents uploaded during DV creation
                 if (filled($this->attachment)) {
-                    foreach ($this->attachment as $storedPath) {
-                        if (filled($storedPath)) {
-                            $dv->scanned_documents()->create([
-                                'path' => $storedPath,
-                                'document_name' => basename($storedPath),
-                            ]);
-                        }
+                    foreach ($this->attachment as $document) {
+                        $dv->scanned_documents()->create([
+                            'path' => $document->store('scanned_documents', config('filesystems.default')),
+                            'document_name' => $document->getClientOriginalName(),
+                        ]);
                     }
                 }
                 if (in_array($this->voucher_subtype->id, [6, 7])) {
