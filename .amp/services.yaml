@@ -1,6 +1,10 @@
 services:
   web:
     command: >-
+      if [ -n "${SKSU_R2_READ_ACCESS_KEY_ID:-}" ]; then
+      timeout 60 bash -c 'until [ -f .env.snapshot ]; do sleep 1; done' || exit 1; fi;
+      if [ -f .env.snapshot ]; then
+      export DB_DATABASE=orb_snapshot DB_USERNAME=snapshot; fi;
       unset SKSU_R2_READ_ACCESS_KEY_ID SKSU_R2_READ_SECRET_ACCESS_KEY
       SKSU_R2_UPLOAD_ACCESS_KEY_ID SKSU_R2_UPLOAD_SECRET_ACCESS_KEY &&
       TRUSTED_PROXIES=127.0.0.1 APP_URL="$PUBLIC_URL"

@@ -119,11 +119,6 @@ open(sys.argv[2], \"w\").write(web.get(\"health\", \"/\"))
 		printf / >"$HOME/.local-orb-health"
 	fi'
 
-	local database=
-	if docker exec "$NAME" test -f "$REPO_DIR/.env.snapshot"; then
-		database="DB_CONNECTION=mysql DB_SOCKET=/run/mysqld/mysqld.sock DB_DATABASE=orb_snapshot DB_USERNAME=snapshot DB_PASSWORD="
-	fi
-
 	docker exec -i -u root "$NAME" bash -s <<EOF
 set -euo pipefail
 cat >/etc/systemd/system/local-orb-web.service <<'UNIT'
@@ -135,7 +130,7 @@ Wants=mysql.service
 [Service]
 User=user
 WorkingDirectory=$REPO_DIR
-Environment=HOME=/home/user PORT=$PORT PUBLIC_URL=$APP_URL APP_URL=$APP_URL $database
+Environment=HOME=/home/user PORT=$PORT PUBLIC_URL=$APP_URL APP_URL=$APP_URL
 ExecStart=/bin/bash -lc 'exec bash -c "\$\$(cat \$\$HOME/.local-orb-command)"'
 Restart=on-failure
 

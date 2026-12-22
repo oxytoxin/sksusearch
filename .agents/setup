@@ -5,12 +5,6 @@ unset SKSU_R2_{READ,UPLOAD}_{ACCESS_KEY_ID,SECRET_ACCESS_KEY}
 packages=(php8.4-{cli,bcmath,curl,gd,intl,mbstring,mysql,sqlite3,xml,zip} composer mysql-server-8.0 zstd)
 if ! dpkg-query -W -f='${db:Status-Status}\n' "${packages[@]}" 2>/dev/null | awk '$1 != "installed" {exit 1}'; then
     sudo systemctl stop apt-daily{,-upgrade}.{timer,service}
-    if dpkg-query -W -f='${db:Status-Status}' mariadb-server 2>/dev/null | grep -qx installed; then
-        sudo systemctl disable --now mariadb
-        sudo DEBIAN_FRONTEND=noninteractive apt-get remove -y mariadb-server mariadb-client
-        sudo mv /var/lib/mysql /var/lib/mysql-mariadb
-        rm -f .env.snapshot
-    fi
     sudo apt-get update -qq
     sudo apt-get install -y -qq ubuntu-archive-keyring
     # Debian 13 has no MySQL. Ubuntu 24.04's 8.0 packages run on it, on amd64 and arm64.
