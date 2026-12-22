@@ -992,31 +992,6 @@
                 $dv->activity_logs()->create([
                     'description' => $dv->current_step->process.' '.$dv->signatory->employee_information->full_name.' '.$dv->current_step->sender,
                 ]);
-                // Optional supporting documents uploaded during DV creation
-                if (filled($this->attachment)) {
-                    foreach ($this->attachment as $storedPath) {
-                        if (filled($storedPath)) {
-                            $dv->scanned_documents()->create([
-                                'path' => $storedPath,
-                                'document_name' => basename($storedPath),
-                            ]);
-                        }
-                    }
-                }
-                if (in_array($this->voucher_subtype->id, [6, 7])) {
-                    TravelCompletedCertificate::create([
-                        'user_id' => auth()->id(),
-                        'signatory_id' => TravelOrder::find($this->travel_order_id)?->signatories()->first()?->id,
-                        'travel_order_id' => $this->travel_order_id,
-                        'itinerary_id' => isset($itinerary) ? $itinerary->id : null,
-                        'disbursement_voucher_id' => $dv->id,
-                        'condition' => $this->condition,
-                        'explanation' => $this->explanation,
-                    ]);
-                }
-                $dv->activity_logs()->create([
-                    'description' => $dv->current_step->process.' '.$dv->signatory->employee_information->full_name.' '.$dv->current_step->sender,
-                ]);
 
                 // ========== SMS NOTIFICATION ==========
                 // Send SMS notification to signatory
