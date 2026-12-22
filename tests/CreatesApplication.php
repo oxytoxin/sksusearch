@@ -17,6 +17,16 @@ trait CreatesApplication
 
         $app->make(Kernel::class)->bootstrap();
 
+        if (getenv('AMP_ORB') === '1') {
+            config([
+                'database.default' => 'mysql',
+                'database.connections.mysql.url' => null,
+                'database.connections.mysql.unix_socket' => '/run/mysqld/mysqld.sock',
+                'database.connections.mysql.database' => 'sksusearch_test',
+                'database.connections.mysql.username' => 'user',
+            ]);
+        }
+
         return $app;
     }
 }

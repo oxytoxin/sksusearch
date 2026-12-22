@@ -1,0 +1,11 @@
+services:
+  web:
+    command: >-
+      unset SKSU_R2_READ_ACCESS_KEY_ID SKSU_R2_READ_SECRET_ACCESS_KEY
+      SKSU_R2_UPLOAD_ACCESS_KEY_ID SKSU_R2_UPLOAD_SECRET_ACCESS_KEY &&
+      TRUSTED_PROXIES=127.0.0.1 APP_URL="$PUBLIC_URL"
+      php artisan serve --no-reload --host=0.0.0.0 --port="$PORT"
+    health: /login
+    portal:
+      url: /login
+      title: SKSU Search

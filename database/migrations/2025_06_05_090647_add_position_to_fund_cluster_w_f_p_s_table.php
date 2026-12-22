@@ -1,8 +1,8 @@
 <?php
 
-    use App\Models\FundCluster;
     use Illuminate\Database\Migrations\Migration;
     use Illuminate\Database\Schema\Blueprint;
+    use Illuminate\Support\Facades\DB;
     use Illuminate\Support\Facades\Schema;
 
     return new class extends Migration {
@@ -17,13 +17,9 @@
                 $table->integer('position')->default(0);
             });
 
-            FundCluster::where('id', 1)->update(['position' => 100]);
-            FundCluster::where('id', 2)->update(['position' => 200]);
-            FundCluster::where('id', 3)->update(['position' => 300]);
-            FundCluster::where('id', 4)->update(['position' => 400]);
-            FundCluster::where('id', 5)->update(['position' => 600]);
-            FundCluster::where('id', 6)->update(['position' => 700]);
-            FundCluster::where('id', 7)->update(['position' => 500]);
+            foreach ([1 => 100, 2 => 200, 3 => 300, 4 => 400, 5 => 600, 6 => 700, 7 => 500] as $id => $position) {
+                DB::table('fund_cluster_w_f_p_s')->where('id', $id)->update(['position' => $position]);
+            }
         }
 
         /**

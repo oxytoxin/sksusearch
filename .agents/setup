@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+unset SKSU_R2_{READ,UPLOAD}_{ACCESS_KEY_ID,SECRET_ACCESS_KEY}
+packages=(php8.4-{cli,bcmath,curl,gd,intl,mbstring,mysql,sqlite3,xml,zip} composer mariadb-server zstd)
+if ! dpkg-query -W -f='${db:Status-Status}\n' "${packages[@]}" 2>/dev/null | awk '$1 != "installed" {exit 1}'; then
+    sudo apt-get update -qq
+    time sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}"
+fi
+
+sudo systemctl enable --now mariadb
+sudo mariadb <<'SQL'
+CREATE DATABASE IF NOT EXISTS sksusearch;
+CREATE DATABASE IF NOT EXISTS sksusearch_test;
+CREATE USER IF NOT EXISTS 'user'@'localhost' IDENTIFIED VIA unix_socket;
+GRANT ALL ON sksusearch.* TO 'user'@'localhost';
+GRANT ALL ON `sksusearch\_test`.* TO 'user'@'localhost';
+SQL
+
+if [[ ! -f .env ]]; then
+    sed -e 's/^DB_HOST=.*/DB_HOST=localhost/' -e 's/^DB_USERNAME=.*/DB_USERNAME=user/' \
+        -e 's/^BROADCAST_CONNECTION=.*/BROADCAST_CONNECTION=log/' \
+        -e 's/^MAIL_MAILER=.*/MAIL_MAILER=log/' .env.example > .env
+fi
+
+major=$(<.node-version)
+if [[ $(node -v) != v"$major".* ]]; then
+    npm install --global --prefix "$HOME/.local" --no-audit --no-fund "node@$major"
+    hash -r
+fi
+
+node_key=$(sha256sum package.json package-lock.json; node -v; npm -v)
+if [[ ! -x node_modules/.bin/vite || $(cat node_modules/.orb-deps 2>/dev/null) != "$node_key" ]]; then
+    time npm ci --no-audit --no-fund --prefer-offline
+    printf '%s\n' "$node_key" > node_modules/.orb-deps
+fi
+
+time composer install --no-interaction --no-progress
+if grep -qx 'APP_KEY=' .env; then
+    php artisan key:generate
+fi
+if [[ ! -f .env.testing ]]; then
+    sed -e 's/^APP_ENV=.*/APP_ENV=testing/' -e 's/^DB_DATABASE=.*/DB_DATABASE=sksusearch_test/' .env > .env.testing
+fi
+export DB_CONNECTION=mysql DB_SOCKET=/run/mysqld/mysqld.sock DB_USERNAME=user DATABASE_URL=''
+export DB_DATABASE=sksusearch
+time php artisan migrate --no-interaction
+time DB_DATABASE=sksusearch_test php artisan migrate --env=testing --no-interaction
+assets_key=$(git ls-files -z app resources composer.lock '*.config.js' | xargs -0 sha256sum | sha256sum)
+if [[ ! -f public/build/manifest.json || $(cat public/build/.orb-assets 2>/dev/null) != "$node_key$assets_key" ]]; then
+    time npm run build
+    printf '%s\n' "$node_key$assets_key" > public/build/.orb-assets
+fi
+mkdir -p storage/app/{remarks,scanned_documents}
+if [[ ! -L public/storage ]]; then
+    php artisan storage:link
+fi

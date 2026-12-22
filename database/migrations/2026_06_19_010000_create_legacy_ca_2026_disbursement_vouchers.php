@@ -17,6 +17,10 @@
 
         public function up(): void
         {
+            if (app()->environment('local', 'testing') && DB::table('users')->doesntExist()) {
+                return;
+            }
+
             DB::transaction(function () {
                 $this->ensureLegacyAccountsAdmin();
 
