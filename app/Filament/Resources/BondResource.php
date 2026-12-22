@@ -57,6 +57,7 @@ class BondResource extends Resource
                             ->maxValue(99999999) // Set the maximum value that the number can be.
                             ->normalizeZeros() // Append or remove zeros at the end of the number.
                             ->padFractionalZeros() // Pad zeros at the end of the number to always maintain the maximum number of decimal places.
+                            ->mapToDecimalSeparator([])
                             ->thousandsSeparator(','), // Add a separator for thousands.->required(),
                     )
                     ->helperText('Set amount of bond here')

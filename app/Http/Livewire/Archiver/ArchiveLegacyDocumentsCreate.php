@@ -105,7 +105,7 @@ class ArchiveLegacyDocumentsCreate extends Component implements HasForms
                     ->placeholder("00000.00")
                     ->mask(fn (TextInput\Mask $mask) => $mask
                     ->numeric()
-
+                    ->mapToDecimalSeparator([])
                     ->thousandsSeparator(','), // Add a separator for thousands.
                 )
                     ->required()
