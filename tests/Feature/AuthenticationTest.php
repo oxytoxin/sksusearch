@@ -18,6 +18,17 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_password_form_has_a_submit_button()
+    {
+        $this->app['env'] = 'local';
+
+        $page = new \DOMDocument;
+        @$page->loadHTML($this->get('/login')->getContent());
+        $buttons = (new \DOMXPath($page))->query('//form[.//input[@name="password"]]//button[@type="submit"]');
+
+        $this->assertCount(1, $buttons);
+    }
+
     public function test_users_can_authenticate_using_the_login_screen()
     {
         $user = User::factory()->create();

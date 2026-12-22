@@ -58,7 +58,7 @@
 
                 <div class="flex items-center justify-end mt-1">
 
-                    <x-button
+                    <x-button type="submit"
                             class="inline-flex items-center w-full py-3 mt-2 text-xs font-semibold tracking-widest uppercase transition border rounded-md !border-primary-600 !bg-primary-600 from-primary-bg-alt to-secondary-bg hover:!bg-primary-500 hover:text-primary-text active:bg-gray-900 focus:outline-none focus:border-gray-900 focus:ring focus:ring-gray-300 disabled:opacity-25">
                         <span class="mx-auto">{{ __('Log in') }}</span>
                     </x-button>
