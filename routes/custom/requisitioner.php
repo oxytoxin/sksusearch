@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\HomeController;
 use App\Http\Livewire\LiquidationReports\LiquidationReportsShow;
 use App\Http\Livewire\Reports\CashAdvanceAging;
 use App\Http\Livewire\Requisitioner\DisbursementVouchers\CashAdvanceReminders;
@@ -37,7 +36,6 @@ Route::middleware([
     config('jetstream.auth_session'),
     'ensure.signature',
 ])->prefix('requisitioner')->name('requisitioner.')->group(function () {
-    Route::get('dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
     Route::get('/require-contact-number', PromptContactNumber::class)->name('contact-number');
     Route::get('/require-signature', PromptSignature::class)->name('signature');
     Route::get('/transactions', TransactionsIndex::class)->name('transactions.index');

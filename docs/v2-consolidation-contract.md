@@ -1,6 +1,6 @@
 # V2 consolidation contract
 
-This is the integration boundary for workstreams A–E. V1 remains the application, Jetstream remains the login, the existing homepage and requisitioner routes remain the employee entry point, and the three Filament panels are local to this repository.
+This is the integration boundary for workstreams A–E. V1 remains the application, Jetstream remains the login, `/requisitioner/dashboard` remains the employee entry point, and the two Filament panels are local to this repository.
 
 ## Shared application boundary
 
@@ -13,14 +13,17 @@ This is the integration boundary for workstreams A–E. V1 remains the applicati
 ## Panels, routes and navigation
 
 - The admin panel is `/admin` and is restricted to the v1 admin account.
-- The employee panel is `/employee`, uses the v1 `web` guard and Jetstream login/logout, and accepts active employees. Its home is the existing v1 dashboard, not a second login or a v2 redirect.
-- The cashier panel is `/cashier`, uses the same guard and login, and accepts only users with a cashier permission. Reporting does not grant posting, adjustment, cancellation or administration.
+- The main panel is `/requisitioner`. It holds the main dashboard, activity designs and the cashier pages, and uses the v1 `web` guard and Jetstream login/logout. Every signed-in user can enter it, so each page and resource must check its own permission. Reporting does not grant posting, adjustment, cancellation or administration.
+- The dashboard also needs a contact number and a signature, but not active employment. Activity designs need an active employee, and cashier pages a cashier permission; neither needs a signature.
+- The cashier `BankResource` and `BankAccountResource` refuse the admin account unless it has a cashier permission, because `BankPolicy` lets it manage banks in `/admin`.
+- `MainNavigation` defines the main app's sidebar links. Pages still on `layouts.app` render the same Filament sidebar. Resources and pages in the panel add their own links.
+- `/employee/...` and `/cashier/...` redirect to the same path under `/requisitioner`, except `/cashier/dashboard`.
 - The existing `/cashier/dashboard` route remains available until its replacement is tested. Navigation must use local named routes, never `APP_V1_URL`, `APP_V2_URL` or a hard-coded v2 origin.
 - Workstreams own only their assigned resource folders and separate tests. Shared models, policies, providers, routes, navigation, views and services return through the integrator.
 
 ## Authorization contract
 
-`employee` gates the employee panel. The cashier permissions are `report`, `post`, `adjust`, `cancel` and `administer`. Active employees whose office is in office group 4 (Cashier's Offices) hold all of them. `config/cashier.php` can grant one to a person in another office; `grants` is empty.
+`employee` gates activity designs. The cashier permissions are `report`, `post`, `adjust`, `cancel` and `administer`. Active employees whose office is in office group 4 (Cashier's Offices) hold all of them. `config/cashier.php` can grant one to a person in another office; `grants` is empty.
 
 The opening date stays unset until Finance certifies it. Posting, adjustment and cancellation are denied while it is unset or invalid.
 

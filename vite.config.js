@@ -6,7 +6,7 @@ export default defineConfig({
     plugins: [
         tailwindcss(),
         laravel({
-            input: ['resources/css/app.css', 'resources/css/admin.css', 'resources/js/app.js', 'resources/js/websocket.js'],
+            input: ['resources/css/app.css', 'resources/css/admin.css', 'resources/css/main.css', 'resources/js/app.js', 'resources/js/websocket.js'],
             refresh: true,
         }),
     ],

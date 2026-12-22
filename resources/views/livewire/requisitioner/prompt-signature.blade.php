@@ -163,7 +163,7 @@
 
                         {{-- Close button — only shown when the user already has a signature --}}
                         @if (auth()->user()->signature()->exists())
-                            <a href="{{ route('requisitioner.dashboard') }}"
+                            <a href="{{ route('filament.main.pages.dashboard') }}"
                                 class="absolute top-2 right-3 text-gray-400 hover:text-gray-600 text-3xl leading-none focus:outline-none"
                                 aria-label="Close and keep current signature"
                                 title="Close and keep current signature">

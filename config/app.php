@@ -3,8 +3,7 @@
 use App\Providers\AppServiceProvider;
 use App\Providers\EventServiceProvider;
 use App\Providers\Filament\AdminPanelProvider;
-use App\Providers\Filament\CashierPanelProvider;
-use App\Providers\Filament\EmployeePanelProvider;
+use App\Providers\Filament\MainPanelProvider;
 use App\Providers\FortifyServiceProvider;
 use App\Providers\JetstreamServiceProvider;
 use App\Providers\RouteServiceProvider;
@@ -225,8 +224,7 @@ return [
         App\Providers\BroadcastServiceProvider::class,
         EventServiceProvider::class,
         AdminPanelProvider::class,
-        EmployeePanelProvider::class,
-        CashierPanelProvider::class,
+        MainPanelProvider::class,
         RouteServiceProvider::class,
         FortifyServiceProvider::class,
         JetstreamServiceProvider::class,

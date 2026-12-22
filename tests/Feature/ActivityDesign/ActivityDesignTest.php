@@ -41,7 +41,7 @@ class ActivityDesignTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Filament::setCurrentPanel('app');
+        Filament::setCurrentPanel('main');
         Storage::fake('local');
         $campus = Campus::create(['name' => 'Main']);
         $this->office = Office::create(['name' => 'Finance', 'code' => 'FIN', 'campus_id' => $campus->id]);
@@ -301,7 +301,7 @@ class ActivityDesignTest extends TestCase
             Livewire::actingAs($user)->test($page)->assertCanSeeTableRecords($visible)->assertCanNotSeeTableRecords($hidden);
         }
 
-        $this->get("/employee/activity-designs/$draft->id")->assertNotFound();
-        $this->get("/employee/submitted-activity-designs/$pending->id")->assertNotFound();
+        $this->get("/requisitioner/activity-designs/$draft->id")->assertNotFound();
+        $this->get("/requisitioner/submitted-activity-designs/$pending->id")->assertNotFound();
     }
 }

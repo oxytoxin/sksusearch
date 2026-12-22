@@ -62,7 +62,7 @@ class PromptContactNumber extends Component
 
         // If user was redirected here by middleware, send them to the dashboard
         if (request()->routeIs('requisitioner.contact-number')) {
-            return redirect()->route('requisitioner.dashboard');
+            return redirect()->route('filament.main.pages.dashboard');
         }
 
         $this->dispatch('contact-number-updated');

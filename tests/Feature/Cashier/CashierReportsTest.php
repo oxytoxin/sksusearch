@@ -56,7 +56,7 @@ class CashierReportsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Filament::setCurrentPanel('cashier');
+        Filament::setCurrentPanel('main');
         $this->travelTo('2027-03-01 09:00:00');
 
         $campus = Campus::create(['name' => 'Test']);
@@ -133,7 +133,7 @@ class CashierReportsTest extends TestCase
     public function test_reports_require_the_report_grant(): void
     {
         foreach (self::REPORTS as $page) {
-            $this->get($page::getUrl(panel: 'cashier'))->assertOk()->assertSee('Test Cashier');
+            $this->get($page::getUrl(panel: 'main'))->assertOk()->assertSee('Test Cashier');
         }
         config(['cashier.grants' => [$this->cashier->employee_information->office_id => [$this->cashier->id => ['post']]]]);
         foreach (self::REPORTS as $page) {
@@ -290,7 +290,7 @@ class CashierReportsTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->actingAs($this->cashier);
-        Filament::setCurrentPanel('cashier');
+        Filament::setCurrentPanel('main');
         $report = fn (string $class) => $this->report($class, '2027-03-01', '2027-03-31');
         $report(LddapAdaSummaryReport::class)->assertSeeInOrder(['DAN DESIGNATED', 'Title of accountant', 'ANA CHIEF', 'Title of approver', 'ANA CHIEF', 'Title of cashier']);
         $report(SliieReport::class)->assertSeeInOrder(['BEN STAFF', 'Title of courier']);
@@ -308,7 +308,7 @@ class CashierReportsTest extends TestCase
 
         $employee('EVE SUCCESSOR', $chief);
         $this->actingAs($this->cashier);
-        Filament::setCurrentPanel('cashier');
+        Filament::setCurrentPanel('main');
         $report(ReportOfAdviceToDebitAccountIssued::class)->assertSee('EVE SUCCESSOR')->assertDontSee('No active employee holds');
     }
 

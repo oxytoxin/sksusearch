@@ -313,7 +313,7 @@ class CashierTransactionsTest extends TestCase
 
         $this->grant('report', 'post', 'administer');
         $this->assertDenied($adjust);
-        $this->get(ManageDirectAdjustments::getUrl(panel: 'cashier'))->assertForbidden();
+        $this->get(ManageDirectAdjustments::getUrl(panel: 'main'))->assertForbidden();
 
         $this->grant('report');
         $this->assertDenied(fn () => RegisterCheckStub::handle($this->trust->id, '1', '2'));
@@ -328,7 +328,7 @@ class CashierTransactionsTest extends TestCase
 
     public function test_the_adjustment_page_posts_a_double_submission_once(): void
     {
-        Filament::setCurrentPanel('cashier');
+        Filament::setCurrentPanel('main');
 
         Livewire::test(ManageDirectAdjustments::class)
             ->fillForm(['bank_account_id' => $this->trust->id, 'amount' => '250.50', 'remarks' => 'Collections'])
@@ -360,7 +360,7 @@ class CashierTransactionsTest extends TestCase
 
     public function test_the_cashier_pages_register_accounts_ranges_and_ncas(): void
     {
-        Filament::setCurrentPanel('cashier');
+        Filament::setCurrentPanel('main');
         $group = FundClusterGroup::where('name', '163')->sole();
 
         Livewire::test(CreateBankAccount::class)
@@ -396,7 +396,7 @@ class CashierTransactionsTest extends TestCase
         $nca = NoticeOfCashAllocation::sole();
         $this->assertSame('750.00', $nca->remaining_amount);
 
-        $this->get(NoticeOfCashAllocationResource::getUrl('view', ['record' => $nca], panel: 'cashier'))->assertOk();
+        $this->get(NoticeOfCashAllocationResource::getUrl('view', ['record' => $nca], panel: 'main'))->assertOk();
         Livewire::test(TransactionsRelationManager::class, ['ownerRecord' => $nca, 'pageClass' => ViewNoticeOfCashAllocation::class])
             ->assertCanSeeTableRecords($nca->transactions);
     }
@@ -408,7 +408,7 @@ class CashierTransactionsTest extends TestCase
         $this->user->refresh();
 
         foreach (['banks', 'bank-accounts', 'check-stubs/create', 'notice-of-cash-allocations/create', 'bank-account-transactions', 'manage-direct-adjustments', 'report-of-checks-issued'] as $page) {
-            $this->get("/cashier/$page")->assertOk();
+            $this->get("/requisitioner/$page")->assertOk();
         }
         RecordDirectBankAdjustment::addition($this->trust->id, '100', BankAccountTransaction::CATEGORY_DEPOSIT, '2027-03-10');
         $dv = $this->voucher('164', '100');
@@ -417,7 +417,7 @@ class CashierTransactionsTest extends TestCase
         $this->assertSame('100.00', $this->trust->fresh()->balance);
 
         $this->user->employee_information->update(['active' => false]);
-        $this->get('/cashier')->assertForbidden();
+        $this->get('/requisitioner/check-stubs')->assertForbidden();
         $this->assertFalse($this->user->fresh()->can('cashier.post'));
     }
 

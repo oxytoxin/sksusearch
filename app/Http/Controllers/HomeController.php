@@ -9,19 +9,7 @@ class HomeController extends Controller
 {
     public function index()
     {
-        return redirect()->route('requisitioner.dashboard');
-    }
-
-    public function dashboard()
-    {
-        if (auth()->user()->employee_information->contact_number == null) {
-            return redirect()->route('requisitioner.contact-number');
-        }
-        if (! auth()->user()->signature()->exists()) {
-            return redirect()->route('requisitioner.signature');
-        }
-
-        return view('dashboard');
+        return redirect()->route('filament.main.pages.dashboard');
     }
 
     public function disbursement_voucher_view(DisbursementVoucher $disbursement_voucher)

@@ -37,7 +37,7 @@ class PromptSignature extends Component
         ]);
         Notification::make()->title('Operation Success')->body('Signature was saved to your account.')->success()->send();
 
-        return redirect()->route('requisitioner.dashboard');
+        return redirect()->route('filament.main.pages.dashboard');
     }
 
     public function saveUploadedSignature()
@@ -63,6 +63,6 @@ class PromptSignature extends Component
 
         Notification::make()->title('Operation Success')->body('Signature was saved to your account.')->success()->send();
 
-        return redirect()->route('requisitioner.dashboard');
+        return redirect()->route('filament.main.pages.dashboard');
     }
 }

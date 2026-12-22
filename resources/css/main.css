@@ -1,0 +1,111 @@
+@import './app.css';
+@import '../../vendor/filament/filament/resources/css/base.css' layer(base);
+@import '../../vendor/filament/filament/resources/css/components/header.css' layer(components);
+@import '../../vendor/filament/filament/resources/css/components/layout.css' layer(components);
+@import '../../vendor/filament/filament/resources/css/components/page.css' layer(components);
+@import '../../vendor/filament/filament/resources/css/components/sidebar.css' layer(components);
+
+:root {
+    --topbar-height: calc(4rem + 1px);
+    /* Filament's sidebar script reads this. The main app shows its sidebar from md, not lg. */
+    --breakpoint-lg: 48rem;
+}
+
+.fi-body {
+    background-color: var(--color-primary-100);
+    color: #000;
+}
+
+.fi-layout,
+.fi-body:not(.fi-body-has-topbar) .fi-main-ctn {
+    min-height: calc(100dvh - var(--topbar-height));
+}
+
+.fi-page-header-main-ctn {
+    padding-block: 1.5rem;
+}
+
+.fi-body:not(.fi-body-has-top-navigation) .fi-sidebar {
+    z-index: 40;
+    max-width: 20rem;
+    background-color: #fff;
+}
+
+.fi-sidebar-header-ctn {
+    display: none;
+}
+
+.fi-sidebar-nav {
+    padding: 1.25rem 1rem;
+}
+
+.fi-sidebar-nav-groups {
+    row-gap: 0.25rem;
+}
+
+.fi-sidebar-group-label {
+    color: var(--color-primary-600);
+}
+
+.fi-sidebar-group[style*='--pending'] .fi-sidebar-group-label::after {
+    content: var(--pending);
+    margin-inline-start: 0.5rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--color-primary-100);
+    font-size: 0.75rem;
+}
+
+.fi-body .fi-layout-sidebar-toggle-btn-ctn {
+    padding: 1.25rem 0 0 1.25rem;
+}
+
+.fi-sidebar-close-overlay {
+    background-color: color-mix(in oklab, var(--color-primary-500) 75%, transparent);
+}
+
+.main-close-sidebar {
+    position: absolute;
+    top: 0.5rem;
+    left: 100%;
+    margin-left: 0.5rem;
+    padding: 0.5rem;
+    color: #fff;
+}
+
+@media (width < 48rem) {
+    .fi-body .fi-sidebar.fi-sidebar-open {
+        width: calc(100% - 3.5rem);
+    }
+}
+
+@media (width >= 48rem) {
+    .fi-body:not(.fi-body-has-top-navigation) .fi-sidebar {
+        position: sticky;
+        top: var(--topbar-height);
+        z-index: auto;
+        flex-shrink: 0;
+        width: var(--sidebar-width);
+        height: calc(100dvh - var(--topbar-height));
+        translate: none;
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    .fi-main {
+        padding-inline: 2rem;
+    }
+
+    .main-close-sidebar,
+    .fi-sidebar-close-overlay,
+    .fi-layout-sidebar-toggle-btn-ctn {
+        display: none !important;
+    }
+}
+
+@media print {
+    .fi-body:not(.fi-body-has-top-navigation) .fi-sidebar,
+    .fi-sidebar-close-overlay,
+    .fi-layout-sidebar-toggle-btn-ctn {
+        display: none !important;
+    }
+}

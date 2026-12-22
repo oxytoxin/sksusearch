@@ -9,6 +9,7 @@ use App\Filament\Cashier\Resources\BankAccounts\Pages\ViewBankAccount;
 use App\Filament\Cashier\Resources\BankAccounts\RelationManagers\BankAccountTransactionsRelationManager;
 use App\Models\Bank;
 use App\Models\BankAccount;
+use App\Models\BankAccountTransaction;
 use BackedEnum;
 use Closure;
 use Filament\Actions\EditAction;
@@ -22,6 +23,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Unique;
 use UnitEnum;
 
@@ -36,6 +38,11 @@ class BankAccountResource extends Resource
     protected static ?string $navigationLabel = 'Bank Accounts';
 
     protected static ?int $navigationSort = 7;
+
+    public static function canAccess(): bool
+    {
+        return parent::canAccess() && Gate::allows('viewAny', BankAccountTransaction::class);
+    }
 
     public static function form(Schema $schema): Schema
     {

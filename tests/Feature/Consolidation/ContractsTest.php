@@ -3,6 +3,9 @@
 namespace Tests\Feature\Consolidation;
 
 use App\Enums\ActivityDesignStatus;
+use App\Filament\Cashier\Pages\Reports\ReportOfChecksIssued;
+use App\Filament\Cashier\Resources\Banks\BankResource;
+use App\Filament\Employee\Resources\ActivityDesigns\ActivityDesignResource;
 use App\Models\ActivityDesign;
 use App\Models\BankAccount;
 use App\Models\BankAccountTransaction;
@@ -15,6 +18,8 @@ use App\Models\Mop;
 use App\Models\NoticeOfCashAllocation;
 use App\Models\NoticeOfCashAllocationTransaction;
 use App\Models\Office;
+use App\Models\TravelOrder;
+use App\Models\TravelOrderType;
 use App\Models\User;
 use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -40,23 +45,80 @@ class ContractsTest extends TestCase
 
     public function test_panel_login_uses_jetstream_and_keeps_the_existing_dashboard(): void
     {
-        foreach (['admin', 'app', 'cashier'] as $id) {
+        $this->assertSame(url('/cashier/dashboard'), route('cashier.dashboard'));
+        $this->get('/requisitioner/activity-designs')->assertRedirect(route('filament.main.auth.login'));
+        $this->employee();
+        $this->get('/requisitioner/activity-designs')->assertOk()->assertSee('Test Employee')->assertSee('printOutData');
+        $this->get('/requisitioner/check-stubs')->assertForbidden();
+        $this->post('/requisitioner/logout')->assertRedirect();
+        $this->assertGuest();
+        foreach (['admin', 'main'] as $id) {
             $this->get(route("filament.$id.auth.login"))->assertRedirect(route('login'));
         }
-        $this->assertSame(url('/cashier/dashboard'), route('cashier.dashboard'));
-        $this->get('/employee')->assertRedirect(route('filament.app.auth.login'));
-        $this->employee();
-        $this->get('/employee')->assertOk()->assertSee('Test Employee')->assertSee('printOutData');
-        $this->get('/cashier')->assertForbidden();
-        $this->post('/employee/logout')->assertRedirect();
-        $this->assertGuest();
+    }
+
+    public function test_every_signed_in_user_with_a_contact_number_and_signature_reaches_the_dashboard(): void
+    {
+        $dashboard = '/requisitioner/dashboard';
+        $this->get($dashboard)->assertRedirect(route('filament.main.auth.login'))->assertSessionHas('url.intended', url($dashboard));
+
+        $user = $this->employee();
+        $user->employee_information->update(['active' => false]);
+        $this->get($dashboard)->assertRedirect(route('requisitioner.contact-number'));
+        $user->employee_information->update(['contact_number' => '09170000000']);
+        $this->get($dashboard)->assertRedirect(route('requisitioner.signature'));
+        $user->signature()->create(['content' => 'signature']);
+
+        $this->get($dashboard)->assertOk()
+            ->assertSee('Basic Information')
+            ->assertSee(route('requisitioner.travel-orders.index'))
+            ->assertDontSee(ActivityDesignResource::getUrl(panel: 'main'));
+        $this->get('/signatory/my-dashboard')->assertRedirect($dashboard);
+        $this->get('/requisitioner/activity-designs')->assertForbidden();
+        $this->get('/requisitioner/check-stubs')->assertForbidden();
+    }
+
+    public function test_old_panel_links_open_the_merged_pages(): void
+    {
+        $this->get('/cashier')->assertRedirect('/requisitioner/dashboard');
+        $this->get('/cashier/check-stubs/7')->assertRedirect('/requisitioner/check-stubs/7');
+        $this->get('/employee/signatory-activity-designs/3?tab=approvals')->assertRedirect('/requisitioner/signatory-activity-designs/3?tab=approvals');
+    }
+
+    public function test_every_page_shows_the_same_sidebar_with_only_permitted_links(): void
+    {
+        $user = $this->employee(['report']);
+        $user->employee_information->update(['contact_number' => '09170000000']);
+        $user->signature()->create(['content' => 'signature']);
+        $order = TravelOrder::forceCreate(['tracking_code' => 'TO-1', 'travel_order_type_id' => TravelOrderType::create(['name' => 'Official'])->id, 'date_from' => today(), 'date_to' => today(), 'purpose' => 'Visit']);
+        $order->signatories()->attach($user, ['role' => 'approver', 'is_approved' => 0]);
+
+        foreach (['/requisitioner/dashboard', '/requisitioner/travel-orders'] as $page) {
+            $this->get($page)->assertOk()
+                ->assertSee('fi-sidebar-nav')
+                ->assertSee("--pending: '1'", false)
+                ->assertSee(ActivityDesignResource::getUrl(panel: 'main'))
+                ->assertSee(ReportOfChecksIssued::getUrl(panel: 'main'))
+                ->assertDontSee(BankResource::getUrl(panel: 'main'))
+                ->assertDontSee(route('archiver.view-archives'))
+                ->assertDontSee(route('pcv.accountant.dashboard'));
+        }
+    }
+
+    public function test_the_admin_account_cannot_open_cashier_banks_without_a_cashier_permission(): void
+    {
+        $admin = $this->employee();
+        $admin->update(['email' => 'sksusearch@sksu.edu.ph']);
+        foreach (['banks', 'banks/create', 'bank-accounts', 'bank-accounts/create'] as $page) {
+            $this->get("/requisitioner/$page")->assertForbidden();
+        }
     }
 
     public function test_reporting_does_not_grant_posting_or_account_access(): void
     {
         $user = $this->employee(['report']);
         config(['cashier.opening_date' => today()->toDateString()]);
-        $this->get('/cashier')->assertOk();
+        $this->get('/requisitioner/report-of-checks-issued')->assertOk();
         $this->assertTrue($user->can('cashier.report'));
         $this->assertFalse($user->can('viewAny', BankAccount::class));
         $this->assertFalse($user->canAny(['cashier.cancel', 'cashier.adjust', 'cashier.administer']));

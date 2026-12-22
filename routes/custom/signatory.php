@@ -18,9 +18,7 @@ Route::middleware([
     config('jetstream.auth_session'),
     'ensure.signature',
 ])->prefix('signatory')->name('signatory.')->group(function () {
-    Route::get('my-dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::redirect('my-dashboard', '/requisitioner/dashboard')->name('dashboard');
     Route::get('/travel-orders', TravelOrdersIndex::class)->name('travel-orders.index');
     Route::get('/travel-orders/{travel_order}', TravelOrdersShow::class)->name('travel-orders.show');
     Route::get('/travel-orders/view/{travel_order}', TravelOrdersToSignView::class)->name('travel-orders.view');

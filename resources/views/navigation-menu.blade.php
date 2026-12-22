@@ -38,11 +38,11 @@
 <nav class="sticky top-0 z-20 border-b border-gray-100 bg-primary-500" x-data="{ open: false }">
     <!-- Primary Navigation Menu -->
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex h-16 justify-between">
+        <div class="flex h-[calc(var(--topbar-height)-1px)] justify-between">
             <div class="flex">
                 <!-- Logo -->
                 <div class="flex shrink-0 items-center">
-                    <a href="{{ route('requisitioner.dashboard') }}">
+                    <a href="{{ route('filament.main.pages.dashboard') }}">
                         <x-application-mark class="block h-9 w-auto" />
                     </a>
                 </div>
@@ -57,7 +57,7 @@
                     <x-nav-link href="{{ route('oic.dashboard') }}" :active="request()->routeIs('oic.dashboard')">
                         {{ __('OIC Dashboard') }}
                     </x-nav-link>
-                    <x-nav-link href="{{ route('requisitioner.dashboard') }}" :active="request()->routeIs('requisitioner.dashboard')">
+                    <x-nav-link href="{{ route('filament.main.pages.dashboard') }}" :active="request()->routeIs('filament.main.pages.dashboard')">
                         {{ __('My Dashboard') }}
                     </x-nav-link>
                     <x-nav-link href="{{ route('requisitioner.transactions.index') }}" :active="request()->routeIs('requisitioner.transactions.index')">

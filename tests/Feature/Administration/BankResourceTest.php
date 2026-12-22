@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Administration;
 
+use App\Filament\Cashier\Resources\Banks\BankResource as CashierBankResource;
 use App\Filament\Resources\BankResource;
 use App\Filament\Resources\BankResource\Pages\CreateBank;
 use App\Filament\Resources\BankResource\Pages\EditBank;
@@ -20,7 +21,6 @@ use App\Models\User;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\Testing\TestAction;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -61,11 +61,10 @@ class BankResourceTest extends TestCase
             $this->assertSame($allowed, $user->can('viewAny', BankAccountTransaction::class));
         }
 
-        $panel = Filament::getPanel('cashier');
-        $this->assertTrue($cashier->canAccessPanel($panel));
-        $this->assertFalse($inactive->canAccessPanel($panel));
-        $this->assertFalse($accountant->canAccessPanel($panel));
-        $this->assertFalse($this->admin->canAccessPanel($panel));
+        foreach ([[$cashier, true], [$inactive, false], [$accountant, false], [$this->admin, false]] as [$user, $allowed]) {
+            $this->actingAs($user);
+            $this->assertSame($allowed, CashierBankResource::canAccess());
+        }
 
         $this->get(BankResource::getUrl('edit', ['record' => $this->createBank('DBP')]))->assertOk();
     }
