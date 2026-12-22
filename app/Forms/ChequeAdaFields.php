@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Forms;
+
+use App\Enums\ModeOfPayments;
+use App\Models\BankAccount;
+use App\Models\DisbursementVoucher;
+use App\Models\Mop;
+use App\Models\NoticeOfCashAllocation;
+use Closure;
+use Filament\Forms\Components\Select;
+
+class ChequeAdaFields
+{
+    /**
+     * @param  Closure(): ?DisbursementVoucher  $voucher
+     */
+    public static function make(Closure $voucher): array
+    {
+        $fundClusterGroupId = fn () => $voucher()?->fund_cluster?->fund_cluster_group_id;
+        $requiresNca = function () use ($voucher): bool {
+            $fundCluster = $voucher()?->fund_cluster;
+
+            return in_array('101', [$fundCluster?->name, $fundCluster?->fund_cluster_group?->name], true);
+        };
+
+        return [
+            Select::make('mop_id')
+                ->label('Mode of Payment')
+                ->options(fn () => Mop::whereKey([...ModeOfPayments::getCheckPayments(), ...ModeOfPayments::getAdaPayments()])->pluck('name', 'id'))
+                ->required(),
+            Select::make('bank_account_id')
+                ->label('Bank Account')
+                ->options(function () use ($fundClusterGroupId) {
+                    if (blank($fundClusterGroupId())) {
+                        return [];
+                    }
+
+                    return BankAccount::query()
+                        ->with('bank')
+                        ->whereHas('fund_cluster_groups', fn ($query) => $query->whereKey($fundClusterGroupId()))
+                        ->get()
+                        ->mapWithKeys(fn ($account) => [
+                            $account->getKey() => trim(($account->bank?->name ? $account->bank->name.' - ' : '').$account->number),
+                        ]);
+                })
+                ->required()
+                ->reactive()
+                ->afterStateUpdated(fn (callable $set) => $set('notice_of_cash_allocation_id', null)),
+            Select::make('notice_of_cash_allocation_id')
+                ->label('Notice of Cash Allocation')
+                ->options(function ($get) use ($fundClusterGroupId) {
+                    if (blank($fundClusterGroupId()) || blank($get('bank_account_id'))) {
+                        return [];
+                    }
+
+                    return NoticeOfCashAllocation::query()
+                        ->eligibleForBankAccount((int) $get('bank_account_id'))
+                        ->where('fund_cluster_group_id', $fundClusterGroupId())
+                        ->where(fn ($query) => $query->whereNull('expiry_date')->orWhere('expiry_date', '>=', today()))
+                        ->orderBy('number')
+                        ->pluck('number', 'id');
+                })
+                ->visible($requiresNca)
+                ->required($requiresNca),
+        ];
+    }
+}

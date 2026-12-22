@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Policies\BankPolicy;
 use App\Policies\CashierPolicy;
 use App\Policies\NoticeOfCashAllocationPolicy;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -49,15 +50,15 @@ class AuthServiceProvider extends ServiceProvider
                     return false;
                 }
 
-                $office = $user->employee_information?->office_id;
+                if (app()->isLocal() && $user->canAccessPanel(Filament::getPanel('admin'))) {
+                    return true;
+                }
 
-                return $user->can('employee') && $office && in_array(
-                    $ability, config("cashier.grants.$office.$user->id", []), true
-                );
+                $office = $user->employee_information?->office;
+
+                return $user->can('employee') && $office && ($office->office_group_id === 4
+                    || in_array($ability, config("cashier.grants.$office->id.$user->id", []), true));
             });
         }
-
-        Gate::define('cashier.banks', fn (User $user): bool => $user->can('cashier.administer')
-            || ($user->can('employee') && $user->employee_information->office?->office_group_id === 4));
     }
 }

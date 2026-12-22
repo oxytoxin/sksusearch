@@ -2,19 +2,16 @@
 
 namespace App\Http\Livewire\Offices\Traits;
 
-use App\Enums\ModeOfPayments;
+use App\Forms\ChequeAdaFields;
 use App\Forms\Components\Flatpickr;
 use App\Forms\Components\RelatedDocumentsChecklist;
 use App\Http\Controllers\NotificationController;
 use App\Jobs\SendSmsJob;
-use App\Models\BankAccount;
 use App\Models\CategoryItemBudget;
 use App\Models\DisbursementVoucher;
 use App\Models\DisbursementVoucherStep;
 use App\Models\DvAdjustment;
 use App\Models\FundCluster;
-use App\Models\Mop;
-use App\Models\NoticeOfCashAllocation;
 use App\Models\TravelOrderType;
 use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
 use Closure;
@@ -502,59 +499,15 @@ trait OfficeDashboardActions
 
                     return auth()->user()->can('cashier.post') && $record->current_step_id == 17000 && blank($record->cheque_number) && $record->for_cancellation == false && blank($record->pending_return_step_id);
                 })
-                ->schema(function ($record) {
-                    $fundCluster = $record?->fund_cluster;
-                    $fundClusterGroupId = $fundCluster?->fund_cluster_group_id;
-                    $requiresNca = $fundCluster?->name === '101'
-                        || $fundCluster?->fund_cluster_group?->name === '101';
-
-                    return [
-                        Grid::make(2)
-                            ->schema([
-                                Placeholder::make('dv_number')->label('DV Number')->content(fn ($record) => $record->dv_number ?? 'N/A'),
-                                Placeholder::make('ors_burs')->label('ORS/BURS')->content(fn ($record) => $record->ors_burs ?? 'N/A'),
-                            ]),
-                        Placeholder::make('fund_cluster')->label('Fund Cluster')->content(fn ($record) => $record->fund_cluster->name ?? 'N/A'),
-                        Select::make('mop_id')
-                            ->label('Mode of Payment')
-                            ->options(Mop::whereKey([...ModeOfPayments::getCheckPayments(), ...ModeOfPayments::getAdaPayments()])->pluck('name', 'id'))
-                            ->required(),
-                        Select::make('bank_account_id')
-                            ->label('Bank Account')
-                            ->options(function () use ($fundClusterGroupId) {
-                                if (blank($fundClusterGroupId)) {
-                                    return [];
-                                }
-
-                                return BankAccount::query()
-                                    ->with('bank')
-                                    ->whereHas('fund_cluster_groups', fn ($query) => $query->whereKey($fundClusterGroupId))
-                                    ->get()
-                                    ->mapWithKeys(fn ($account) => [
-                                        $account->getKey() => trim(($account->bank?->name ? $account->bank->name.' - ' : '').$account->number),
-                                    ]);
-                            })
-                            ->required()
-                            ->reactive()
-                            ->afterStateUpdated(fn (callable $set) => $set('notice_of_cash_allocation_id', null)),
-                        Select::make('notice_of_cash_allocation_id')
-                            ->label('Notice of Cash Allocation')
-                            ->options(function ($get) use ($fundClusterGroupId) {
-                                if (blank($fundClusterGroupId) || blank($get('bank_account_id'))) {
-                                    return [];
-                                }
-
-                                return NoticeOfCashAllocation::query()
-                                    ->eligibleForBankAccount((int) $get('bank_account_id'))
-                                    ->where('fund_cluster_group_id', $fundClusterGroupId)
-                                    ->where(fn ($query) => $query->whereNull('expiry_date')->orWhere('expiry_date', '>=', today()))
-                                    ->orderBy('number')
-                                    ->pluck('number', 'id');
-                            })
-                            ->visible(fn () => $requiresNca)
-                            ->required(fn () => $requiresNca),
-                    ];
-                })
+                ->schema(fn ($record) => [
+                    Grid::make(2)
+                        ->schema([
+                            Placeholder::make('dv_number')->label('DV Number')->content(fn ($record) => $record->dv_number ?? 'N/A'),
+                            Placeholder::make('ors_burs')->label('ORS/BURS')->content(fn ($record) => $record->ors_burs ?? 'N/A'),
+                        ]),
+                    Placeholder::make('fund_cluster')->label('Fund Cluster')->content(fn ($record) => $record->fund_cluster->name ?? 'N/A'),
+                    ...ChequeAdaFields::make(fn () => $record),
+                ])
                 ->requiresConfirmation(),
             Action::make('cancel')
                 ->requiresConfirmation()

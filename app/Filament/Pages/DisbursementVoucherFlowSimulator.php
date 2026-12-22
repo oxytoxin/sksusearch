@@ -2,6 +2,7 @@
 
     namespace App\Filament\Pages;
 
+    use App\Forms\ChequeAdaFields;
     use App\Models\CategoryItemBudget;
     use App\Models\DisbursementVoucher;
     use App\Models\FundCluster;
@@ -240,7 +241,11 @@
         public function makeChequeAda(): void
         {
             $data = $this->chequeAdaForm->getState();
-            $this->runWorkflowAction(fn(DisbursementVoucher $voucher) => app(DisbursementVoucherWorkflowService::class)->makeChequeAda($voucher, $data['mop_id'], $data['cheque_number']), 'Cheque/ADA recorded.');
+            $this->runWorkflowAction(
+                fn(DisbursementVoucher $voucher) => app(DisbursementVoucherWorkflowService::class)->makeChequeAda($voucher, $data['mop_id'], '', $data),
+                'Cheque/ADA recorded.',
+                'chequeAdaData',
+            );
         }
 
         public function getSelectedVoucherProperty(): ?DisbursementVoucher
@@ -347,6 +352,7 @@
             $voucher = $this->selectedVoucher;
 
             return $voucher
+                && auth()->user()->can('cashier.post')
                 && $voucher->current_step_id == 17000
                 && blank($voucher->cheque_number)
                 && !$voucher->for_cancellation
@@ -549,17 +555,7 @@
         protected function chequeAdaFormSchema(): array
         {
             return [
-                Grid::make(2)->schema([
-                    Select::make('mop_id')
-                        ->label('Mode of Payment')
-                        ->options(fn() => Mop::pluck('name', 'id'))
-                        ->searchable()
-                        ->preload()
-                        ->required(),
-                    TextInput::make('cheque_number')
-                        ->label('Cheque number/ADA')
-                        ->required(),
-                ]),
+                Grid::make(2)->schema(ChequeAdaFields::make(fn() => $this->selectedVoucher)),
             ];
         }
 
@@ -592,7 +588,7 @@
                         }
                     }
 
-                    Notification::make()->title('Please check the highlighted fields.')->danger()->send();
+                    Notification::make()->title('Please check the highlighted fields.')->body($exception->getMessage())->danger()->send();
                     return;
                 }
 
@@ -632,7 +628,6 @@
             ]);
             $this->chequeAdaForm->fill([
                 'mop_id' => $voucher->mop_id ?? Mop::query()->value('id'),
-                'cheque_number' => 'TEST-ADA-'.now()->format('Ymd-His'),
             ]);
             $this->forwardForm->fill([
                 'remarks' => null,

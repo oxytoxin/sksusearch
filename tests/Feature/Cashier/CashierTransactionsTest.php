@@ -14,6 +14,7 @@ use App\Filament\Cashier\Resources\NoticeOfCashAllocations\NoticeOfCashAllocatio
 use App\Filament\Cashier\Resources\NoticeOfCashAllocations\Pages\CreateNoticeOfCashAllocation;
 use App\Filament\Cashier\Resources\NoticeOfCashAllocations\Pages\ViewNoticeOfCashAllocation;
 use App\Filament\Cashier\Resources\NoticeOfCashAllocations\RelationManagers\TransactionsRelationManager;
+use App\Filament\Pages\DisbursementVoucherFlowSimulator;
 use App\Http\Livewire\PettyCashVouchers\PettyCashFundReplenish;
 use App\Http\Livewire\Requisitioner\DisbursementVouchers\CashAdvanceReminders;
 use App\Models\BankAccount;
@@ -21,6 +22,7 @@ use App\Models\BankAccountTransaction;
 use App\Models\Campus;
 use App\Models\CheckStub;
 use App\Models\DisbursementVoucher;
+use App\Models\DisbursementVoucherStep;
 use App\Models\FundCluster;
 use App\Models\FundClusterGroup;
 use App\Models\IssuedPayment;
@@ -344,22 +346,58 @@ class CashierTransactionsTest extends TestCase
             ->assertCanSeeTableRecords($nca->transactions);
     }
 
-    public function test_cashier_office_staff_without_grants_reach_only_the_bank_screens(): void
+    public function test_active_cashier_office_staff_have_every_cashier_permission_without_grants(): void
     {
         $this->grant();
         $this->user->employee_information->office->update(['office_group_id' => 4]);
         $this->user->refresh();
-        $this->trust->update(['balance' => '321.09']);
 
-        $this->get('/cashier')->assertOk()->assertSee(['Banks', 'Bank Accounts'])
-            ->assertDontSee(['NCAs', 'Check Ranges', 'Bank Ledger', 'Deposits and Adjustments', 'Cashier Reports']);
-        foreach (['banks', 'banks/create', 'bank-accounts', 'bank-accounts/create', "bank-accounts/{$this->trust->id}/edit"] as $page) {
+        foreach (['banks', 'bank-accounts', 'check-stubs/create', 'notice-of-cash-allocations/create', 'bank-account-transactions', 'manage-direct-adjustments', 'report-of-checks-issued'] as $page) {
             $this->get("/cashier/$page")->assertOk();
         }
-        $this->get("/cashier/bank-accounts/{$this->trust->id}")->assertOk()->assertSee('321.09')->assertDontSee('Bank Ledger');
-        foreach (['check-stubs', 'check-stubs/create', 'notice-of-cash-allocations', 'bank-account-transactions', 'manage-direct-adjustments', 'report-of-checks-issued'] as $page) {
-            $this->get("/cashier/$page")->assertForbidden();
+        RecordDirectBankAdjustment::addition($this->trust->id, '100', BankAccountTransaction::CATEGORY_DEPOSIT, '2027-03-10');
+        $dv = $this->voucher('164', '100');
+        $this->issue($dv, 'ADA', $this->trust);
+        app(DisbursementVoucherWorkflowService::class)->cancelChequeAda($dv);
+        $this->assertSame('100.00', $this->trust->fresh()->balance);
+
+        $this->user->employee_information->update(['active' => false]);
+        $this->get('/cashier')->assertForbidden();
+        $this->assertFalse($this->user->fresh()->can('cashier.post'));
+    }
+
+    public function test_the_flow_simulator_records_a_check_locally_and_offers_no_payment_elsewhere(): void
+    {
+        foreach ([16000, 17000, 18000] as $id) {
+            DisbursementVoucherStep::create(['id' => $id, 'process' => 'Received in', 'recipient' => 'Cashier', 'sender' => 'by Cashier Staff', 'return_step_id' => 16000, 'enabled' => true]);
         }
+        $nca = $this->registerNca('500');
+        $dv = $this->voucher('101', '400.05');
+        $dv->update(['previous_step_id' => 16000, 'submitted_at' => now()]);
+        $mop = Mop::forceCreate(['id' => 1, 'name' => 'MDS Check']);
+        $this->actingAs(User::factory()->create(['email' => 'sksusearch@sksu.edu.ph']));
+        Filament::setCurrentPanel('admin');
+        $simulator = fn () => Livewire::test(DisbursementVoucherFlowSimulator::class)->set('selectedVoucherId', $dv->id);
+
+        $simulator()->assertDontSee('Record Cheque/ADA');
+
+        $this->app['env'] = 'local';
+        $loaded = fn () => $simulator()->set('chequeAdaData.mop_id', $mop->id)->set('chequeAdaData.bank_account_id', $this->mds->id);
+        $loaded()->assertSee('Record Cheque/ADA')
+            ->call('makeChequeAda')
+            ->assertHasErrors('chequeAdaData.notice_of_cash_allocation_id')
+            ->set('chequeAdaData.notice_of_cash_allocation_id', $nca->id)
+            ->call('makeChequeAda')
+            ->assertHasErrors('chequeAdaData.cheque_number');
+        $this->assertNull($dv->fresh()->cheque_number);
+
+        RegisterCheckStub::handle($this->mds->id, '000998', '000999');
+        $loaded()->set('chequeAdaData.notice_of_cash_allocation_id', $nca->id)
+            ->call('makeChequeAda')
+            ->assertHasNoErrors();
+
+        $this->assertSame('000998', $dv->fresh()->cheque_number);
+        $this->assertSame('99.95', $nca->fresh()->remaining_amount);
     }
 
     private function grant(string ...$abilities): void

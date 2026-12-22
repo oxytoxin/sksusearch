@@ -56,9 +56,9 @@ class BankResourceTest extends TestCase
             $this->assertSame([false, false, false, false], $can($accountant));
         }
 
-        foreach ([$this->admin, $cashier] as $user) {
-            $this->assertFalse($user->can('create', CheckStub::class));
-            $this->assertFalse($user->can('viewAny', BankAccountTransaction::class));
+        foreach ([[$this->admin, false], [$cashier, true]] as [$user, $allowed]) {
+            $this->assertSame($allowed, $user->can('create', CheckStub::class));
+            $this->assertSame($allowed, $user->can('viewAny', BankAccountTransaction::class));
         }
 
         $panel = Filament::getPanel('cashier');

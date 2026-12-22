@@ -14,19 +14,21 @@ This is the integration boundary for workstreams A–E. V1 remains the applicati
 
 - The admin panel is `/admin` and is restricted to the v1 admin account.
 - The employee panel is `/employee`, uses the v1 `web` guard and Jetstream login/logout, and accepts active employees. Its home is the existing v1 dashboard, not a second login or a v2 redirect.
-- The cashier panel is `/cashier`, uses the same guard and login, and accepts only users with explicit cashier grants. Reporting does not grant posting, adjustment, cancellation or administration.
+- The cashier panel is `/cashier`, uses the same guard and login, and accepts only users with a cashier permission. Reporting does not grant posting, adjustment, cancellation or administration.
 - The existing `/cashier/dashboard` route remains available until its replacement is tested. Navigation must use local named routes, never `APP_V1_URL`, `APP_V2_URL` or a hard-coded v2 origin.
 - Workstreams own only their assigned resource folders and separate tests. Shared models, policies, providers, routes, navigation, views and services return through the integrator.
 
 ## Authorization contract
 
-`employee` gates the employee panel. Cashier grants are `report`, `post`, `adjust`, `cancel` and `administer`, scoped by office and user in `config/cashier.php`. The opening date is intentionally unset until Finance certifies it; posting and cancellation stay denied while it is unset or invalid. Admin, employee, cashier and each resource policy must deny by default.
+`employee` gates the employee panel. The cashier permissions are `report`, `post`, `adjust`, `cancel` and `administer`. Active employees whose office is in office group 4 (Cashier's Offices) hold all of them. `config/cashier.php` can grant one to a person in another office; `grants` is empty.
+
+The opening date stays unset until Finance certifies it. Posting, adjustment and cancellation are denied while it is unset or invalid.
+
+When `APP_ENV` is `local`, the opening date defaults to 2026-01-01 and the admin account holds every cashier permission, so the voucher flow simulator can record a check or ADA. The account still needs a balance, a check range for checks and an NCA for fund 101, as in production.
 
 Registering a Notice of Cash Allocation (NCA) credits a bank account, so it needs `post`, not `administer`. A registered NCA cannot be edited. `administer` covers banks, bank accounts and check stubs.
 
-Three groups can create and edit banks and bank accounts, through `BankPolicy`: the admin account, active employees whose office is in office group 4 (Cashier's Offices), and holders of `administer`. The `cashier.banks` gate covers the last two and opens the cashier panel to them, where they also see account balances. It gives no access to check ranges, NCAs, ledgers, adjustments or reports, and nobody can delete a bank or account.
-
-Which people hold each grant still needs approval; `grants` stays empty until then.
+Holders of `administer` and the admin account can create and edit banks and bank accounts, through `BankPolicy`. Nobody can delete either.
 
 ## Payment contract
 
@@ -56,12 +58,6 @@ The admin panel cannot delete a petty cash fund, even one with no entries.
 
 Do not copy v2's activity design attachments (IDs 5, 6, 27, 28 and 29); they are test data. Their downloads show "This file is missing from storage." This does not cover travel order or other attachments.
 
-Redirect v2's `/activity-designs`, `/submitted-activity-designs`, `/signatory-activity-designs` and `/signed-activity-designs` to the same paths under `/employee`. Record IDs and the `/create`, `/{id}` and `/{id}/edit` suffixes are unchanged.
-
-Redirect v2's voucher links to these routes:
-
-- `/disbursement-vouchers` to `requisitioner.disbursement-vouchers.index`
-- `/disbursement-vouchers/create?voucher_subtype_id=X` to `requisitioner.disbursement-vouchers.create` with subtype `X`
-- `/disbursement-vouchers/{id}/print` to `disbursement-vouchers.show`
+v2 was not really used in production, so its old links need no redirects.
 
 The MySQL 8 rehearsal must include one admin delete, which reads `information_schema.columns`, and the five cashier reports.

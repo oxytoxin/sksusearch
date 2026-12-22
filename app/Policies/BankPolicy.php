@@ -24,6 +24,6 @@ class BankPolicy extends CashierPolicy
 
     private function managesBanks(User $user): bool
     {
-        return $user->can('cashier.banks') || $user->canAccessPanel(Filament::getPanel('admin'));
+        return $user->can('cashier.administer') || $user->canAccessPanel(Filament::getPanel('admin'));
     }
 }
