@@ -90,6 +90,11 @@
         {
             return [
                 EditAction::make('edit')
+                    ->mutateRecordDataUsing(fn ($data, $record) => [
+                        ...$data,
+                        'valid_from' => $record->valid_from->toDateString(),
+                        'valid_to' => $record->valid_to?->toDateString(),
+                    ])
                     ->action(function ($data, $record) {
                         $record->update($data);
                         Notification::make()->title('Saved.')->success()->send();
