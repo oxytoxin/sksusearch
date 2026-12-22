@@ -1,9 +1,6 @@
 <?php
 
-use App\Http\Livewire\Accounting\AccountingDashboard;
 use App\Http\Livewire\Cashier\CashierDashboard;
-use App\Http\Livewire\Icu\IcuDashboard;
-use App\Http\Livewire\Signatory\TravelOrders\TravelOrdersIndex;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([

@@ -12,6 +12,7 @@ class PromptSignature extends Component
     use WithFileUploads;
 
     public $uploadedSignature;
+
     public $activeTab = 'draw';
 
     public function setActiveTab($tab)
@@ -32,9 +33,10 @@ class PromptSignature extends Component
         Signature::query()->updateOrCreate([
             'user_id' => auth()->id(),
         ], [
-            'content' => $data
+            'content' => $data,
         ]);
         Notification::make()->title('Operation Success')->body('Signature was saved to your account.')->success()->send();
+
         return redirect()->route('requisitioner.dashboard');
     }
 
@@ -44,14 +46,14 @@ class PromptSignature extends Component
             'uploadedSignature' => 'required|image|mimes:png,jpg,jpeg|max:2048',
         ], [
             'uploadedSignature.required' => 'Please choose an image file first.',
-            'uploadedSignature.image'    => 'The file must be an image.',
-            'uploadedSignature.mimes'    => 'Only PNG or JPG images are allowed.',
-            'uploadedSignature.max'      => 'Image size must not exceed 2MB.',
+            'uploadedSignature.image' => 'The file must be an image.',
+            'uploadedSignature.mimes' => 'Only PNG or JPG images are allowed.',
+            'uploadedSignature.max' => 'Image size must not exceed 2MB.',
         ]);
 
         $file = $this->uploadedSignature;
-        $base64 = 'data:' . $file->getMimeType() . ';base64,'
-            . base64_encode($file->get());
+        $base64 = 'data:'.$file->getMimeType().';base64,'
+            .base64_encode($file->get());
 
         Signature::query()->updateOrCreate([
             'user_id' => auth()->id(),
@@ -60,6 +62,7 @@ class PromptSignature extends Component
         ]);
 
         Notification::make()->title('Operation Success')->body('Signature was saved to your account.')->success()->send();
+
         return redirect()->route('requisitioner.dashboard');
     }
 }

@@ -2,14 +2,15 @@
 
 namespace App\Http\Livewire\Requisitioner;
 
-use Livewire\Component;
 use App\Models\EmployeeInformation;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
+use Livewire\Component;
 
 class PromptContactNumber extends Component
 {
     public $contact_number;
+
     public $showModal = false;
 
     protected $listeners = ['openContactNumberModal' => 'openModal'];
