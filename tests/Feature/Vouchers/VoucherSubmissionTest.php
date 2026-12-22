@@ -24,6 +24,7 @@ use App\Models\TravelOrderType;
 use App\Models\User;
 use App\Models\VoucherSubType;
 use App\Models\VoucherType;
+use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -192,6 +193,20 @@ class VoucherSubmissionTest extends TestCase
         Livewire::test(CashAdvanceReminders::class)->assertCanNotSeeTableRecords([$reminder]);
         $this->actingAs($this->user);
         $this->assertSame(0, DisbursementVoucher::forLiquidation()->count());
+    }
+
+    public function test_an_activity_voucher_with_blank_dates_can_be_paid(): void
+    {
+        DisbursementVoucherStep::create(['id' => 18000, 'process' => 'Cheque/ADA made for', 'recipient' => 'Requisitioner', 'sender' => 'by Cashier Staff', 'return_step_id' => 3000, 'enabled' => true]);
+        $voucher = DisbursementVoucher::create([
+            'voucher_subtype_id' => $this->subtype(3, 1)->id, 'user_id' => $this->user->id, 'signatory_id' => $this->user->id, 'payee' => 'Test Employee',
+            'tracking_number' => 'dv-3', 'current_step_id' => 17000, 'submitted_at' => now(), 'other_details' => ['activity_date_from' => '', 'activity_date_to' => ''],
+        ]);
+
+        app(DisbursementVoucherWorkflowService::class)->makeChequeAda($voucher, Mop::sole()->id, '1001');
+
+        $this->assertSame('1001', $voucher->fresh()->cheque_number);
+        $this->assertNull($voucher->cash_advance_reminder()->sole()->voucher_end_date);
     }
 
     public function test_a_petty_cash_voucher_prints_when_its_signatory_has_no_office(): void

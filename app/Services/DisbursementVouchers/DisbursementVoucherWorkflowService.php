@@ -630,7 +630,7 @@ class DisbursementVoucherWorkflowService
     {
         return $voucher->travel_order()->exists()
             ? $voucher->travel_order->date_to
-            : ($voucher->other_details['activity_date_to'] ?? null);
+            : (($voucher->other_details['activity_date_to'] ?? null) ?: null);
     }
 
     private function liquidationPeriodEndDate(DisbursementVoucher $voucher, ?string $endDate): ?string
