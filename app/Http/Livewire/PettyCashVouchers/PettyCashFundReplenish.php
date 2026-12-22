@@ -56,6 +56,7 @@ class PettyCashFundReplenish extends Component implements HasActions, HasForms, 
         return DisbursementVoucher::query()
             ->whereUserId(auth()->id())
             ->where('cheque_number', '<>', '')
+            ->whereNull('cancelled_at')
             ->whereVoucherSubtypeId(69);
     }
 

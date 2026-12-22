@@ -38,6 +38,7 @@ class Sidenav extends Component
             ->whereNot('voucher_subtype_id', 69)
             ->whereUserId(auth()->id())
             ->whereNotNull('cheque_number')
+            ->whereNull('cancelled_at')
             ->count();
         $lr_to_sign = LiquidationReport::whereSignatoryId(auth()->id())->whereNull('cancelled_at')->count();
         $to_to_sign = TravelOrder::query()

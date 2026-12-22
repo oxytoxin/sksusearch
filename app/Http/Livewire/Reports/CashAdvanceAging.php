@@ -157,7 +157,8 @@ class CashAdvanceAging extends Component
                 $q->whereDoesntHave('liquidation_report', fn ($lr) => $lr->whereNull('cancelled_at'))
                     ->whereRelation('voucher_subtype', 'voucher_type_id', 1)
                     ->where('voucher_subtype_id', '!=', 69)
-                    ->whereNotNull('cheque_number');
+                    ->whereNotNull('cheque_number')
+                    ->whereNull('cancelled_at');
 
                 if (filled($fundId)) {
                     $q->where('fund_cluster_id', $fundId);

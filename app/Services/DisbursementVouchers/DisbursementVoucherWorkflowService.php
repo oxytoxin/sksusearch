@@ -610,6 +610,12 @@ class DisbursementVoucherWorkflowService
                 ]);
             }
 
+            if ($voucher->petty_cash_fund_records()->exists()) {
+                throw ValidationException::withMessages([
+                    'voucher' => 'This payment was already added to the petty cash fund and can no longer be cancelled.',
+                ]);
+            }
+
             $payment = IssuedPayment::sinceOpening()
                 ->where('disbursement_voucher_id', $voucher->getKey())
                 ->where('serial_number', $voucher->cheque_number)
@@ -883,7 +889,7 @@ class DisbursementVoucherWorkflowService
     {
         return $voucher->travel_order()->exists()
             ? $voucher->travel_order->date_to
-            : ($voucher->other_details['activity_date_to'] ?? null);
+            : (($voucher->other_details['activity_date_to'] ?? null) ?: null);
     }
 
     private function liquidationPeriodEndDate(DisbursementVoucher $voucher, ?string $endDate): ?string

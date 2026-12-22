@@ -59,9 +59,11 @@ class CheckCashAdvanceReminders extends Command
         // get all disbursement that is not liquidated
         // $cashAdvances = CaReminderStep::with('disbursement_voucher.liquidation_report',function($query){
         $cashAdvances = CaReminderStep::whereHas('disbursement_voucher', function ($query) {
-            $query->whereHas('liquidation_report', function ($query) {
-                $query->where('current_step_id', '<', 8000);
-            })->orDoesntHave('liquidation_report');
+            $query->whereNull('cancelled_at')->where(function ($query) {
+                $query->whereHas('liquidation_report', function ($query) {
+                    $query->where('current_step_id', '<', 8000);
+                })->orDoesntHave('liquidation_report');
+            });
         })->where('status', 'On-Going')->get();
 
         foreach ($cashAdvances as $record) {

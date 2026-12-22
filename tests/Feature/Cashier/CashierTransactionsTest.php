@@ -14,6 +14,8 @@ use App\Filament\Cashier\Resources\NoticeOfCashAllocations\NoticeOfCashAllocatio
 use App\Filament\Cashier\Resources\NoticeOfCashAllocations\Pages\CreateNoticeOfCashAllocation;
 use App\Filament\Cashier\Resources\NoticeOfCashAllocations\Pages\ViewNoticeOfCashAllocation;
 use App\Filament\Cashier\Resources\NoticeOfCashAllocations\RelationManagers\TransactionsRelationManager;
+use App\Http\Livewire\PettyCashVouchers\PettyCashFundReplenish;
+use App\Http\Livewire\Requisitioner\DisbursementVouchers\CashAdvanceReminders;
 use App\Models\BankAccount;
 use App\Models\BankAccountTransaction;
 use App\Models\Campus;
@@ -26,7 +28,10 @@ use App\Models\Mop;
 use App\Models\NoticeOfCashAllocation;
 use App\Models\NoticeOfCashAllocationTransaction;
 use App\Models\Office;
+use App\Models\Position;
 use App\Models\User;
+use App\Models\VoucherSubType;
+use App\Models\VoucherType;
 use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
 use Closure;
 use Filament\Facades\Filament;
@@ -108,6 +113,54 @@ class CashierTransactionsTest extends TestCase
 
         app(DisbursementVoucherWorkflowService::class)->cancelChequeAda($dv);
         $this->assertSame(NoticeOfCashAllocation::STATUS_ACTIVE, $nca->fresh()->status);
+    }
+
+    public function test_a_cancelled_check_cannot_replenish_petty_cash_and_a_replenished_check_cannot_be_cancelled(): void
+    {
+        $fund = $this->user->petty_cash_fund()->create(['campus_id' => Campus::first()->id]);
+        RegisterCheckStub::handle($this->trust->id, '000001', '000002');
+        RecordDirectBankAdjustment::addition($this->trust->id, '300', BankAccountTransaction::CATEGORY_DEPOSIT, '2027-03-10');
+        [$cancelled, $kept] = [$this->voucher('164', '100'), $this->voucher('164', '150')];
+        $workflow = app(DisbursementVoucherWorkflowService::class);
+
+        $this->issue($cancelled, 'Commercial Check', $this->trust);
+        $workflow->cancelChequeAda($cancelled, 'Spoiled');
+        $this->issue($kept, 'Commercial Check', $this->trust);
+        foreach ([$cancelled, $kept] as $dv) {
+            Livewire::test(PettyCashFundReplenish::class)->set('disbursement_voucher_id', $dv->id)->call('replenish');
+        }
+
+        $this->assertSame(['150.00'], $fund->petty_cash_fund_records()->pluck('running_balance')->all());
+        $this->assertRejected('voucher', fn () => $workflow->cancelChequeAda($kept, 'Spoiled'));
+        $this->assertSame('150.00', $this->trust->fresh()->balance);
+    }
+
+    public function test_a_cancelled_cash_advance_no_longer_needs_liquidation(): void
+    {
+        VoucherSubType::create(['id' => 3, 'name' => 'Activity', 'voucher_type_id' => VoucherType::create(['id' => 1, 'name' => 'Cash Advances', 'voucher_category_id' => 1])->id]);
+        RecordDirectBankAdjustment::addition($this->trust->id, '100', BankAccountTransaction::CATEGORY_DEPOSIT, '2027-03-10');
+        $dv = $this->voucher('164', '100');
+        $dv->update(['voucher_subtype_id' => 3, 'other_details' => ['activity_date_from' => '', 'activity_date_to' => '']]);
+
+        $this->issue($dv, 'ADA', $this->trust);
+        $this->assertSame([$dv->id], DisbursementVoucher::forLiquidation()->pluck('id')->all());
+        $reminder = $dv->cash_advance_reminder()->sole();
+        $reminder->update(['step' => 2]);
+        [, $accountant] = array_map(function (array $holder) {
+            [$name, $officeId, $positionId] = $holder;
+            Office::forceCreate(['id' => $officeId, 'name' => $name, 'code' => $name, 'campus_id' => Campus::first()->id]);
+            Position::forceCreate(['id' => $positionId, 'code' => $name, 'description' => $name]);
+            $user = User::factory()->create();
+            $user->employee_information()->create(['full_name' => $name, 'office_id' => $officeId, 'position_id' => $positionId]);
+
+            return $user;
+        }, [['President', 51, 34], ['Accountant', 3, 15]]);
+        Livewire::actingAs($accountant)->test(CashAdvanceReminders::class)->assertCanSeeTableRecords([$reminder]);
+
+        $this->actingAs($this->user);
+        app(DisbursementVoucherWorkflowService::class)->cancelChequeAda($dv);
+        $this->assertSame([], DisbursementVoucher::forLiquidation()->pluck('id')->all());
+        Livewire::actingAs($accountant)->test(CashAdvanceReminders::class)->assertCanNotSeeTableRecords([$reminder]);
     }
 
     public function test_an_nca_pays_through_its_expiry_date_and_not_after(): void
