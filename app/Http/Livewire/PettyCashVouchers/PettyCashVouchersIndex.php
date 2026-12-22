@@ -53,40 +53,41 @@ class PettyCashVouchersIndex extends Component implements HasTable
                 ->button()
                 ->outlined()
                 ->action(function ($record, $data) {
-                    if ($data['amount_paid'] > $record->amount_granted) {
-                        $balance = PettyCashFundRecord::wherePettyCashFundId($record->petty_cash_fund_id)->latest()->first()?->running_balance;
-                        if ($balance - ($data['amount_paid'] - $record->amount_granted) < 0) {
+                    $record = DB::transaction(function () use ($record, $data) {
+                        $fund = auth()->user()->petty_cash_fund()->lockForUpdate()->findOrFail($record->petty_cash_fund_id);
+                        $voucher = PettyCashVoucher::where('petty_cash_fund_id', $fund->id)->lockForUpdate()->findOrFail($record->id);
+                        if ($voucher->is_liquidated) {
+                            return null;
+                        }
+
+                        $balance = $fund->latest_petty_cash_fund_record?->running_balance ?? '0.00';
+                        $net = bcsub($voucher->amount_granted, $data['amount_paid'], 2);
+                        $remaining = bcadd($balance, $net, 2);
+                        if ($net < 0 && $remaining < 0) {
                             Notification::make()->title('Insufficient petty cash fund balance for reimbursement.')->warning()->send();
-                            return;
-                        }
-                    }
 
-                    DB::beginTransaction();
-                    $record->update([
-                        'amount_paid' => $data['amount_paid'],
-                        'is_liquidated' => true,
-                    ]);
-                    if ($record->net_amount != 0) {
-                        if ($record->net_amount > 0) {
-                            $record->petty_cash_fund_records()->create([
-                                'type' => PettyCashFundRecord::REFUND,
-                                'nature_of_payment' => 'Petty Cash Voucher Refund',
-                                'amount' => $record->net_amount,
-                                'petty_cash_fund_id' => $record->petty_cash_fund_id,
-                                'running_balance' => (PettyCashFundRecord::wherePettyCashFundId($record->petty_cash_fund_id)->latest()->first()?->running_balance ?? 0) + $record->net_amount,
-                            ]);
-                        } else {
-                            $record->petty_cash_fund_records()->create([
-                                'type' => PettyCashFundRecord::REIMBURSEMENT,
-                                'nature_of_payment' => 'Petty Cash Voucher Reimbursement',
-                                'amount' => abs($record->net_amount),
-                                'petty_cash_fund_id' => $record->petty_cash_fund_id,
-                                'running_balance' => (PettyCashFundRecord::wherePettyCashFundId($record->petty_cash_fund_id)->latest()->first()?->running_balance ?? 0) - abs($record->net_amount),
+                            return null;
+                        }
+
+                        $voucher->update(['amount_paid' => $data['amount_paid'], 'is_liquidated' => true]);
+                        if ($net != 0) {
+                            $voucher->petty_cash_fund_records()->create([
+                                'type' => $net > 0 ? PettyCashFundRecord::REFUND : PettyCashFundRecord::REIMBURSEMENT,
+                                'nature_of_payment' => $net > 0 ? 'Petty Cash Voucher Refund' : 'Petty Cash Voucher Reimbursement',
+                                'amount' => ltrim($net, '-'),
+                                'petty_cash_fund_id' => $fund->id,
+                                'running_balance' => $remaining,
                             ]);
                         }
+
+                        return $voucher;
+                    });
+
+                    if (! $record) {
+                        return;
                     }
 
-                    // Send SMS notification to requisitioner
+                    $this->petty_cash_fund->unsetRelation('latest_petty_cash_fund_record');
                     $record->load(['requisitioner.employee_information']);
                     $trackingNumber = $record->tracking_number;
                     $amountPaidFormatted = number_format($data['amount_paid'], 2);
@@ -121,8 +122,6 @@ class PettyCashVouchersIndex extends Component implements HasTable
                     }
                     // ========== SMS NOTIFICATION END ==========
 
-                    DB::commit();
-
                     // ========== REALTIME NOTIFICATION ==========
                     try {
                         if ($requisitioner) {
@@ -143,7 +142,7 @@ class PettyCashVouchersIndex extends Component implements HasTable
                 ->icon('heroicon-o-cash')
                 ->form(function ($record) {
                     return [
-                        TextInput::make('amount_paid')->minValue(0)->label('Amount Paid')->numeric()->required(),
+                        TextInput::make('amount_paid')->minValue(0)->label('Amount Paid')->numeric()->rule('decimal:0,2')->required(),
                     ];
                 })
                 ->visible(fn ($record) => !$record->is_liquidated)

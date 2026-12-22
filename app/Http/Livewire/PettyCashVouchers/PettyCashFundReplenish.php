@@ -73,25 +73,28 @@ class PettyCashFundReplenish extends Component implements HasTable
     {
         $this->form->validate();
         $replenished = DB::transaction(function () {
+            $fund = auth()->user()->petty_cash_fund()->lockForUpdate()->findOrFail($this->petty_cash_fund->id);
             $dv = DisbursementVoucher::query()
                 ->whereKey($this->disbursement_voucher_id)
                 ->whereUserId(auth()->id())
-                ->whereNotNull('cheque_number')
+                ->where('cheque_number', '<>', '')
                 ->whereVoucherSubtypeId(69)
                 ->lockForUpdate()
                 ->first();
 
-            if (!$dv || $this->replenishmentRecords()->where('recordable_id', $dv->id)->exists()) {
+            if (!$dv || $this->replenishmentRecords()->where('recordable_id', $dv->id)->exists() || $dv->disbursement_voucher_particulars->isEmpty()) {
                 return false;
             }
 
+            $balance = $fund->latest_petty_cash_fund_record?->running_balance ?? '0.00';
             foreach ($dv->disbursement_voucher_particulars as $particular) {
+                $balance = bcadd($balance, $particular->amount, 2);
                 $dv->petty_cash_fund_records()->create([
                     'type' => PettyCashFundRecord::REPLENISHMENT,
                     'nature_of_payment' => $particular->purpose,
                     'amount' => $particular->amount,
                     'petty_cash_fund_id' => $this->petty_cash_fund->id,
-                    'running_balance' => ((PettyCashFundRecord::wherePettyCashFundId($this->petty_cash_fund->id)->latest()->first()?->running_balance) ?? 0) + $particular->amount,
+                    'running_balance' => $balance,
                 ]);
             }
 
