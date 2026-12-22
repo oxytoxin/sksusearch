@@ -8,8 +8,10 @@ use App\Models\BankAccountTransaction;
 use App\Models\CheckStub;
 use App\Models\IssuedPayment;
 use App\Models\NoticeOfCashAllocation;
+use App\Models\NoticeOfCashAllocationTransaction;
 use App\Models\User;
 use App\Policies\CashierPolicy;
+use App\Policies\NoticeOfCashAllocationPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -25,7 +27,8 @@ class AuthServiceProvider extends ServiceProvider
         BankAccount::class => CashierPolicy::class,
         BankAccountTransaction::class => CashierPolicy::class,
         CheckStub::class => CashierPolicy::class,
-        NoticeOfCashAllocation::class => CashierPolicy::class,
+        NoticeOfCashAllocation::class => NoticeOfCashAllocationPolicy::class,
+        NoticeOfCashAllocationTransaction::class => CashierPolicy::class,
     ];
 
     /**

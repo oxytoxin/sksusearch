@@ -8,8 +8,12 @@ use App\Models\BankAccount;
 use App\Models\BankAccountTransaction;
 use App\Models\Campus;
 use App\Models\DisbursementVoucher;
+use App\Models\FundCluster;
+use App\Models\FundClusterGroup;
 use App\Models\IssuedPayment;
 use App\Models\Mop;
+use App\Models\NoticeOfCashAllocation;
+use App\Models\NoticeOfCashAllocationTransaction;
 use App\Models\Office;
 use App\Models\User;
 use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
@@ -58,6 +62,22 @@ class ContractsTest extends TestCase
         $this->assertFalse($user->canAny(['cashier.cancel', 'cashier.adjust', 'cashier.administer']));
         $this->expectException(AuthorizationException::class);
         app(DisbursementVoucherWorkflowService::class)->makeChequeAda(new DisbursementVoucher, 3, '');
+    }
+
+    public function test_registering_an_nca_requires_posting_rights_after_opening(): void
+    {
+        $poster = $this->employee(['post']);
+        $this->assertFalse($poster->can('create', NoticeOfCashAllocation::class));
+
+        config(['cashier.opening_date' => today()->toDateString()]);
+        $this->assertTrue($poster->can('create', NoticeOfCashAllocation::class));
+        $this->assertTrue($poster->can('viewAny', NoticeOfCashAllocationTransaction::class));
+        $this->assertFalse($poster->can('create', BankAccount::class));
+
+        $administrator = $this->employee(['administer']);
+        $this->assertFalse($administrator->can('create', NoticeOfCashAllocation::class));
+        $this->assertFalse($administrator->can('update', new NoticeOfCashAllocation));
+        $this->assertTrue($administrator->can('create', BankAccount::class));
     }
 
     public function test_employee_updates_require_ownership_and_an_editable_state(): void
@@ -111,12 +131,14 @@ class ContractsTest extends TestCase
     {
         $user = $this->employee(['post', 'cancel']);
         config(['cashier.opening_date' => today()->toDateString()]);
-        $account = BankAccount::firstOrFail();
+        $group = FundClusterGroup::where('name', '164')->sole();
+        $cluster = FundCluster::create(['name' => '164', 'fund_cluster_group_id' => $group->id]);
+        $account = $group->bank_accounts()->firstOrFail();
         $account->update(['balance' => '1000.00']);
         $ada = Mop::create(['name' => 'ADA']);
         $dv = DisbursementVoucher::create([
             'user_id' => $user->id, 'signatory_id' => $user->id, 'voucher_subtype_id' => 69,
-            'payee' => 'Custodian', 'tracking_number' => 'test', 'current_step_id' => 17000, 'gross_amount' => '123.45',
+            'payee' => 'Custodian', 'tracking_number' => 'test', 'fund_cluster_id' => $cluster->id, 'current_step_id' => 17000, 'gross_amount' => '123.45',
         ]);
         $workflow = app(DisbursementVoucherWorkflowService::class);
         $workflow->makeChequeAda($dv, $ada->id, '', ['bank_account_id' => $account->id]);
@@ -125,11 +147,17 @@ class ContractsTest extends TestCase
         $this->assertTrue($payment->posted_by->is($user));
         $this->assertTrue($payment->issued_by->is($user));
         $this->assertTrue($payment->bank_account_transaction->source->is($payment));
+        $this->travel(1)->day();
         $workflow->cancelChequeAda($dv, 'Incorrect amount');
         $this->assertSame('1000.00', $account->fresh()->balance);
-        $this->assertTrue($payment->refresh()->isCancelled());
+        $payment = IssuedPayment::sinceOpening()->sole();
+        $this->assertTrue($payment->isCancelled());
+        $this->assertFalse($payment->isIssued());
         $this->assertTrue($payment->cancelled_by->is($user));
-        $this->assertSame(1, IssuedPayment::sinceOpening()->count());
-        $this->assertSame(['-123.45', '123.45'], BankAccountTransaction::sinceOpening()->orderBy('id')->pluck('balance_change')->all());
+        $this->assertSame('123.45', $payment->amount);
+        $this->assertSame([
+            today()->subDay()->toDateString() => '-123.45',
+            today()->toDateString() => '123.45',
+        ], BankAccountTransaction::sinceOpening()->orderBy('id')->pluck('balance_change', 'transacted_at')->all());
     }
 }

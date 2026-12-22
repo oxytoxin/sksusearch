@@ -22,11 +22,21 @@ This is the integration boundary for workstreams A–E. V1 remains the applicati
 
 `employee` gates the employee panel. Cashier grants are `report`, `post`, `adjust`, `cancel` and `administer`, scoped by office and user in `config/cashier.php`. The opening date is intentionally unset until Finance certifies it; posting and cancellation stay denied while it is unset or invalid. Admin, employee, cashier and each resource policy must deny by default.
 
+Registering a Notice of Cash Allocation (NCA) credits a bank account, so it needs `post`, not `administer`. A registered NCA cannot be edited. `administer` covers banks, bank accounts and check stubs. Which people hold each grant still needs approval; `grants` stays empty until then.
+
 ## Payment contract
 
 `DisbursementVoucherWorkflowService::makeChequeAda()` is the single posting entry point. It locks the voucher, bank account, check range and NCA as applicable, rejects duplicate serials and insufficient balances, creates one `IssuedPayment` plus its bank and NCA ledger entries, and records the actor. `cancelChequeAda()` is the only reversal entry point; it locks the matching open cashier payment, posts exactly one reversion for each affected ledger, restores balances, marks the payment cancelled and records the actor. No workstream may write those tables directly for a cashier post or reversal.
 
-`IssuedPayment::sinceOpening()`, `BankAccountTransaction::sinceOpening()` and `NoticeOfCashAllocationTransaction::sinceOpening()` are the report boundary. They exclude retained pre-launch evidence, legacy sources, cancelled balance effects and rows before the certified opening date. Historical rows must remain available for retention and audit but must not enter new cashier totals.
+`sinceOpening()` selects the cashier period, regardless of cancellation status. All three models require `created_at` and the business date (`issued_at` for payments, `transacted_at` for ledger entries) on or after the certified opening date in Manila. An unset, invalid or future opening date returns no rows. `IssuedPayment` also requires source `cashier` and `affects_balance = true`. Never replay retained evidence into the ledgers.
+
+Keep a cancelled payment in the issue register with its original amount and `affects_balance` unchanged. Count it once in gross issuance by `issued_at`. Use `isIssued()` for currently active totals and `isCancelled()` for the cancellation breakdown. For cancellation activity by period use `cancelled_at`. Advice of Checks Issued and Cancelled and SLIIE need the cancelled rows.
+
+For bank and NCA movement, sum signed `balance_change` by `transacted_at`. Keep both the debit and its reversion. A ₱100 issue in April cancelled in May contributes −₱100 in April and +₱100 in May, net zero across both months. Filtering out the original debit would overstate the balance.
+
+Workstream D owns `cashierActions()` in `OfficeDashboardActions`, the screen that issues and cancels payments. Changes to the rest of that trait go through the integrator, because voucher, signatory and OIC pages share it.
+
+Certified opening balances belong to the cutover step, which the integrator owns. The step runs once, after Finance certifies the figures, and writes `beginning_balance` entries dated on the opening date. No cashier screen may post `beginning_balance`, and direct adjustments must reject it. An opening NCA whose cash is already in the certified bank balance gets an NCA entry with no bank credit.
 
 ## Petty cash and cutover
 
