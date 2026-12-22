@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\InternetAccountNumberResource\Pages;
 use App\Models\Campus;
 use App\Models\InternetAccountNumber;
@@ -16,7 +17,11 @@ use Filament\Tables\Table;
 
 class InternetAccountNumberResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = InternetAccountNumber::class;
+
+    protected static ?string $recordTitleAttribute = 'account_number';
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-wifi';
 
@@ -25,6 +30,11 @@ class InternetAccountNumberResource extends Resource
     protected static string | \UnitEnum | null $navigationGroup = 'Vouchers';
 
     protected static ?string $navigationLabel = 'Internet Accounts';
+
+    protected static function referenceNames(): array
+    {
+        return ['internet_account_number'];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -63,9 +73,10 @@ class InternetAccountNumberResource extends Resource
             ->recordActions([
                 EditAction::make()
                 ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                // Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
 

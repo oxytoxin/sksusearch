@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\SupplyResource\Pages;
 
 use App\Filament\Resources\SupplyResource;
-use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
 class EditSupply extends EditRecord
@@ -15,7 +14,7 @@ class EditSupply extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-           // Actions\DeleteAction::make(),
+            SupplyResource::deleteAction(),
         ];
     }
 

@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\DailyTravelExpensesResource\Pages;
 use App\Models\Dte;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -30,7 +31,10 @@ class DailyTravelExpensesResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('philippine_region_id')->label('Region')->disabled()->required(),
+                Select::make('philippine_region_id')
+                    ->label('Region')
+                    ->relationship('philippine_region', 'region_description')
+                    ->disabled(),
                 TextInput::make('amount')->integer()->minValue(0)->required(),
             ]);
     }

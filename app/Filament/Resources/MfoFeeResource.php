@@ -2,6 +2,7 @@
 
     namespace App\Filament\Resources;
 
+    use App\Filament\Resources\Concerns\DeletesUnusedRecords;
     use App\Filament\Resources\MfoFeeResource\Pages;
     use App\Models\MfoFee;
     use Filament\Actions\EditAction;
@@ -15,7 +16,11 @@
 
     class MfoFeeResource extends Resource
     {
+        use DeletesUnusedRecords;
+
         protected static ?string $model = MfoFee::class;
+
+        protected static ?string $recordTitleAttribute = 'name';
 
         protected static ?string $modelLabel = 'MFO Fees';
 
@@ -26,6 +31,11 @@
         protected static ?string $navigationLabel = 'MFO Fees';
 
         protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
+
+        protected static function referenceNames(): array
+        {
+            return ['mfo_fee_id'];
+        }
 
         public static function form(Schema $schema): Schema
         {
@@ -61,10 +71,10 @@
                 ->recordActions([
                     EditAction::make()
                         ->color('success'),
-                    // Tables\Actions\DeleteAction::make()
+                    static::deleteAction(),
                 ])
                 ->toolbarActions([
-                    //Tables\Actions\DeleteBulkAction::make(),
+                    static::deleteBulkAction(),
                 ]);
         }
 

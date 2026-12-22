@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\OfficeResource\Pages;
 use App\Filament\Resources\OfficeResource\RelationManagers;
 use App\Models\Campus;
@@ -17,6 +18,8 @@ use Filament\Tables\Table;
 
 class OfficeResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = Office::class;
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-briefcase';
@@ -24,6 +27,11 @@ class OfficeResource extends Resource
     protected static ?int $navigationSort = 4;
 
     protected static string | \UnitEnum | null $navigationGroup = 'Assignments';
+
+    protected static function referenceNames(): array
+    {
+        return ['office_id'];
+    }
 
     public static function form(Schema $schema): Schema
     {

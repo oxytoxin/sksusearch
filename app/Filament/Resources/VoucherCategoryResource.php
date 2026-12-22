@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\VoucherCategoryResource\Pages;
 use App\Models\VoucherCategory;
 use Filament\Actions\EditAction;
@@ -14,7 +15,11 @@ use Filament\Tables\Table;
 
 class VoucherCategoryResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = VoucherCategory::class;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     protected static ?string $modelLabel = 'Voucher Categories';
 
@@ -26,11 +31,16 @@ class VoucherCategoryResource extends Resource
 
     protected static string | \UnitEnum | null $navigationGroup = 'Vouchers';
 
+    protected static function referenceNames(): array
+    {
+        return ['voucher_category_id'];
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
-                TextInput::make('name')->required(),
+                TextInput::make('name')->required()->maxLength(191),
             ]);
     }
 
@@ -56,9 +66,10 @@ class VoucherCategoryResource extends Resource
             ->recordActions([
                 EditAction::make()
                     ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                // Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
 

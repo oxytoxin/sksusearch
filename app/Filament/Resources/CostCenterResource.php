@@ -2,6 +2,7 @@
 
     namespace App\Filament\Resources;
 
+    use App\Filament\Resources\Concerns\DeletesUnusedRecords;
     use App\Filament\Resources\CostCenterResource\Pages;
     use App\Models\CostCenter;
     use App\Models\FundCluster;
@@ -18,7 +19,11 @@
 
     class CostCenterResource extends Resource
     {
+        use DeletesUnusedRecords;
+
         protected static ?string $model = CostCenter::class;
+
+        protected static ?string $recordTitleAttribute = 'name';
 
         protected static ?string $modelLabel = 'Cost Center';
 
@@ -29,6 +34,11 @@
         protected static ?string $navigationLabel = 'Cost Centers';
 
         protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
+
+        protected static function referenceNames(): array
+        {
+            return ['cost_center_id'];
+        }
 
         public static function form(Schema $schema): Schema
         {
@@ -89,9 +99,10 @@
                 ->recordActions([
                     EditAction::make()
                         ->color('success'),
+                    static::deleteAction(),
                 ])
                 ->toolbarActions([
-                    //Tables\Actions\DeleteBulkAction::make(),
+                    static::deleteBulkAction(),
                 ]);
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\CategoryGroupResource\Pages;
 use App\Models\CategoryGroup;
 use Filament\Actions\EditAction;
@@ -15,7 +16,11 @@ use Filament\Tables\Table;
 
 class CategoryGroupResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = CategoryGroup::class;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     protected static ?string $modelLabel = 'Category Group';
 
@@ -27,11 +32,16 @@ class CategoryGroupResource extends Resource
 
     protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
+    protected static function referenceNames(): array
+    {
+        return ['category_group_id', 'title_group'];
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
-                TextInput::make('name'),
+                TextInput::make('name')->required()->maxLength(191),
             ]);
     }
 
@@ -49,9 +59,10 @@ class CategoryGroupResource extends Resource
             ->recordActions([
                 EditAction::make()
                 ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                // Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ])->reorderable('sort_id');
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\MFOResource\Pages;
 use App\Models\MFO;
 use Filament\Actions\EditAction;
@@ -14,7 +15,11 @@ use Filament\Tables\Table;
 
 class MFOResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = MFO::class;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     protected static ?string $modelLabel = 'MFO';
 
@@ -26,12 +31,17 @@ class MFOResource extends Resource
 
     protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
+    protected static function referenceNames(): array
+    {
+        return ['m_f_o_s_id'];
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
-                TextInput::make('code'),
-                TextInput::make('name'),
+                TextInput::make('code')->required()->maxLength(191),
+                TextInput::make('name')->required()->maxLength(191),
             ]);
     }
 
@@ -48,9 +58,10 @@ class MFOResource extends Resource
             ->recordActions([
                 EditAction::make()
                 ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                //Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
 

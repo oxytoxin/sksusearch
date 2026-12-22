@@ -6,6 +6,7 @@ use App\Filament\Resources\PriceListDocumentResource\Pages;
 use App\Models\PriceListDocument;
 use Carbon\Carbon;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
@@ -19,6 +20,8 @@ use Filament\Tables\Table;
 class PriceListDocumentResource extends Resource
 {
     protected static ?string $model = PriceListDocument::class;
+
+    protected static ?string $recordTitleAttribute = 'description';
 
     protected static ?string $modelLabel = 'Price List Document';
 
@@ -63,6 +66,8 @@ class PriceListDocumentResource extends Resource
                 //
             ])
             ->recordActions([
+                EditAction::make()
+                    ->color('success'),
                 DeleteAction::make()->button(),
             ])
             ->toolbarActions([

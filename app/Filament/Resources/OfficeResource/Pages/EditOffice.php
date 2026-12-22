@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\OfficeResource\Pages;
 
 use App\Filament\Resources\OfficeResource;
-use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
 class EditOffice extends EditRecord
@@ -13,7 +12,7 @@ class EditOffice extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            // Actions\DeleteAction::make(),
+            OfficeResource::deleteAction(),
         ];
     }
 

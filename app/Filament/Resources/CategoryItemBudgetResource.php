@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\CategoryItemBudgetResource\Pages;
 use App\Models\CategoryItemBudget;
 use Filament\Actions\EditAction;
@@ -15,7 +16,11 @@ use Filament\Tables\Table;
 
 class CategoryItemBudgetResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = CategoryItemBudget::class;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     protected static ?string $modelLabel = 'Category Items - Budget';
 
@@ -27,6 +32,11 @@ class CategoryItemBudgetResource extends Resource
 
     protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
+    protected static function referenceNames(): array
+    {
+        return ['category_item_budget_id'];
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -34,7 +44,7 @@ class CategoryItemBudgetResource extends Resource
                 Select::make('budget_category_id')
                 ->relationship('budgetCategory', 'name')
                 ->required(),
-                TextInput::make('uacs_code')->required(),
+                TextInput::make('uacs_code')->label('UACS Code')->required(),
                 TextInput::make('name')->required(),
             ]);
     }
@@ -44,9 +54,9 @@ class CategoryItemBudgetResource extends Resource
         return $table
             ->columns([
                 // TextColumn::make('id')->label('ID')->searchable()->sortable(),
-                TextColumn::make('budgetCategory.name')->label('Budget Category')->searchable()->sortable(),
-                TextColumn::make('uacs_code')->searchable()->sortable(),
-                TextColumn::make('name')->searchable()->sortable(),
+                TextColumn::make('budgetCategory.name')->wrap()->label('Budget Category')->searchable()->sortable(),
+                TextColumn::make('uacs_code')->label('UACS Code')->searchable()->sortable(),
+                TextColumn::make('name')->wrap()->searchable()->sortable(),
             ])
             ->filters([
                 //
@@ -54,9 +64,10 @@ class CategoryItemBudgetResource extends Resource
             ->recordActions([
                 EditAction::make()
                 ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                // Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
     

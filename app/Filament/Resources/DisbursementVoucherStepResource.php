@@ -25,6 +25,7 @@ class DisbursementVoucherStepResource extends Resource
         return $schema
             ->components([
                 Forms\Components\TextInput::make('id')
+                    ->label('ID')
                     ->unique('disbursement_voucher_steps', 'id', fn ($record) => $record)
                     ->required(),
                 Forms\Components\Toggle::make('enabled')
@@ -38,6 +39,7 @@ class DisbursementVoucherStepResource extends Resource
                 Forms\Components\TextInput::make('sender')
                     ->maxLength(191),
                 Forms\Components\TextInput::make('return_step_id')
+                    ->label('Return Step ID')
                     ->required(),
             ]);
     }
@@ -46,11 +48,12 @@ class DisbursementVoucherStepResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('id'),
+                Tables\Columns\TextColumn::make('id')->label('ID'),
                 Tables\Columns\IconColumn::make('enabled')->boolean(),
                 Tables\Columns\TextColumn::make('process'),
                 Tables\Columns\TextColumn::make('recipient'),
                 Tables\Columns\TextColumn::make('sender'),
+                Tables\Columns\TextColumn::make('return_step_id')->label('Return Step ID'),
             ])
             ->filters([
                 //

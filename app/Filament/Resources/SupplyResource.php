@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\SupplyResource\Pages;
 use App\Models\Supply;
 use Filament\Actions\EditAction;
@@ -20,7 +21,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class SupplyResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = Supply::class;
+
+    protected static ?string $recordTitleAttribute = 'supply_code';
 
     protected static ?string $modelLabel = 'Supplies';
 
@@ -31,6 +36,11 @@ class SupplyResource extends Resource
     protected static ?string $navigationLabel = 'Items';
 
     protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
+
+    protected static function referenceNames(): array
+    {
+        return ['supply_id', 'particular_id'];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -109,7 +119,7 @@ class SupplyResource extends Resource
                 ->color('success'),
             ])
             ->toolbarActions([
-                //Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
 

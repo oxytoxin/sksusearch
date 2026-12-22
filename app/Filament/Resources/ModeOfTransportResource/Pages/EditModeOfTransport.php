@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\ModeOfTransportResource\Pages;
 
 use App\Filament\Resources\ModeOfTransportResource;
-use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
 class EditModeOfTransport extends EditRecord
@@ -13,7 +12,7 @@ class EditModeOfTransport extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            ModeOfTransportResource::deleteAction(),
         ];
     }
 

@@ -16,6 +16,8 @@ class RegionResource extends Resource
 {
     protected static ?string $model = PhilippineRegion::class;
 
+    protected static ?string $recordTitleAttribute = 'region_description';
+
     protected static ?string $modelLabel = 'Region';
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-hashtag';
@@ -30,7 +32,7 @@ class RegionResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('region_description')->required(),
+                TextInput::make('region_description')->required()->maxLength(191),
             ]);
     }
 

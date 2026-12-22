@@ -18,6 +18,8 @@ class ProvinceResource extends Resource
 {
     protected static ?string $model = PhilippineProvince::class;
 
+    protected static ?string $recordTitleAttribute = 'province_description';
+
     protected static ?string $modelLabel = 'Provinces';
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-hashtag';
@@ -37,7 +39,7 @@ class ProvinceResource extends Resource
                     ->options(PhilippineRegion::pluck('region_description', 'region_code'))
                     ->searchable()
                     ->required(),
-                TextInput::make('province_description')->required(),
+                TextInput::make('province_description')->required()->maxLength(191),
             ]);
     }
 

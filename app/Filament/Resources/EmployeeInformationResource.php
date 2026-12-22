@@ -25,6 +25,8 @@
     {
         protected static ?string $model = EmployeeInformation::class;
 
+        protected static ?string $recordTitleAttribute = 'full_name';
+
         protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-identification';
 
         protected static ?string $navigationLabel = 'Information';

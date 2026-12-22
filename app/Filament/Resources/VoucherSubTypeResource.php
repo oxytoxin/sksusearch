@@ -22,6 +22,8 @@ class VoucherSubTypeResource extends Resource
 {
     protected static ?string $model = VoucherSubType::class;
 
+    protected static ?string $recordTitleAttribute = 'name';
+
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-duplicate';
 
     protected static ?int $navigationSort = 10;

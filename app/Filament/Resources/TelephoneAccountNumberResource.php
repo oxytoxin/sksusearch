@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\TelephoneAccountNumberResource\Pages;
 use App\Models\Campus;
 use App\Models\TelephoneAccountNumber;
@@ -16,7 +17,11 @@ use Filament\Tables\Table;
 
 class TelephoneAccountNumberResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = TelephoneAccountNumber::class;
+
+    protected static ?string $recordTitleAttribute = 'account_number';
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-phone';
 
@@ -25,6 +30,11 @@ class TelephoneAccountNumberResource extends Resource
     protected static string | \UnitEnum | null $navigationGroup = 'Vouchers';
 
     protected static ?string $navigationLabel = 'Telephone Accounts';
+
+    protected static function referenceNames(): array
+    {
+        return ['telephone_account_number'];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -63,9 +73,10 @@ class TelephoneAccountNumberResource extends Resource
             ->recordActions([
                 EditAction::make()
                 ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                // Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
 

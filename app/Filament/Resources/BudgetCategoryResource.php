@@ -17,6 +17,8 @@ class BudgetCategoryResource extends Resource
 {
     protected static ?string $model = BudgetCategory::class;
 
+    protected static ?string $recordTitleAttribute = 'name';
+
     protected static ?string $modelLabel = 'Budget Categories';
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-bars-3';
@@ -31,7 +33,7 @@ class BudgetCategoryResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')->required(),
+                TextInput::make('name')->required()->maxLength(191),
                 Select::make('type')
                     ->label('Type')
                     ->options([

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\WaterMeterResource\Pages;
 use App\Models\Campus;
 use App\Models\WaterMeter;
@@ -16,13 +17,22 @@ use Filament\Tables\Table;
 
 class WaterMeterResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = WaterMeter::class;
+
+    protected static ?string $recordTitleAttribute = 'meter_number';
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-newspaper';
 
     protected static ?int $navigationSort = 12;
 
     protected static string | \UnitEnum | null $navigationGroup = 'Vouchers';
+
+    protected static function referenceNames(): array
+    {
+        return ['water_utility_type'];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -61,9 +71,10 @@ class WaterMeterResource extends Resource
             ->recordActions([
                 EditAction::make()
                 ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                //Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
 

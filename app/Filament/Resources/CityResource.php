@@ -18,6 +18,8 @@ class CityResource extends Resource
 {
     protected static ?string $model = PhilippineCity::class;
 
+    protected static ?string $recordTitleAttribute = 'city_municipality_description';
+
     protected static ?string $modelLabel = 'Cities / Municipalities';
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-hashtag';
@@ -37,7 +39,7 @@ class CityResource extends Resource
                     ->options(PhilippineProvince::pluck('province_description', 'province_code'))
                     ->searchable()
                     ->required(),
-                TextInput::make('city_municipality_description')->required(),
+                TextInput::make('city_municipality_description')->required()->maxLength(191),
             ]);
     }
 
@@ -55,6 +57,9 @@ class CityResource extends Resource
     {
         return $table
             ->columns([
+                TextColumn::make('province.region.region_description')
+                    ->label('Region')
+                    ->searchable(),
                 TextColumn::make('province.province_description')
                     ->label('Province')
                     ->searchable(),

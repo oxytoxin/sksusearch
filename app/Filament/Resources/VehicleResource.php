@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\VehicleResource\Pages;
 use App\Models\Vehicle;
 use Filament\Actions\EditAction;
@@ -15,7 +16,11 @@ use Filament\Tables\Table;
 
 class VehicleResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = Vehicle::class;
+
+    protected static ?string $recordTitleAttribute = 'model';
 
     protected static ?string $modelLabel = 'Vehicle';
 
@@ -26,6 +31,11 @@ class VehicleResource extends Resource
     protected static ?string $navigationLabel = 'Vehicles (Motorpool)';
 
     protected static string | \UnitEnum | null $navigationGroup = 'Others';
+
+    protected static function referenceNames(): array
+    {
+        return ['vehicle_id'];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -64,9 +74,10 @@ class VehicleResource extends Resource
             ->recordActions([
                 EditAction::make()
                 ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                // Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
 

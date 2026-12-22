@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\CategoryItemsResource\Pages;
 use App\Models\CategoryItems;
 use Filament\Actions\EditAction;
@@ -16,7 +17,11 @@ use Filament\Tables\Table;
 
 class CategoryItemsResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = CategoryItems::class;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     protected static ?string $modelLabel = 'Category Items';
 
@@ -28,6 +33,11 @@ class CategoryItemsResource extends Resource
 
     protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
+    protected static function referenceNames(): array
+    {
+        return ['category_item_id', 'account_title_id'];
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -35,7 +45,7 @@ class CategoryItemsResource extends Resource
                 Select::make('budget_category_id')
                     ->relationship('budgetCategory', 'name')
                     ->required(),
-                TextInput::make('uacs_code')->required(),
+                TextInput::make('uacs_code')->label('UACS Code')->required(),
                 TextInput::make('name')->required(),
             ]);
     }
@@ -46,7 +56,7 @@ class CategoryItemsResource extends Resource
             ->columns([
                 // TextColumn::make('id')->label('ID')->searchable()->sortable(),
                 TextColumn::make('budgetCategory.name')->wrap()->label('Budget Category')->searchable()->sortable(),
-                TextColumn::make('uacs_code')->searchable()->sortable(),
+                TextColumn::make('uacs_code')->label('UACS Code')->searchable()->sortable(),
                 TextColumn::make('name')->wrap()->searchable()->sortable(),
                 ToggleColumn::make('is_active')->label('Active'),
             ])
@@ -56,9 +66,10 @@ class CategoryItemsResource extends Resource
             ->recordActions([
                 EditAction::make()
                 ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                //Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
 

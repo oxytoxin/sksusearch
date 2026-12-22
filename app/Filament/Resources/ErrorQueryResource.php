@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\ErrorQueryResource\Pages;
 use App\Models\ErrorQuery;
 use Filament\Actions\EditAction;
@@ -14,7 +15,11 @@ use Filament\Tables\Table;
 
 class ErrorQueryResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = ErrorQuery::class;
+
+    protected static ?string $recordTitleAttribute = 'description';
 
     protected static ?string $modelLabel = 'Error Queries';
 
@@ -26,11 +31,16 @@ class ErrorQueryResource extends Resource
 
     protected static string | \UnitEnum | null $navigationGroup = 'Work & Financial Plan';
 
+    protected static function referenceNames(): array
+    {
+        return ['error_query_id'];
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
-                TextInput::make('description'),
+                TextInput::make('description')->required()->maxLength(255),
             ]);
     }
 
@@ -46,9 +56,10 @@ class ErrorQueryResource extends Resource
             ->recordActions([
                 EditAction::make()
                 ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                // Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
 

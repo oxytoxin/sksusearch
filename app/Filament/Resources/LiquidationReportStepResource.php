@@ -26,7 +26,7 @@ class LiquidationReportStepResource extends Resource
     {
         return $schema
             ->components([
-                Forms\Components\TextInput::make('id'),
+                Forms\Components\TextInput::make('id')->label('ID'),
                 Forms\Components\Toggle::make('enabled')
                     ->required(),
                 Select::make('office_group_id')
@@ -39,6 +39,7 @@ class LiquidationReportStepResource extends Resource
                 Forms\Components\TextInput::make('sender')
                     ->maxLength(191),
                 Forms\Components\TextInput::make('return_step_id')
+                    ->label('Return Step ID')
                     ->required(),
             ]);
     }
@@ -47,11 +48,12 @@ class LiquidationReportStepResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('id'),
+                Tables\Columns\TextColumn::make('id')->label('ID'),
                 Tables\Columns\IconColumn::make('enabled')->boolean(),
                 Tables\Columns\TextColumn::make('process'),
                 Tables\Columns\TextColumn::make('recipient'),
                 Tables\Columns\TextColumn::make('sender'),
+                Tables\Columns\TextColumn::make('return_step_id')->label('Return Step ID'),
             ])
             ->filters([
                 //

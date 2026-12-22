@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\SupplierResource\Pages;
 use App\Models\Supplier;
 use Filament\Actions\EditAction;
@@ -15,7 +16,11 @@ use Filament\Tables\Table;
 
 class SupplierResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = Supplier::class;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     protected static ?string $modelLabel = 'Suppliers';
 
@@ -26,6 +31,11 @@ class SupplierResource extends Resource
     protected static ?string $navigationLabel = 'Supplier (Motorpool)';
 
     protected static string | \UnitEnum | null $navigationGroup = 'Others';
+
+    protected static function referenceNames(): array
+    {
+        return ['supplier_id', 'actual_supplier_id'];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -59,9 +69,10 @@ class SupplierResource extends Resource
             ->recordActions([
                 EditAction::make()
                 ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                //Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
 

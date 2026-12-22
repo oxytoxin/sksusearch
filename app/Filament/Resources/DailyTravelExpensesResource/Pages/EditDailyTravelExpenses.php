@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\DailyTravelExpensesResource\Pages;
 
 use App\Filament\Resources\DailyTravelExpensesResource;
-use App\Models\PhilippineRegion;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -11,16 +10,6 @@ use Illuminate\Database\Eloquent\Model;
 class EditDailyTravelExpenses extends EditRecord
 {
     protected static string $resource = DailyTravelExpensesResource::class;
-
-    protected function mutateFormDataBeforeFill(array $data): array
-    {
-        $dte = PhilippineRegion::with('dte')->find($data['id']);
-        if ($dte) {
-            $data['philippine_region_id'] = $dte->region_description;
-        }
-
-        return $data;
-    }
 
     protected function handleRecordUpdate(Model $record, array $data): Model
     {

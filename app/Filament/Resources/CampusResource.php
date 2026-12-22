@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\DeletesUnusedRecords;
 use App\Filament\Resources\CampusResource\Pages;
 use App\Models\Campus;
 use App\Models\EmployeeInformation;
@@ -16,7 +17,11 @@ use Filament\Tables\Table;
 
 class CampusResource extends Resource
 {
+    use DeletesUnusedRecords;
+
     protected static ?string $model = Campus::class;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-building-library';
 
@@ -24,6 +29,11 @@ class CampusResource extends Resource
 
     protected static string | \UnitEnum | null $navigationGroup = 'Assignments';
 
+
+    protected static function referenceNames(): array
+    {
+        return ['campus_id'];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -67,9 +77,10 @@ class CampusResource extends Resource
             ->recordActions([
                 EditAction::make()
                     ->color('success'),
+                static::deleteAction(),
             ])
             ->toolbarActions([
-                // Tables\Actions\DeleteBulkAction::make(),
+                static::deleteBulkAction(),
             ]);
     }
 
