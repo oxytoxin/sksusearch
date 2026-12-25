@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\EmployeeInformation;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
@@ -17,3 +18,7 @@ SVG);
 
 User::whereIn('email', $links[1])->doesntHave('signature')->get()
     ->each(fn (User $user) => $user->signature()->create(['content' => $signature]));
+
+EmployeeInformation::whereNull('contact_number')
+    ->whereHas('user', fn ($query) => $query->whereIn('email', $links[1]))
+    ->update(['contact_number' => '09010000000']);
