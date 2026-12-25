@@ -74,6 +74,7 @@ class ContractsTest extends TestCase
             ->assertSee(route('requisitioner.travel-orders.index'))
             ->assertDontSee(ActivityDesignResource::getUrl(panel: 'main'));
         $this->get('/signatory/my-dashboard')->assertRedirect($dashboard);
+        $this->get('/requisitioner')->assertRedirect($dashboard);
         $this->get('/requisitioner/activity-designs')->assertForbidden();
         $this->get('/requisitioner/check-stubs')->assertForbidden();
     }

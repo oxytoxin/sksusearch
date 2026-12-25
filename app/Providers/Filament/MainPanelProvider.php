@@ -9,6 +9,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsIconAlias;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Route;
 
 class MainPanelProvider extends SearchPanelProvider
 {
@@ -18,6 +19,7 @@ class MainPanelProvider extends SearchPanelProvider
             ->path('requisitioner')
             ->strictAuthorization()
             ->pages([Dashboard::class])
+            ->authenticatedRoutes(fn () => Route::redirect('/', '/requisitioner/dashboard')->name('home'))
             ->discoverResources(in: app_path('Filament/Employee/Resources'), for: 'App\\Filament\\Employee\\Resources')
             ->discoverResources(in: app_path('Filament/Cashier/Resources'), for: 'App\\Filament\\Cashier\\Resources')
             ->discoverPages(in: app_path('Filament/Cashier/Pages'), for: 'App\\Filament\\Cashier\\Pages')
