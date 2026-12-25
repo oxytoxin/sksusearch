@@ -29,7 +29,8 @@ read credentials before the first run (`SKSU_R2_ACCOUNT_ID`,
 `SKSU_R2_READ_ACCESS_KEY_ID`, `SKSU_R2_READ_SECRET_ACCESS_KEY`). The script
 then runs `.agents/resume` to load it once, migrates it on every update, and
 serves it with the local login links. Every account's password in this copy is
-`password`. Without the credentials, the app serves an empty database.
+`password`, and the login-link accounts have a sample signature. Without the
+credentials, the app serves an empty database.
 
 ```bash
 gh auth login                # once; the private clone uses `gh auth token` or GH_TOKEN
