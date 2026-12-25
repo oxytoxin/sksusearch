@@ -1,4 +1,5 @@
 <div>
+    <h1 class="fi-header-heading">View Vehicle Request</h1>
     <p class="text-left text-lg font-semibold tracking-wide text-green-800">Select a date</p>
     <div class="mt-4">
         @foreach ($request->date_and_times as $date)

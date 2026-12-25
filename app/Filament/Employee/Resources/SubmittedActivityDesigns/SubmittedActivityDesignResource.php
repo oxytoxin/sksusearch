@@ -16,7 +16,9 @@ class SubmittedActivityDesignResource extends Resource
 {
     protected static ?string $model = ActivityDesign::class;
 
-    protected static ?string $pluralModelLabel = 'Submitted';
+    protected static ?string $pluralModelLabel = 'Submitted Activity Designs';
+
+    protected static ?string $navigationLabel = 'Submitted';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Activity Designs';
 

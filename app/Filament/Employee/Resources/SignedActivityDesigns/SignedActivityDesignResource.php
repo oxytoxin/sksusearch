@@ -16,7 +16,9 @@ class SignedActivityDesignResource extends Resource
 {
     protected static ?string $model = ActivityDesign::class;
 
-    protected static ?string $pluralModelLabel = 'Signed';
+    protected static ?string $pluralModelLabel = 'Signed Activity Designs';
+
+    protected static ?string $navigationLabel = 'Signed';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Activity Designs';
 

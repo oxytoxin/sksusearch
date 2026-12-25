@@ -1,4 +1,5 @@
 <div>
+    <h1 class="fi-header-heading">WFP Remarks</h1>
     <a href="{{ route('wfp.wfp-history') }}"
             class="my-5 hover:bg-gray-500 p-2 bg-gray-600 rounded-md font-light capitalize text-white text-sm">
             Back</a>

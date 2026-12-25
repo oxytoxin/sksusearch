@@ -20,7 +20,9 @@ class ActivityDesignResource extends Resource
 {
     protected static ?string $model = ActivityDesign::class;
 
-    protected static ?string $pluralModelLabel = 'Drafts';
+    protected static ?string $pluralModelLabel = 'Draft Activity Designs';
+
+    protected static ?string $navigationLabel = 'Drafts';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Activity Designs';
 

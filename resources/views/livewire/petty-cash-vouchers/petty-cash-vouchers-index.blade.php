@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div class="flex">
-        <h1 class="fi-header-heading">Petty Cash Vouchers List</h1>
+        <h1 class="fi-header-heading">Petty Cash Vouchers</h1>
     </div>
     <div class="flex gap-2">
         <div class="flex flex-1 p-4 bg-white rounded shadow justify-evenly">

@@ -1,5 +1,5 @@
 <div x-data x-cloak>
-    <h1 class="fi-header-heading">Request Vehicle</h1>
+    <h1 class="fi-header-heading">Create Vehicle Request</h1>
     <form wire:submit='save' class="flex flex-col gap-4">
         <div>
             {{ $this->form }}

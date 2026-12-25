@@ -1,6 +1,6 @@
 <div class="space-y-2">
     <div class="flex justify-between items-center">
-        <h1 class="fi-header-heading">Items Reports</h1>
+        <h1 class="fi-header-heading">Supply Reports</h1>
         {{-- <a href="{{ route('wfp.request-supply') }}"
             class="hover:bg-primary-500 p-2 bg-primary-600 rounded-md font-light capitalize text-white text-sm">New
             Request</a> --}}

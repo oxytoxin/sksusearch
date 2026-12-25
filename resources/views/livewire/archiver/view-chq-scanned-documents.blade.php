@@ -1,7 +1,7 @@
 <div>
     <ul role="list" class="divide-y divide-gray-200">
         <div class="flex-col">
-          <h1 class="fi-header-heading mb-0!">Scanned Documents</h1>
+          <h1 class="fi-header-heading mb-0!">Scanned Cheque Documents</h1>
           <h2 class="font-sans text-xs font-medium tracking-widest text-gray-600 capitalize">Click document names to open.</h2>
         </div>
         @foreach ($dv->scanned_documents as $scanned_document)

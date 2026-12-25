@@ -1,6 +1,6 @@
 <div class="space-y-2">
     <div class="flex">
-        <h1 class="fi-header-heading">Signatory Travel Orders</h1>
+        <h1 class="fi-header-heading">Travel Orders For Signature</h1>
     </div>
     <div x-data="{ tab: 'for_signature' }" x-cloak>
         <div class="mt-2 inline-flex flex-row">

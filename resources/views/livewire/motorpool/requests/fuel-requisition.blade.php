@@ -1,4 +1,5 @@
 <div>
+    <h1 class="fi-header-heading">Create Fuel Slip</h1>
     <div>
     {{ $this->form }}
 </div>

@@ -1,5 +1,6 @@
-<div class="p-10">
-    <div class="bg-primary-200 p-4 rounded-md">
+<div>
+    <h1 class="fi-header-heading">Vehicle Schedules</h1>
+    <div class="m-10 bg-primary-200 p-4 rounded-md">
         <div class="grid grid-cols-4 mb-4">
             <x-native-select class="col-span-1" id="vehicle-select" label="Vehicle" wire:model.live="vehicle">
                 <option value="" selected>All</option>

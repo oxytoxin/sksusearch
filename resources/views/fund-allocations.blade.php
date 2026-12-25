@@ -4,7 +4,7 @@
 <x-app-layout>
     <div>
         <div class="flex justify-between items-center">
-            <h1 class="fi-header-heading">Fund Allocation</h1>
+            <h1 class="fi-header-heading">Fund Allocations</h1>
         </div>
         <div class="mt-2 flex items-center">
             <a href="/wfp/fund-allocation/1?filter_is_supplemental=false" @class([

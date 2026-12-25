@@ -1,5 +1,5 @@
 <div x-data x-cloak>
-    <h1 class="fi-header-heading">Report Item</h1>
+    <h1 class="fi-header-heading">Create Supply Report</h1>
     <form wire:submit='save' class="flex flex-col gap-4">
         <div>
             {{ $this->form }}

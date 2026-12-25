@@ -1,5 +1,5 @@
 <div>
-    <h4 class="text-lg font-semibold">Cash Advance Dashboard</h4>
+    <h1 class="fi-header-heading">Cash Advance Reminders</h1>
 
     <div x-data="{ tab: 'reminders' }" x-cloak>
         <div class="mt-2 inline-flex flex-row">
@@ -12,14 +12,7 @@
         </div>
         <div class="origin-top-left bg-white p-4" x-show="tab === 'reminders'" :class="tab == 'reminders' && 'rounded-b-lg rounded-r-lg'" x-transition:enter='transform ease-out duration-200' x-transition:enter-start='scale-0' x-transition:enter-end='scale-100'>
             <div x-show="tab === 'reminders'" x-transition:enter='transition fade-in duration-700' x-transition:enter-start='opacity-0' x-transition:enter-end='opacity-100'>
-                <div class="space-y-2">
-                    <div class="flex">
-                        <h1 class="fi-header-heading">Cash Advance Reminders</h1>
-                    </div>
-                    <div>
-                        {{ $this->table }}
-                    </div>
-                </div>
+                {{ $this->table }}
             </div>
         </div>
         <div class="origin-[10%_0] bg-white p-4" x-show="tab === 'history'" :class="tab == 'history' && 'rounded-b-lg rounded-r-lg'" x-transition:enter='transform ease-out duration-200' x-transition:enter-start='scale-0' x-transition:enter-end='scale-100'>
