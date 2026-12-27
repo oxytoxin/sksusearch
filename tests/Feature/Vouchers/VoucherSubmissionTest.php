@@ -4,6 +4,7 @@ namespace Tests\Feature\Vouchers;
 
 use App\Http\Livewire\Requisitioner\DisbursementVouchers\DisbursementVouchersCreate;
 use App\Http\Livewire\Requisitioner\LiquidationReports\LiquidationReportsCreate;
+use App\Http\Livewire\Signatory\DisbursementVouchers\DisbursementVouchersIndex;
 use App\Models\Campus;
 use App\Models\DisbursementVoucher;
 use App\Models\DisbursementVoucherStep;
@@ -23,9 +24,16 @@ use App\Models\TravelOrderType;
 use App\Models\User;
 use App\Models\VoucherSubType;
 use App\Models\VoucherType;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use League\Flysystem\Config;
+use League\Flysystem\FileAttributes;
+use League\Flysystem\Filesystem;
+use League\Flysystem\Local\LocalFilesystemAdapter;
+use League\Flysystem\UnableToRetrieveMetadata;
+use League\Flysystem\UnableToWriteFile;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -186,5 +194,57 @@ class VoucherSubmissionTest extends TestCase
         foreach (['disbursement-vouchers.show', 'disbursement-vouchers-no-layout.show'] as $route) {
             $this->get(route($route, $voucher))->assertOk()->assertSee(['Former Director', '2024-101', 'Petty Cash Fund', '10,000.00']);
         }
+    }
+
+    public function test_a_photo_in_return_remarks_is_kept_on_storage_without_file_visibility(): void
+    {
+        Storage::fake(config('filesystems.default'));
+        $this->fakeStorageWithoutFileVisibility('remarks');
+        DisbursementVoucherStep::create(['id' => 1000, 'process' => 'Forwarded to', 'recipient' => 'Requisitioner', 'sender' => 'by Signatory', 'return_step_id' => 1000, 'enabled' => true]);
+        DisbursementVoucherStep::create(['id' => 4000, 'process' => 'Received by', 'recipient' => 'Signatory', 'sender' => 'by Signatory', 'return_step_id' => 3000, 'enabled' => true]);
+        $voucher = DisbursementVoucher::create([
+            'voucher_subtype_id' => $this->subtype(69, 1)->id, 'user_id' => $this->user->id, 'signatory_id' => $this->user->id, 'payee' => 'Custodian',
+            'tracking_number' => 'dv-69', 'current_step_id' => 4000, 'submitted_at' => now(),
+        ]);
+
+        Livewire::test(DisbursementVouchersIndex::class)
+            ->mountTableAction('return', $voucher)
+            ->set('componentFileAttachments.mountedActions.0.data.remarks.upload-key', UploadedFile::fake()->image('note.png'))
+            ->set('mountedActions.0.data.return_step_id', 1000)
+            ->set('mountedActions.0.data.remarks', ['type' => 'doc', 'content' => [
+                ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'See note']]],
+                ['type' => 'image', 'attrs' => ['id' => 'upload-key', 'src' => 'https://temporary.example.test/note.png', 'alt' => 'Missing signature']],
+            ]])
+            ->callMountedTableAction()
+            ->assertHasNoTableActionErrors();
+
+        $url = Storage::disk('remarks')->url(Storage::disk('remarks')->files()[0]);
+        $remarks = $voucher->activity_logs()->sole()->remarks;
+        $this->assertStringContainsString('<p>See note</p>', $remarks);
+        $this->assertStringContainsString("src=\"$url\"", $remarks);
+        $this->assertStringContainsString('alt="Missing signature"', $remarks);
+    }
+
+    private function fakeStorageWithoutFileVisibility(string $disk): void
+    {
+        $root = Storage::fake($disk)->path('');
+        $adapter = new class($root) extends LocalFilesystemAdapter
+        {
+            public function visibility(string $path): FileAttributes
+            {
+                throw UnableToRetrieveMetadata::visibility($path, 'GetObjectAcl not implemented');
+            }
+
+            public function writeStream(string $path, $contents, Config $config): void
+            {
+                if ($config->get(Config::OPTION_VISIBILITY) === 'public') {
+                    throw UnableToWriteFile::atLocation($path, 'x-amz-acl not implemented');
+                }
+
+                parent::writeStream($path, $contents, $config);
+            }
+        };
+
+        Storage::set($disk, new FilesystemAdapter(new Filesystem($adapter), $adapter, ['url' => 'https://files.example.test']));
     }
 }
