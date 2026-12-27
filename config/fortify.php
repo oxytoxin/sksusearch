@@ -132,7 +132,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        ...(env('APP_ENV') === 'staging' ? [] : [Features::registration()]),
         Features::resetPasswords(),
         // Features::emailVerification(),
         Features::updateProfileInformation(),

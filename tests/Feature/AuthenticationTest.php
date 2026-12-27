@@ -29,6 +29,34 @@ class AuthenticationTest extends TestCase
         $this->assertCount(1, $buttons);
     }
 
+    public function test_staging_login_offers_only_email_and_password()
+    {
+        $this->app['env'] = 'staging';
+
+        $this->get('/login')
+            ->assertSee('name="password"', false)
+            ->assertDontSee('auth/google')
+            ->assertDontSee('Login as');
+    }
+
+    public function test_production_login_offers_only_google()
+    {
+        $this->app['env'] = 'production';
+
+        $this->get('/login')
+            ->assertDontSee('name="password"', false)
+            ->assertSee('auth/google');
+    }
+
+    public function test_guests_cannot_download_records()
+    {
+        $paths = ['/export/cost-center', '/reports/generate-wfp-ppmp', '/fund-allocation-batch', '/blade-view', '/attachments/1/download'];
+
+        foreach ($paths as $path) {
+            $this->get($path)->assertRedirect(route('login'));
+        }
+    }
+
     public function test_users_can_authenticate_using_the_login_screen()
     {
         $user = User::factory()->create();

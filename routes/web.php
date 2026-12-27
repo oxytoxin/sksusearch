@@ -46,7 +46,7 @@ use Illuminate\Support\Facades\DB;
         return view('components.motorpool.fuel-requisition-slip', [
             'fuel_request' => $fuel
         ]);
-    });
+    })->middleware('auth');
 
     // Preview the Pre-Audit Notice email in-browser (renders only, never sends).
     Route::get('/preview/pre-audit-notice/{disbursementVoucher}', function (DisbursementVoucher $disbursementVoucher) {
@@ -84,13 +84,13 @@ use Illuminate\Support\Facades\DB;
         ], $result['success'] ? 200 : 500);
     })->middleware('auth')->name('email.test');
 
-    Route::get('/export/cost-center', App\Http\Controllers\TestController::class)->name('test.pre');
+    Route::get('/export/cost-center', App\Http\Controllers\TestController::class)->middleware('auth')->name('test.pre');
 
 
-    Route::get('/attachments/{attachment}/download', [AttachmentsController::class, 'download'])->name('attachments.download');
+    Route::get('/attachments/{attachment}/download', [AttachmentsController::class, 'download'])->middleware('auth')->name('attachments.download');
 
 
-    Route::get('/reports/generate-wfp-ppmp', [GenerateWfpPpmpExportController::class, 'index'])->name('generate-wfp-ppmp-report');
+    Route::get('/reports/generate-wfp-ppmp', [GenerateWfpPpmpExportController::class, 'index'])->middleware('auth')->name('generate-wfp-ppmp-report');
 
     Route::get('/test-example', function () {
         $now = Carbon::now();
@@ -110,13 +110,13 @@ use Illuminate\Support\Facades\DB;
 
 
         // dd($cashAdvances);
-    });
+    })->middleware('auth');
 
     Route::get('/blade-view', function () {
         return view('reports.endorsement-for-f-d', [
             'record' => DisbursementVoucher::first()
         ]);
-    });
+    })->middleware('auth');
 
 
    Route::get('/fund-allocation-batch', function () {
@@ -138,4 +138,4 @@ use Illuminate\Support\Facades\DB;
     ->where('rn', 1)
     ->get();
     return response()->json($data);
-    });
+    })->middleware('auth');

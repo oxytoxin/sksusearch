@@ -28,7 +28,7 @@
 
         <form class="" method="POST" action="{{ route('login') }}">
             @csrf
-            @if (app()->environment('local'))
+            @if (app()->environment('local', 'staging'))
                 <div>
                     <x-label class="font-bold text-white drop-shadow" for="email" value="{{ __('Email') }}"/>
                     <x-input class="block w-full mt-1" id="email" name="email" type="email" :value="old('email')"
@@ -65,6 +65,9 @@
                     </x-button>
 
                 </div>
+            @endif
+
+            @env('local')
                 <div class="mt-3">
                     <div class="relative">
                         <div class="absolute inset-0 flex items-center">
@@ -79,24 +82,28 @@
 
                 </div>
 
+            @endenv
+
+            @unless (app()->environment('staging'))
+                <div>
+                    <a class="inline-flex items-center w-full py-2 mt-2 text-xs font-semibold tracking-widest uppercase transition border rounded-md border-primary-600 bg-primary-600 from-primary-bg-alt to-secondary-bg hover:bg-primary-500 hover:text-primary-text active:bg-gray-900 focus:outline-none focus:border-gray-900 focus:ring focus:ring-gray-300 disabled:opacity-25"
+                       href="auth/google">
+                        <span class="inline-flex m-auto text-center"><img class="inline h-6 mx-0 px-auto"
+                                                                          src="https://img.icons8.com/color/48/000000/google-logo.png"/> <span
+                                    class="pl-2 my-auto font-light text-white text-md">Login with Google</span>
+                        </span>
+                    </a>
+                </div>
+            @endunless
+
+            @if (Route::has('register'))
+                <div class="mt-3 text-center">
+                    <span class="text-sm text-white/80">Not yet registered?</span>
+                    <a href="{{ route('register') }}" class="text-sm underline text-primary-100 hover:text-primary-200">
+                        Self-Register here
+                    </a>
+                </div>
             @endif
-
-            <div>
-                <a class="inline-flex items-center w-full py-2 mt-2 text-xs font-semibold tracking-widest uppercase transition border rounded-md border-primary-600 bg-primary-600 from-primary-bg-alt to-secondary-bg hover:bg-primary-500 hover:text-primary-text active:bg-gray-900 focus:outline-none focus:border-gray-900 focus:ring focus:ring-gray-300 disabled:opacity-25"
-                   href="auth/google">
-                    <span class="inline-flex m-auto text-center"><img class="inline h-6 mx-0 px-auto"
-                                                                      src="https://img.icons8.com/color/48/000000/google-logo.png"/> <span
-                                class="pl-2 my-auto font-light text-white text-md">Login with Google</span>
-                    </span>
-                </a>
-            </div>
-
-            <div class="mt-3 text-center">
-                <span class="text-sm text-white/80">Not yet registered?</span>
-                <a href="{{ route('register') }}" class="text-sm underline text-primary-100 hover:text-primary-200">
-                    Self-Register here
-                </a>
-            </div>
         </form>
     </x-authentication-card>
 </x-guest-layout>
