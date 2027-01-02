@@ -37,7 +37,7 @@ class SupplyRequestList extends Component implements HasForms, HasTable, HasActi
             Tables\Columns\TextColumn::make('particulars')->html()->wrap()->label('Particular')->searchable(),
             Tables\Columns\TextColumn::make('specification')->wrap()->searchable(),
             Tables\Columns\TextColumn::make('unit_cost')
-            ->formatStateUsing(fn ($record) => '₱ '.number_format($record->unit_cost, 2))
+            ->state(fn ($record) => '₱ '.number_format($record->unit_cost, 2))
             ->label('Unit Cost')->searchable(),
             BadgeColumn::make('is_ppmp')
             ->label('PPMP')

@@ -33,7 +33,7 @@ class TravelOrdersIndex extends Component implements Forms\Contracts\HasForms, T
             Tables\Columns\TextColumn::make('date_from')->label('From')->date()->searchable(),
             Tables\Columns\TextColumn::make('date_to')->label('To')->date()->searchable(),
             Tables\Columns\TextColumn::make('approved')->label('Status')
-                ->formatStateUsing(fn ($record) => blank($record->submitted_at) ? 'Draft'
+                ->state(fn ($record) => blank($record->submitted_at) ? 'Draft'
                     : ($record->signatories->contains('pivot.is_approved', 2) ? 'Cancelled'
                     : ($record->signatories->contains('pivot.is_approved', 0) ? 'Pending'
                         : 'Approved'))),

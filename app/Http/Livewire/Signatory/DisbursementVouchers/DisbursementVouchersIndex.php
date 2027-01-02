@@ -43,7 +43,7 @@ class DisbursementVouchersIndex extends Component implements HasForms, HasTable,
     {
         return [
             ...$this->officeTableColumns(),
-            TextColumn::make('status')->formatStateUsing(fn ($record) => $record->for_cancellation ? ($record->cancelled_at ? 'Cancelled' : 'For Cancellation') : (($record->current_step_id > 4000 || $record->previous_step_id > 4000) ? 'Signed' : 'To Sign')),
+            TextColumn::make('status')->state(fn ($record) => $record->for_cancellation ? ($record->cancelled_at ? 'Cancelled' : 'For Cancellation') : (($record->current_step_id > 4000 || $record->previous_step_id > 4000) ? 'Signed' : 'To Sign')),
         ];
     }
 

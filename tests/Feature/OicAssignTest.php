@@ -20,6 +20,8 @@ class OicAssignTest extends TestCase
         $user->officers_in_charge()->attach(User::factory()->create(), ['valid_from' => '2026-12-22', 'valid_to' => null]);
         $this->actingAs($user);
 
+        Livewire::test(OicAssign::class)->assertSee('Present');
+
         foreach (OicUser::all() as $assignment) {
             Livewire::test(OicAssign::class)
                 ->mountTableAction('edit', $assignment)

@@ -46,7 +46,7 @@
                 TextColumn::make('total_amount')->money('PHP', true)->label('Amount'),
                 TextColumn::make('disbursement_voucher.tracking_number'),
                 TextColumn::make('report_date')->date()->label('Date'),
-                TextColumn::make('status')->formatStateUsing(fn($record) => $record->for_cancellation ? ($record->cancelled_at ? 'Cancelled' : 'For Cancellation') : (($record->current_step_id > 4000 || $record->previous_step_id > 4000) ? 'Signed' : 'To Sign')),
+                TextColumn::make('status')->state(fn($record) => $record->for_cancellation ? ($record->cancelled_at ? 'Cancelled' : 'For Cancellation') : (($record->current_step_id > 4000 || $record->previous_step_id > 4000) ? 'Signed' : 'To Sign')),
             ];
         }
 

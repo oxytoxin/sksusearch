@@ -27,7 +27,7 @@ class DisbursementVouchersCancelled extends Component implements HasForms, HasTa
     {
         return [
             ...$this->officeTableColumns(),
-            TextColumn::make('status')->formatStateUsing(fn ($record) => $record->cancelled_at ? 'Cancelled' : 'Pending'),
+            TextColumn::make('status')->state(fn ($record) => $record->cancelled_at ? 'Cancelled' : 'Pending'),
 
         ];
     }

@@ -104,7 +104,7 @@ class SupplyResource extends Resource
                 TextColumn::make('particulars')->wrap()->searchable(isIndividual: true, isGlobal: false)->html()->sortable(),
                 //TextColumn::make('specifications')->searchable()->wrap()->sortable(),
                 TextColumn::make('unit_cost')->searchable()
-                ->formatStateUsing(fn ($record) => '₱ '.number_format($record->unit_cost, 2))->sortable(),
+                ->state(fn ($record) => '₱ '.number_format($record->unit_cost, 2))->sortable(),
                 TextColumn::make('uom')->label('UOM')->searchable()->wrap()->sortable(),
                 TextColumn::make('is_ppmp')
                 ->label('PPMP')

@@ -99,10 +99,10 @@ class SmsDetails extends Component implements HasForms, HasTable, HasActions
                 ->sortable(),
             Tables\Columns\TextColumn::make('user.employee_information.full_name')
                 ->label('Recipient')
-                ->formatStateUsing(function ($state, $record) {
-                    $name = $state ?? $record->formatted_phone_number;
+                ->state(function ($record) {
+                    $name = $record->user?->employee_information?->full_name;
 
-                    return $state ? $name.' ('.$record->formatted_phone_number.')' : $name;
+                    return $name ? $name.' ('.$record->formatted_phone_number.')' : $record->formatted_phone_number;
                 })
                 ->searchable(['formatted_phone_number']),
             Tables\Columns\TextColumn::make('message')

@@ -17,6 +17,7 @@ use App\Filament\Cashier\Resources\NoticeOfCashAllocations\RelationManagers\Tran
 use App\Filament\Pages\DisbursementVoucherFlowSimulator;
 use App\Http\Livewire\PettyCashVouchers\PettyCashFundReplenish;
 use App\Http\Livewire\Requisitioner\DisbursementVouchers\CashAdvanceReminders;
+use App\Http\Livewire\Requisitioner\DisbursementVouchers\DisbursementVouchersCancelled;
 use App\Models\BankAccount;
 use App\Models\BankAccountTransaction;
 use App\Models\Campus;
@@ -180,6 +181,7 @@ class CashierTransactionsTest extends TestCase
         $this->actingAs($this->user);
         app(DisbursementVoucherWorkflowService::class)->cancelChequeAda($dv);
         $this->assertSame([], DisbursementVoucher::forLiquidation()->pluck('id')->all());
+        Livewire::test(DisbursementVouchersCancelled::class)->assertCanSeeTableRecords([$dv])->assertTableColumnStateSet('status', 'Cancelled', $dv);
         Livewire::actingAs($accountant)->test(CashAdvanceReminders::class)->assertCanNotSeeTableRecords([$reminder]);
     }
 

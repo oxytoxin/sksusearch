@@ -51,11 +51,11 @@ class TravelOrdersSigned extends Component implements Forms\Contracts\HasForms, 
             Tables\Columns\TextColumn::make('date_from')->label('From')->date()->searchable(),
             Tables\Columns\TextColumn::make('date_to')->label('To')->date()->searchable(),
             Tables\Columns\TextColumn::make('approved')->label('Status')
-                ->formatStateUsing(fn($record) => $record->signatories->contains('pivot.is_approved', 2) ? 'Cancelled'
+                ->state(fn($record) => $record->signatories->contains('pivot.is_approved', 2) ? 'Cancelled'
                     : ($record->signatories->contains('pivot.is_approved', 0) ? 'Pending'
                         : 'Approved')),
             Tables\Columns\TextColumn::make('signed')->label('Signed')
-                ->formatStateUsing(fn($record) => $record->signatories()->wherePivot('user_id', auth()->id())->value('is_approved') == 2 ? 'Cancelled' : 'Signed'),
+                ->state(fn($record) => $record->signatories()->wherePivot('user_id', auth()->id())->value('is_approved') == 2 ? 'Cancelled' : 'Signed'),
         ];
     }
 

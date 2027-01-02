@@ -4,7 +4,6 @@ namespace App\Http\Livewire\Offices;
 
 use App\Models\BatchTransmittal;
 use App\Services\DisbursementVouchers\DisbursementVoucherWorkflowService;
-use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -70,10 +69,10 @@ class BatchTransmittalIndex extends Component implements HasForms, HasTable, Has
             TextColumn::make('items_count')->counts('items')->label('Items'),
             TextColumn::make('created_by_user.employee_information.full_name')->label('Created By')->wrap(),
             TextColumn::make('forwarded_at')->label('Forwarded')
-                ->formatStateUsing(fn ($state) => $state ? Carbon::parse($state)->format('M d, Y g:i A') : '—')
+                ->state(fn ($record) => $record->forwarded_at?->format('M d, Y g:i A') ?? '—')
                 ->sortable(),
             TextColumn::make('received_at')->label('Received')
-                ->formatStateUsing(fn ($state) => $state ? Carbon::parse($state)->format('M d, Y g:i A') : '—'),
+                ->state(fn ($record) => $record->received_at?->format('M d, Y g:i A') ?? '—'),
             TextColumn::make('status')->label('Status')
                 ->getStateUsing(function ($record) {
                     if ($record->received_at) return 'Received';

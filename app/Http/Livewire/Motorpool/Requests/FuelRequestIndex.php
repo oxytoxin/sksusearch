@@ -46,7 +46,7 @@ class FuelRequestIndex extends Component implements HasForms, HasTable, HasActio
                 ->label('Vehicle')
                 ->wrap()
                 ->searchable()
-                ->formatStateUsing(function ($record) {
+                ->state(function ($record) {
                     $vehicle = $record->request_schedule?->vehicle;
                     if (!$vehicle) {
                         return '—';
@@ -67,7 +67,7 @@ class FuelRequestIndex extends Component implements HasForms, HasTable, HasActio
             Tables\Columns\TextColumn::make('odometer_reading')
                 ->label('Odometer (km)')
                 ->sortable()
-                ->formatStateUsing(fn ($state) => $state !== null ? number_format($state) : '—'),
+                ->state(fn ($record) => $record->odometer_reading !== null ? number_format($record->odometer_reading) : '—'),
             Tables\Columns\TextColumn::make('purpose')
                 ->wrap()
                 ->sortable()

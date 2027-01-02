@@ -80,9 +80,7 @@
                         ?? ($state instanceof OicType ? $state->value : $state),
                 ),
                 TextColumn::make('valid_from')->dateTime('F d, Y'),
-                TextColumn::make('valid_to')->formatStateUsing(function ($state) {
-                    return $state ? Carbon::parse($state)->format('F d, Y') : 'Present';
-                }),
+                TextColumn::make('valid_to')->state(fn ($record) => $record->valid_to?->format('F d, Y') ?? 'Present'),
             ];
         }
 

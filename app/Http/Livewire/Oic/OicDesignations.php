@@ -4,7 +4,6 @@
 
     use App\Enums\OicType;
     use App\Models\OicUser;
-    use Carbon\Carbon;
     use Filament\Actions\Concerns\InteractsWithActions;
     use Filament\Actions\Contracts\HasActions;
     use Filament\Forms\Concerns\InteractsWithForms;
@@ -33,9 +32,7 @@
                         ?? ($state instanceof OicType ? $state->value : $state),
                 ),
                 TextColumn::make('valid_from')->date()->sortable(),
-                TextColumn::make('valid_to')->formatStateUsing(function ($state) {
-                    return $state ? Carbon::parse($state)->format('F d, Y') : 'Present';
-                })->sortable(),
+                TextColumn::make('valid_to')->state(fn ($record) => $record->valid_to?->format('F d, Y') ?? 'Present')->sortable(),
             ];
         }
 

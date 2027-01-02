@@ -31,7 +31,7 @@ class LiquidationReportsCancelled extends Component implements HasForms, HasTabl
             TextColumn::make('tracking_number'),
             TextColumn::make('disbursement_voucher.tracking_number'),
             TextColumn::make('report_date')->date()->label('Date'),
-            TextColumn::make('status')->formatStateUsing(fn ($record) => $record->cancelled_at ? 'Cancelled' : (($record->current_step_id > 4000 || $record->previous_step_id > 4000) ? 'Signed' : 'To Sign')),
+            TextColumn::make('status')->state(fn ($record) => $record->cancelled_at ? 'Cancelled' : (($record->current_step_id > 4000 || $record->previous_step_id > 4000) ? 'Signed' : 'To Sign')),
         ];
     }
 
