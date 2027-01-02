@@ -111,7 +111,7 @@ class ArchiveLegacyDocumentsEdit extends Component implements HasForms, HasActio
                             TextInput::make("document_code")
                                 ->label("Document Code")
                                 ->columnSpan(2)
-                                ->mask(fn () => $this->documentCodeMask())
+                                ->mask(fn () => $this->maskKeepingArchivedEnding())
                                 // ->exists('App\Models\LegacyDocument')
                                 ->required(fn () => in_array($this->document_category, ['1', '2']))
                                 ->visible(fn () => in_array($this->document_category, ['1', '2']))
@@ -199,13 +199,15 @@ class ArchiveLegacyDocumentsEdit extends Component implements HasForms, HasActio
         ];
     }
 
-    private function documentCodeMask(): string|RawJs
+    private function maskKeepingArchivedEnding(): RawJs
     {
-        $mask = '999-99-99-9999a';
-        $archivedCode = $this->ldc->document_code;
-        $fitsMask = preg_match('/^(\d{0,11}|\d{11}[a-zA-Z])$/', $archivedCode);
+        $mask = LegacyDocument::codeMask();
+        if (! preg_match('/^\d{11}(.+)$/', $this->ldc->document_code, $matches)) {
+            return $mask;
+        }
+        $archivedEnding = Js::from($matches[1]);
 
-        return $fitsMask ? $mask : RawJs::make('$input === '.Js::from($archivedCode)." ? false : '{$mask}'");
+        return RawJs::make("(mask => mask.length > 14 || ! \$input.endsWith({$archivedEnding}) ? mask : \$input.slice(0, -{$archivedEnding}.length).replace(/\\d/g, '9') + {$archivedEnding})({$mask->toHtml()})");
     }
 
     public function mount(LegacyDocument $legacy_document)

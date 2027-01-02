@@ -2,6 +2,7 @@
 
     namespace App\Models;
 
+    use Filament\Support\RawJs;
     use Illuminate\Database\Eloquent\Casts\Attribute;
     use Illuminate\Database\Eloquent\Factories\HasFactory;
     use Illuminate\Database\Eloquent\Model;
@@ -20,6 +21,11 @@
             'particulars' => 'array',
             'other_details' => 'array',
         ];
+
+        public static function codeMask(): RawJs
+        {
+            return RawJs::make("'999-99-99-9999' + (\$input.match(/^\\d{3}-?\\d{2}-?\\d{2}-?\\d{4}(.{1,16})/)?.[1] ?? '')");
+        }
 
         public static function stripCodeMask(?string $code): string
         {
