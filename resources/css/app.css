@@ -29,6 +29,10 @@
     }
 }
 
+.bg-secondary-400.bg-opacity-60 {
+    @apply bg-secondary-400/60;
+}
+
 /* Force text wrapping in Filament admin table columns */
 .fi-ta-text {
     word-break: break-word;

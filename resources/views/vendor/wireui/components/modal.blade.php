@@ -35,7 +35,7 @@
         x-transition:leave-end="opacity-0">
     </div>
 
-    <div class="w-full min-h-full transform flex items-end justify-center mx-auto {{ $align }} {{ $maxWidth }}"
+    <div class="w-full relative min-h-full flex items-end justify-center mx-auto {{ $align }} {{ $maxWidth }}"
         x-show="show"
         @unless($persistent)
             x-on:click.self="close"
